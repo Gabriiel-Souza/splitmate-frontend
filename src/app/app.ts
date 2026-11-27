@@ -6,7 +6,9 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   template: `
     <div class="app-shell">
-      <router-outlet />
+      <div class="page-stage">
+        <router-outlet />
+      </div>
     </div>
   `,
 })

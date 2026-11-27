@@ -1,1 +1,85 @@
-<p>create-table works!</p>
+<div class="create-page">
+  <header class="top-bar">
+    <button type="button" class="back-btn" (click)="goBack()">‹ Home</button>
+    <span class="top-title">Nova Mesa</span>
+    <span class="spacer"></span>
+  </header>
+
+  <div class="create-content">
+    <div class="venue-header">
+      <div class="camera-circle">BAR</div>
+      <input
+        type="text"
+        class="venue-input"
+        placeholder="Nome do Restaurante"
+        [value]="venueName()"
+        (input)="venueName.set($any($event.target).value)" />
+    </div>
+
+    <div class="creator-box">
+      <label class="small-label">Seu nome na mesa</label>
+      <input
+        type="text"
+        class="pill-field"
+        [value]="creatorName()"
+        (input)="creatorName.set($any($event.target).value)" />
+    </div>
+
+    <div class="segmented-control">
+      <button
+        type="button"
+        class="segment-btn"
+        [class.active]="activeTab() === 'all'"
+        (click)="activeTab.set('all')">
+        Todos
+      </button>
+      <button
+        type="button"
+        class="segment-btn"
+        [class.active]="activeTab() === 'added'"
+        (click)="activeTab.set('added')">
+        Adicionados ({{ selectedFriends().length }})
+      </button>
+    </div>
+
+    <input
+      type="text"
+      class="pill-field"
+      placeholder="Pesquisar amigo..."
+      [value]="searchQuery()"
+      (input)="searchQuery.set($any($event.target).value)" />
+
+    <div class="quick-add-row">
+      <input
+        type="text"
+        class="pill-field"
+        placeholder="Ou digite um nome avulso..."
+        [value]="newFriendName()"
+        (input)="newFriendName.set($any($event.target).value)"
+        (keyup.enter)="addCustomFriend()" />
+      <button type="button" class="add-mini-btn" (click)="addCustomFriend()">+ Add</button>
+    </div>
+
+    <div class="friends-list">
+      @for (friend of filteredFriends(); track friend.id) {
+        <div class="friend-row" (click)="toggleFriend(friend.id)">
+          <div class="friend-avatar">{{ friend.name.charAt(0).toUpperCase() }}</div>
+          <span class="friend-name">{{ friend.name }}</span>
+          <span class="check-circle" [class.checked]="friend.selected">
+            {{ friend.selected ? '✓' : '' }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <div class="footer-cta">
+      <button
+        type="button"
+        class="btn-pill continue-btn"
+        [disabled]="isSubmitting()"
+        (click)="createAndStartTable()">
+        {{ isSubmitting() ? 'Abrindo mesa...' : 'Continuar →' }}
+      </button>
+    </div>
+  </div>
+</div>

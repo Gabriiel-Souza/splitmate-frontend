@@ -5,9 +5,9 @@ import { TableDetails } from './pages/table-details/table-details';
 import { AddItem } from './pages/add-item/add-item';
 
 export const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'new-table', component: CreateTable },
-  { path: 'table/:code', component: TableDetails },
-  { path: 'table/:code/add-item', component: AddItem },
+  { path: '', component: Home, data: { depth: 1 } },
+  { path: 'new-table', component: CreateTable, data: { depth: 2 } },
+  { path: 'table/:code', component: TableDetails, data: { depth: 3 } },
+  { path: 'table/:code/add-item', component: AddItem, data: { depth: 4 } },
   { path: '**', redirectTo: '' },
 ];

@@ -91,3 +91,78 @@ body {
   background-color: var(--color-purple-30);
   color: var(--color-neutral-10);
 }
+
+/* Mobile Slide Transitions */
+.page-stage {
+  view-transition-name: mobile-page;
+  min-height: 100dvh;
+  background-color: var(--color-neutral-10);
+}
+
+::view-transition-group(mobile-page) {
+  overflow: hidden;
+}
+
+/* Forward navigation (Push: right -> left) */
+::view-transition-new(mobile-page) {
+  animation: slideInFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+  box-shadow: -8px 0 20px rgba(0, 0, 0, 0.08);
+}
+
+::view-transition-old(mobile-page) {
+  animation: slideOutToLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 1;
+}
+
+/* Backward navigation (Pop: left -> right) */
+html.back-transition::view-transition-old(mobile-page) {
+  animation: slideOutToRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+  box-shadow: -8px 0 20px rgba(0, 0, 0, 0.08);
+}
+
+html.back-transition::view-transition-new(mobile-page) {
+  animation: slideInFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 1;
+}
+
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutToLeft {
+  from {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+  to {
+    transform: translateX(-28%);
+    filter: brightness(0.92);
+  }
+}
+
+@keyframes slideOutToRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-28%);
+    filter: brightness(0.92);
+  }
+  to {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+}
