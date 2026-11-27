@@ -11,6 +11,8 @@ export class TableService {
   private http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:3000/api';
   private readonly socketUrl = 'http://localhost:3000';
+  private readonly storageTableKey = 'splitmate_active_table_code';
+  private readonly storageParticipantKey = 'splitmate_participant_id';
   private socket: Socket;
 
   // Reactive state signals
@@ -21,6 +23,7 @@ export class TableService {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
 
+  // Computed signal
   currentParticipant = computed(() => {
     const table = this.currentTable();
     const myId = this.currentParticipantId();
@@ -29,6 +32,13 @@ export class TableService {
   });
 
   constructor() {
+    if (typeof sessionStorage !== 'undefined') {
+      const savedParticipantId = sessionStorage.getItem(this.storageParticipantKey);
+      if (savedParticipantId) {
+        this.currentParticipantId.set(savedParticipantId);
+      }
+    }
+
     this.socket = io(this.socketUrl, {
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -37,6 +47,22 @@ export class TableService {
 
     this.setupSocketListeners();
     this.setupVisibilityListener();
+  }
+
+  private persistSession(code: string | null, participantId: string | null): void {
+    if (typeof sessionStorage === 'undefined') return;
+
+    if (code) {
+      sessionStorage.setItem(this.storageTableKey, code);
+    } else {
+      sessionStorage.removeItem(this.storageTableKey);
+    }
+
+    if (participantId) {
+      sessionStorage.setItem(this.storageParticipantKey, participantId);
+    } else {
+      sessionStorage.removeItem(this.storageParticipantKey);
+    }
   }
 
   private setupSocketListeners(): void {
@@ -58,7 +84,7 @@ export class TableService {
     });
   }
 
-  // Handles Browser tab wake-up after screen lock
+  // Handles iOS Safari tab wake-up after screen lock
   private setupVisibilityListener(): void {
     if (typeof document === 'undefined') return;
 
@@ -75,16 +101,54 @@ export class TableService {
     });
   }
 
+  async restoreActiveTable(): Promise<void> {
+    if (this.currentTable() || typeof sessionStorage === 'undefined') return;
+
+    const savedCode = sessionStorage.getItem(this.storageTableKey);
+    if (!savedCode) return;
+
+    try {
+      const table = await firstValueFrom(
+        this.http.get<Table>(`${this.apiUrl}/tables/${savedCode}`)
+      );
+      this.currentTable.set(table);
+      this.socket.emit('joinTable', table.code);
+    } catch {
+      this.persistSession(null, null);
+    }
+  }
+
+  leaveCurrentTable(): void {
+    const previousCode = this.currentTable()?.code;
+    if (previousCode) {
+      this.socket.emit('leaveTable', previousCode);
+    }
+
+    this.currentTable.set(null);
+    this.tableSummary.set(null);
+    this.currentParticipantId.set(null);
+    this.persistSession(null, null);
+  }
+
   async createTable(venueName: string, creatorName: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
+
+    const previousCode = this.currentTable()?.code;
+    if (previousCode) {
+      this.socket.emit('leaveTable', previousCode);
+    }
 
     try {
       const table = await firstValueFrom(
         this.http.post<Table>(`${this.apiUrl}/tables`, { venueName, creatorName })
       );
+      const creatorId = table.participants[0]?.id ?? null;
+
       this.currentTable.set(table);
-      this.currentParticipantId.set(table.participants[0]?.id ?? null);
+      this.tableSummary.set(null);
+      this.currentParticipantId.set(creatorId);
+      this.persistSession(table.code, creatorId);
       this.socket.emit('joinTable', table.code);
       return table;
     } catch (err) {
@@ -100,6 +164,11 @@ export class TableService {
     this.errorMessage.set(null);
     const normalizedCode = code.trim().toUpperCase();
 
+    const previousCode = this.currentTable()?.code;
+    if (previousCode && previousCode !== normalizedCode) {
+      this.socket.emit('leaveTable', previousCode);
+    }
+
     try {
       let table = await firstValueFrom(
         this.http.get<Table>(`${this.apiUrl}/tables/${normalizedCode}`)
@@ -112,7 +181,11 @@ export class TableService {
           })
         );
         const added = table.participants[table.participants.length - 1];
-        this.currentParticipantId.set(added?.id ?? null);
+        const addedId = added?.id ?? null;
+        this.currentParticipantId.set(addedId);
+        this.persistSession(normalizedCode, addedId);
+      } else {
+        this.persistSession(normalizedCode, this.currentParticipantId());
       }
 
       this.currentTable.set(table);

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
 
@@ -7,7 +7,7 @@ import { TableService } from '../../services/table.service';
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
 
@@ -17,25 +17,124 @@ export class Home {
   guestName = signal('');
   joinError = signal<string | null>(null);
   isJoining = signal(false);
+  pendingAction = signal<'create' | 'join' | null>(null);
 
-  // Visual preview items for the MVP dashboard
-  recentTables = [
-    { venueName: 'Bar do Zé', total: 'R$ 560', date: '12/03/2026', members: ['G', 'D', 'V'] },
-    { venueName: 'Boteco Paulista', total: 'R$ 420', date: '08/03/2026', members: ['G', 'I'] },
-  ];
+  userAvatarFailed = signal(false);
+  venuePhotoFailed = signal(false);
+
+  readonly userAvatarUrl =
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuDvVDi9sZLgBta1sKMUp9ROlt2UOXCbt6hYIL95hT-mkBh64-asGDLntcGhC-Bqg4dg_Nf-AtVZ8NJ-QaX9TQrEpq3mXVnpEPfuyGlthQUPLI9RoxCT5MpqMIo9WnTV25NGWLvwCdIdJJ-Iwp3SlCOmVEaScVBho7Z5lTc_01E2Yybwklq1hOwyUY6HL_VArW0Z1CM8WO2ffgN-0Xj6C_LpdFuQCZ0iDjC5xtR5MMo';
+
+  readonly defaultVenueUrl =
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuDBNcIo4JNUM2KoEbq_tRmr72qJK15Zsk70AMQEOTDrvD6hcDWqzVmfXeMTekLpSyw-TaxCEb0Bk7IpfCZX2NKetFxgWhpmRj0KX1DPkrICJeqc_zdt9nDe3qpCO8C7tVRpm9rtB35ZsBB_mNCVxwIB1NePrzO7bFzM21mePogFqDLyJRJNohrZs42oMe8Q-UwOACbAKK_KOmyCGtgnITrxIIyMv1ktmGm5fa08u6g';
+
+  readonly previewMembers = ['Gabriel', 'Douglas', 'Vinicius', 'Isabella'];
 
   recentExpenses = [
-    { venueName: 'Bar do Zé', date: '12/03/2026', amount: 'R$ 54,25' },
-    { venueName: 'Boteco Paulista', date: '08/03/2026', amount: 'R$ 89,90' },
-    { venueName: 'Vila Madalena', date: '02/03/2026', amount: 'R$ 62,00' },
+    {
+      venueName: 'Boteco Copacabana',
+      meta: '09/03/2024 • 3 amigos',
+      amount: 'R$ 54,25',
+      status: 'Comanda fechada',
+      icon: 'local_bar',
+      iconColor: 'purple',
+    },
+    {
+      venueName: 'Restaurante Al Mare',
+      meta: '05/03/2024 • 6 amigos',
+      amount: 'R$ 82,10',
+      status: 'Cartão',
+      icon: 'restaurant',
+      iconColor: 'green',
+    },
+    {
+      venueName: 'Pizzaria da Vila',
+      meta: '01/03/2024 • 4 amigos',
+      amount: 'R$ 48,90',
+      status: 'Comanda fechada',
+      icon: 'local_pizza',
+      iconColor: 'red',
+    },
   ];
+
+  activeTableTotalCents = computed(() => {
+    const table = this.tableService.currentTable();
+    if (!table) return 56000;
+
+    const subtotal = table.items.reduce((sum, item) => sum + item.priceCents, 0);
+    return table.serviceFeeEnabled ? subtotal + Math.round(subtotal * 0.1) : subtotal;
+  });
+
+  activeUserShareCents = computed(() => {
+    const table = this.tableService.currentTable();
+    if (!table) return 14000;
+
+    const myId = this.tableService.currentParticipantId() ?? table.participants[0]?.id;
+    if (!myId) return 0;
+
+    let subtotalCents = 0;
+    for (const item of table.items) {
+      if (item.consumedByIds.includes(myId)) {
+        const splitCount = item.consumedByIds.length;
+        const baseShare = Math.floor(item.priceCents / splitCount);
+        const remainder = item.priceCents % splitCount;
+        const index = item.consumedByIds.indexOf(myId);
+        subtotalCents += baseShare + (index < remainder ? 1 : 0);
+      }
+    }
+
+    return table.serviceFeeEnabled
+      ? subtotalCents + Math.round(subtotalCents * 0.1)
+      : subtotalCents;
+  });
+
+  async ngOnInit(): Promise<void> {
+    await this.tableService.restoreActiveTable();
+  }
 
   toggleAmountVisibility(): void {
     this.hideAmount.update((prev) => !prev);
   }
 
-  goToNewTable(): void {
+  openActiveTable(): void {
+    const activeTable = this.tableService.currentTable();
+    if (activeTable) {
+      this.router.navigate(['/table', activeTable.code]);
+    } else {
+      this.router.navigate(['/new-table']);
+    }
+  }
+
+  handleCreateClick(): void {
+    if (this.tableService.currentTable()) {
+      this.pendingAction.set('create');
+      return;
+    }
     this.router.navigate(['/new-table']);
+  }
+
+  handleJoinClick(): void {
+    if (this.tableService.currentTable()) {
+      this.pendingAction.set('join');
+      return;
+    }
+    this.openJoinModal();
+  }
+
+  cancelPendingAction(): void {
+    this.pendingAction.set(null);
+  }
+
+  confirmLeaveAndProceed(): void {
+    const action = this.pendingAction();
+    this.pendingAction.set(null);
+    this.tableService.leaveCurrentTable();
+
+    if (action === 'create') {
+      this.router.navigate(['/new-table']);
+    } else if (action === 'join') {
+      this.openJoinModal();
+    }
   }
 
   openJoinModal(): void {

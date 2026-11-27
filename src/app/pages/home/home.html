@@ -1,72 +1,327 @@
-<div class="home-container">
-  <header class="home-header">
-    <div class="avatar-circle">G</div>
-    <h1 class="greeting">Olá, Gabriel!</h1>
+<div class="stitch-home">
+  <!-- Sticky Top App Bar -->
+  <header class="top-app-bar">
+    <span class="top-bar-title">Início</span>
+    @if (!userAvatarFailed()) {
+      <img
+        alt="Perfil"
+        class="top-bar-avatar"
+        [src]="userAvatarUrl"
+        (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
   </header>
 
-  <section class="hero-card">
-    <span class="hero-label">Total em Março</span>
-    <strong class="hero-value">
-      {{ hideAmount() ? 'R$ •••••' : 'R$ 345,27' }}
-    </strong>
-    <button
-      type="button"
-      class="eye-btn"
-      (click)="toggleAmountVisibility()"
-      aria-label="Alternar visibilidade">
-      {{ hideAmount() ? 'Mostrar' : 'Ocultar' }}
-    </button>
-  </section>
+  <main class="home-main">
+    <!-- Salutation & Quick Status Bar -->
+    <section class="salutation-row">
+      <div class="avatar-wrapper">
+        @if (!userAvatarFailed()) {
+          <img
+            alt="Gabriel"
+            class="hero-avatar"
+            [src]="userAvatarUrl"
+            (error)="userAvatarFailed.set(true)" />
+        } @else {
+          <div class="hero-avatar avatar-fallback">G</div>
+        }
+        <span class="status-dot"></span>
+      </div>
 
-  <section class="action-grid">
-    <button type="button" class="action-card" (click)="goToNewTable()">
-      <span class="action-icon">+</span>
-      <span>Iniciar nova mesa</span>
-    </button>
+      <div class="salutation-text">
+        @if (tableService.currentTable(); as activeTable) {
+          <span class="table-status active-status" (click)="openActiveTable()">
+            <span class="header-pulse-dot"></span>
+            Mesa ativa: {{ activeTable.venueName }} (Sala {{ activeTable.code }})
+          </span>
+        } @else {
+          <span class="table-status">Mesa atual: Livre</span>
+        }
+        <h1 class="greeting-title">Olá, Gabriel!</h1>
+      </div>
+    </section>
 
-    <button type="button" class="action-card" (click)="openJoinModal()">
-      <span class="action-icon">#</span>
-      <span>Entrar com código</span>
-    </button>
-  </section>
+    <!-- Active Table Banner (#635BFF) -->
+    @if (tableService.currentTable(); as activeTable) {
+      <section class="active-table-banner" (click)="openActiveTable()">
+        <div class="banner-info">
+          <div class="banner-status-row">
+            <span class="banner-glow-dot"></span>
+            <span class="banner-status-text">
+              Mesa em andamento • Sala <b>{{ activeTable.code }}</b>
+            </span>
+          </div>
 
-  <section class="section-block">
-    <h2 class="section-title">Últimas comandas</h2>
-    <div class="carousel-row">
-      @for (item of recentTables; track item.venueName) {
-        <article class="bill-card">
-          <div class="bill-banner"></div>
-          <div class="bill-body">
-            <h3>{{ item.venueName }}</h3>
-            <p class="bill-price">{{ item.total }}</p>
-            <span class="bill-date">{{ item.date }}</span>
-            <div class="avatar-stack">
-              @for (initial of item.members; track $index) {
-                <span class="mini-avatar">{{ initial }}</span>
+          <h2 class="banner-venue-title">{{ activeTable.venueName }}</h2>
+
+          <p class="banner-meta-text">
+            {{ activeTable.participants.length }} {{ activeTable.participants.length === 1 ? 'pessoa' : 'pessoas' }} •
+            {{ activeTable.items.length }} {{ activeTable.items.length === 1 ? 'item pedido' : 'itens pedidos' }}
+          </p>
+        </div>
+
+        <button type="button" class="banner-return-btn">Voltar →</button>
+      </section>
+    }
+
+    <!-- Hero Card: Total Monthly Spending Balance -->
+    <section class="monthly-hero-card">
+      <div class="hero-card-content">
+        <div class="hero-top-row">
+          <div class="month-pill">
+            <span class="material-symbols-outlined icon-16">calendar_month</span>
+            <span>Total em Março</span>
+          </div>
+
+          <button
+            type="button"
+            class="eye-toggle-btn"
+            aria-label="Alternar visibilidade do valor"
+            (click)="toggleAmountVisibility()">
+            <span class="material-symbols-outlined icon-20">
+              {{ hideAmount() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </div>
+
+        <div class="hero-balance-block">
+          <div class="balance-line">
+            <strong class="balance-amount">
+              {{ hideAmount() ? 'R$ •••••' : 'R$ 345,27' }}
+            </strong>
+            <span class="balance-caption">seu consumo</span>
+          </div>
+
+          <div class="trend-line">
+            <span class="material-symbols-outlined icon-16 trend-icon">trending_down</span>
+            <span>12% a menos que no mês passado</span>
+          </div>
+        </div>
+
+        <div class="hero-bottom-divider">
+          <div class="savings-line">
+            <span class="material-symbols-outlined icon-16 trend-icon">savings</span>
+            <span>Economia em taxas: R$ 38,40</span>
+          </div>
+          <span class="tables-count-pill">4 mesas</span>
+        </div>
+      </div>
+
+      <div class="hero-glow"></div>
+      <span class="material-symbols-outlined hero-watermark">receipt</span>
+    </section>
+
+    <!-- Primary Actions Grid -->
+    <section class="primary-actions-grid">
+      <button type="button" class="quick-action-card" (click)="handleCreateClick()">
+        <div class="action-badge purple-badge">
+          <span class="material-symbols-outlined icon-22">storefront</span>
+        </div>
+        <div class="action-labels">
+          <span class="action-title">Nova mesa</span>
+          <span class="action-subtitle">Criar comanda digital</span>
+        </div>
+      </button>
+
+      <button type="button" class="quick-action-card" (click)="handleJoinClick()">
+        <div class="action-badge neutral-badge">
+          <span class="material-symbols-outlined icon-22">pin</span>
+        </div>
+        <div class="action-labels">
+          <span class="action-title">Entrar c/ código</span>
+          <span class="action-subtitle">Digitar PIN da mesa</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Section: Últimas Comandas (Bento Card) -->
+    <section class="home-section">
+      <div class="section-header-row">
+        <div class="section-title-group">
+          <span class="material-symbols-outlined icon-20 primary-icon">table_restaurant</span>
+          <h2 class="section-heading">Últimas comandas</h2>
+        </div>
+        <span class="section-meta">Mesa ativa</span>
+      </div>
+
+      <article class="bento-table-card" (click)="openActiveTable()">
+        <div class="bento-top">
+          @if (!venuePhotoFailed()) {
+            <img
+              alt="Bar"
+              class="venue-thumb"
+              [src]="defaultVenueUrl"
+              (error)="venuePhotoFailed.set(true)" />
+          } @else {
+            <div class="venue-thumb venue-thumb-fallback">
+              <span class="material-symbols-outlined">storefront</span>
+            </div>
+          }
+
+          <div class="venue-details">
+            <div class="venue-title-row">
+              <h3 class="venue-name">
+                {{ tableService.currentTable()?.venueName || 'Bar do Zé' }}
+              </h3>
+              <span class="open-status-pill">
+                <span class="status-pulse"></span>
+                Aberta
+              </span>
+            </div>
+
+            <div class="venue-date-row">
+              <span class="material-symbols-outlined icon-15">calendar_today</span>
+              @if (tableService.currentTable(); as activeTable) {
+                <span>Hoje • Sala <strong>{{ activeTable.code }}</strong></span>
+              } @else {
+                <span>12/03/2024 • Mesa 07</span>
               }
             </div>
           </div>
-        </article>
-      }
-    </div>
-  </section>
-
-  <section class="section-block">
-    <h2 class="section-title">Seus Gastos</h2>
-    <div class="expense-list">
-      @for (expense of recentExpenses; track expense.venueName) {
-        <div class="expense-row">
-          <div class="expense-icon">R$</div>
-          <div class="expense-info">
-            <strong>{{ expense.venueName }}</strong>
-            <span>{{ expense.date }}</span>
-          </div>
-          <span class="expense-amount">{{ expense.amount }}</span>
         </div>
-      }
-    </div>
-  </section>
 
+        <!-- Receipt Dotted Divider -->
+        <div class="receipt-divider">
+          <span class="receipt-notch"></span>
+          <span class="receipt-line"></span>
+          <span class="material-symbols-outlined icon-16 muted-icon">receipt_long</span>
+          <span class="receipt-line"></span>
+          <span class="receipt-notch"></span>
+        </div>
+
+        <!-- Subtotals & Overlapping Avatars -->
+        <div class="bento-middle">
+          <div>
+            <span class="total-overline">TOTAL GERAL</span>
+            <strong class="total-general-value">
+              {{ tableService.formatCentsToBrl(activeTableTotalCents()) }}
+            </strong>
+          </div>
+
+          <div class="participants-column">
+            @if (tableService.currentTable(); as activeTable) {
+              <span class="participants-count">{{ activeTable.participants.length }} na comanda</span>
+              <div class="avatar-pill-stack">
+                @for (person of activeTable.participants.slice(0, 4); track person.id) {
+                  <span class="stack-initial" [title]="person.name">
+                    {{ person.name.charAt(0).toUpperCase() }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span class="participants-count">4 na comanda</span>
+              <div class="avatar-pill-stack">
+                @for (name of previewMembers; track name) {
+                  <span class="stack-initial" [title]="name">{{ name.charAt(0) }}</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Calculated Share Callout -->
+        <div class="share-callout">
+          <div class="share-label-group">
+            <span class="material-symbols-outlined icon-18 primary-icon">person_pin</span>
+            <span>Sua parte calculada</span>
+          </div>
+          <strong class="share-value">
+            {{ tableService.formatCentsToBrl(activeUserShareCents()) }}
+          </strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section: Seus Gastos -->
+    <section class="home-section">
+      <div class="section-header-row">
+        <div class="section-title-group">
+          <span class="material-symbols-outlined icon-20 green-icon">payments</span>
+          <h2 class="section-heading">Seus Gastos</h2>
+        </div>
+        <span class="section-caption">Histórico pessoal</span>
+      </div>
+
+      <div class="expenses-stack">
+        @for (expense of recentExpenses; track expense.venueName) {
+          <div class="expense-item-card">
+            <div class="expense-item-left">
+              <div class="expense-icon-box">
+                <span
+                  class="material-symbols-outlined icon-22"
+                  [class.purple-icon]="expense.iconColor === 'purple'"
+                  [class.green-icon]="expense.iconColor === 'green'"
+                  [class.red-icon]="expense.iconColor === 'red'">
+                  {{ expense.icon }}
+                </span>
+              </div>
+              <div class="expense-texts">
+                <strong class="expense-venue">{{ expense.venueName }}</strong>
+                <span class="expense-meta">{{ expense.meta }}</span>
+              </div>
+            </div>
+
+            <div class="expense-item-right">
+              <strong class="expense-price">{{ expense.amount }}</strong>
+              <span class="expense-status">{{ expense.status }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="see-all-btn">
+        <span>Ver tudo</span>
+        <span class="material-symbols-outlined icon-18">chevron_right</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Tab Bar -->
+  <nav class="bottom-tab-bar">
+    <button type="button" class="tab-item active">
+      <span class="material-symbols-outlined icon-22">receipt_long</span>
+      <span>Início</span>
+    </button>
+
+    <button type="button" class="tab-item" (click)="openActiveTable()">
+      <span class="material-symbols-outlined icon-22">table_restaurant</span>
+      <span>Comandas</span>
+    </button>
+
+    <button type="button" class="tab-item">
+      <span class="material-symbols-outlined icon-22">history</span>
+      <span>Atividade</span>
+    </button>
+
+    <button type="button" class="tab-item">
+      <span class="material-symbols-outlined icon-22">person</span>
+      <span>Perfil</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Active Table Conflict Warning -->
+  @if (pendingAction() !== null && tableService.currentTable(); as activeTable) {
+    <div class="modal-backdrop" (click)="cancelPendingAction()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Você já está em uma mesa</h2>
+        <p class="modal-subtitle">
+          A comanda de <strong>{{ activeTable.venueName }}</strong> (Sala <strong>{{ activeTable.code }}</strong>) ainda está aberta. Deseja sair dela para continuar?
+        </p>
+
+        <div class="conflict-actions">
+          <button type="button" class="btn-pill btn-pill-primary" (click)="openActiveTable()">
+            Voltar para {{ activeTable.venueName }}
+          </button>
+          <button type="button" class="btn-pill btn-danger-outline" (click)="confirmLeaveAndProceed()">
+            Sair da mesa atual
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Join Table -->
   @if (showJoinModal()) {
     <div class="modal-backdrop" (click)="closeJoinModal()">
       <div class="modal-card" (click)="$event.stopPropagation()">

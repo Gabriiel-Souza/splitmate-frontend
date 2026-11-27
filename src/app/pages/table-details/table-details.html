@@ -1,1 +1,198 @@
-<p>table-details works!</p>
+@if (table(); as currentTable) {
+  <div class="details-page">
+    <!-- Top Header -->
+    <header class="details-header">
+      <div class="header-nav">
+        <button type="button" class="back-btn" (click)="goHome()">‹ Home</button>
+
+        <button type="button" class="code-badge" (click)="copyRoomCode()">
+          <span class="live-dot" [class.online]="tableService.isConnected()"></span>
+          <span>Sala: <strong>{{ currentTable.code }}</strong></span>
+          <span class="copy-tag">{{ copiedCode() ? 'Copiado!' : 'Copiar' }}</span>
+        </button>
+      </div>
+
+      <h1 class="venue-title">{{ currentTable.venueName }}</h1>
+
+      <!-- Participants Row -->
+      <div class="participants-strip">
+        @for (person of currentTable.participants; track person.id) {
+          <button
+            type="button"
+            class="person-chip"
+            [class.active]="selectedFilter() === person.id"
+            (click)="selectedFilter.set(selectedFilter() === person.id ? 'all' : person.id)">
+            <span class="chip-avatar">{{ person.name.charAt(0).toUpperCase() }}</span>
+            <span>{{ person.name }}</span>
+          </button>
+        }
+
+        <button type="button" class="add-person-chip" (click)="openAddParticipant()">
+          + Pessoa
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <main class="details-body">
+      <!-- Filter Switch -->
+      <div class="filter-bar">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="selectedFilter() === 'all'"
+          (click)="selectedFilter.set('all')">
+          Toda a mesa ({{ currentTable.items.length }})
+        </button>
+
+        @if (selectedFilter() !== 'all') {
+          <button
+            type="button"
+            class="filter-pill active"
+            (click)="selectedFilter.set('all')">
+            Filtrando individual ×
+          </button>
+        }
+      </div>
+
+      <!-- Items List -->
+      @if (visibleItems().length === 0) {
+        <div class="empty-state">
+          <p class="empty-title">Nenhum pedido por aqui ainda</p>
+          <p class="empty-sub">Toque em <strong>+ Item</strong> abaixo para lançar a primeira rodada.</p>
+        </div>
+      } @else {
+        <div class="items-list">
+          @for (item of visibleItems(); track item.id) {
+            <article class="item-card">
+              <div class="item-qty">{{ item.quantity }}x</div>
+
+              <div class="item-info">
+                <strong>{{ item.name }}</strong>
+                <span class="item-consumers">{{ getConsumersLabel(item) }}</span>
+              </div>
+
+              <div class="item-right">
+                <span class="item-price">
+                  {{ tableService.formatCentsToBrl(getItemDisplayPriceCents(item)) }}
+                </span>
+                <button
+                  type="button"
+                  class="delete-item-btn"
+                  aria-label="Remover item"
+                  (click)="deleteItem(item.id)">
+                  ×
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 10% Service Fee Card -->
+      <div class="service-fee-card">
+        <div>
+          <strong>Taxa de serviço (10%)</strong>
+          <p>Calculada proporcionalmente ao consumo de cada um</p>
+        </div>
+        <label class="switch">
+          <input
+            type="checkbox"
+            [checked]="currentTable.serviceFeeEnabled"
+            (change)="onToggleServiceFee($event)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="bottom-bar">
+      <div class="total-summary">
+        <span class="total-label">
+          {{ selectedFilter() === 'all' ? 'Total da Mesa' : 'Total Individual' }}
+        </span>
+        <strong class="total-amount">
+          {{ tableService.formatCentsToBrl(displayedTotalCents()) }}
+        </strong>
+      </div>
+
+      <div class="bottom-buttons">
+        <button type="button" class="btn-pill" (click)="showSummaryModal.set(true)">
+          Fechar Conta
+        </button>
+        <button type="button" class="btn-pill btn-pill-primary" (click)="goToAddItem()">
+          + Item
+        </button>
+      </div>
+    </footer>
+
+    <!-- Modal: Add Participant -->
+    @if (showAddParticipantModal()) {
+      <div class="modal-backdrop" (click)="closeAddParticipant()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <h2 class="modal-title">Adicionar na Mesa</h2>
+          <p class="modal-sub">Para quem chegou agora ou está sem celular na mão.</p>
+
+          <input
+            type="text"
+            class="pill-input"
+            placeholder="Nome do amigo"
+            [value]="newParticipantName()"
+            (input)="newParticipantName.set($any($event.target).value)"
+            (keyup.enter)="submitParticipant()" />
+
+          <div class="modal-actions">
+            <button type="button" class="btn-pill" (click)="closeAddParticipant()">Cancelar</button>
+            <button type="button" class="btn-pill btn-pill-primary" (click)="submitParticipant()">
+              Adicionar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Modal: Close Bill / Individual Split Summary -->
+    @if (showSummaryModal()) {
+      <div class="modal-backdrop" (click)="showSummaryModal.set(false)">
+        <div class="modal-card summary-modal" (click)="$event.stopPropagation()">
+          <div class="summary-header">
+            <div>
+              <h2 class="modal-title">Divisão Final</h2>
+              <p class="modal-sub">{{ currentTable.venueName }} • Sala {{ currentTable.code }}</p>
+            </div>
+            <button type="button" class="close-x" (click)="showSummaryModal.set(false)">×</button>
+          </div>
+
+          <div class="summary-list">
+            @for (person of participantSummaries(); track person.participantId) {
+              <div class="summary-person-card">
+                <div class="summary-person-top">
+                  <div class="summary-person-name">
+                    <span class="chip-avatar">{{ person.name.charAt(0).toUpperCase() }}</span>
+                    <strong>{{ person.name }}</strong>
+                  </div>
+                  <strong class="person-final-value">
+                    {{ tableService.formatCentsToBrl(person.totalCents) }}
+                  </strong>
+                </div>
+
+                <div class="summary-breakdown">
+                  <span>Consumo: {{ tableService.formatCentsToBrl(person.subtotalCents) }}</span>
+                  @if (currentTable.serviceFeeEnabled) {
+                    <span>• 10%: {{ tableService.formatCentsToBrl(person.serviceFeeCents) }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="summary-footer">
+            <button type="button" class="btn-pill btn-pill-primary full-width" (click)="copyFormattedBill()">
+              {{ copiedSummary() ? '✓ Resumo copiado!' : 'Copiar resumo para WhatsApp' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
