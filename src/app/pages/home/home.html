@@ -1,0 +1,110 @@
+<div class="home-container">
+  <header class="home-header">
+    <div class="avatar-circle">G</div>
+    <h1 class="greeting">Olá, Gabriel!</h1>
+  </header>
+
+  <section class="hero-card">
+    <span class="hero-label">Total em Março</span>
+    <strong class="hero-value">
+      {{ hideAmount() ? 'R$ •••••' : 'R$ 345,27' }}
+    </strong>
+    <button
+      type="button"
+      class="eye-btn"
+      (click)="toggleAmountVisibility()"
+      aria-label="Alternar visibilidade">
+      {{ hideAmount() ? 'Mostrar' : 'Ocultar' }}
+    </button>
+  </section>
+
+  <section class="action-grid">
+    <button type="button" class="action-card" (click)="goToNewTable()">
+      <span class="action-icon">+</span>
+      <span>Iniciar nova mesa</span>
+    </button>
+
+    <button type="button" class="action-card" (click)="openJoinModal()">
+      <span class="action-icon">#</span>
+      <span>Entrar com código</span>
+    </button>
+  </section>
+
+  <section class="section-block">
+    <h2 class="section-title">Últimas comandas</h2>
+    <div class="carousel-row">
+      @for (item of recentTables; track item.venueName) {
+        <article class="bill-card">
+          <div class="bill-banner"></div>
+          <div class="bill-body">
+            <h3>{{ item.venueName }}</h3>
+            <p class="bill-price">{{ item.total }}</p>
+            <span class="bill-date">{{ item.date }}</span>
+            <div class="avatar-stack">
+              @for (initial of item.members; track $index) {
+                <span class="mini-avatar">{{ initial }}</span>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2 class="section-title">Seus Gastos</h2>
+    <div class="expense-list">
+      @for (expense of recentExpenses; track expense.venueName) {
+        <div class="expense-row">
+          <div class="expense-icon">R$</div>
+          <div class="expense-info">
+            <strong>{{ expense.venueName }}</strong>
+            <span>{{ expense.date }}</span>
+          </div>
+          <span class="expense-amount">{{ expense.amount }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (showJoinModal()) {
+    <div class="modal-backdrop" (click)="closeJoinModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Entrar na Mesa</h2>
+        <p class="modal-subtitle">Peça o código de 4 letras para quem abriu a conta.</p>
+
+        <label class="field-label">Código da Sala</label>
+        <input
+          type="text"
+          maxlength="4"
+          placeholder="Ex: B4K9"
+          class="pill-input code-input"
+          [value]="joinCode()"
+          (input)="joinCode.set($any($event.target).value.toUpperCase())" />
+
+        <label class="field-label">Seu Nome</label>
+        <input
+          type="text"
+          placeholder="Ex: Douglas"
+          class="pill-input"
+          [value]="guestName()"
+          (input)="guestName.set($any($event.target).value)" />
+
+        @if (joinError(); as err) {
+          <p class="error-text">{{ err }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" (click)="closeJoinModal()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-pill btn-pill-primary"
+            [disabled]="isJoining()"
+            (click)="submitJoinTable()">
+            {{ isJoining() ? 'Entrando...' : 'Entrar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
