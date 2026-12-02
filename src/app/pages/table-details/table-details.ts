@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, HostListener, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
-import { Item, ParticipantSummary } from '../../models/table.models';
+import { Participant, Item } from '../../models/table.models';
 
 @Component({
   selector: 'app-table-details',
@@ -13,99 +13,135 @@ export class TableDetails implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
 
-  selectedFilter = signal<string>('all');
-  copiedCode = signal(false);
-  copiedSummary = signal(false);
+  readonly userAvatarUrl =
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
 
-  showAddParticipantModal = signal(false);
-  newParticipantName = signal('');
+  readonly heroBgUrl =
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuDcbt051Vngchklg_LQspG5pH5ftNEWhTSTFZY8yRytylC4Mg0XTGDUzJjiSXyJIEjO202OKONlJgeCoGabZN5x8wa0iRJcw4n6bAdCrjEzcaGwKSzFfDjLaGGQ6Vi2tz1ZAcivo8iUFcZTRiDfOBjO-3chcH_yenl2cBRSnTztcHNiYkx6q9h6FDcfDmiO4fccKbKjtYI3KgIRZ2gF9U1HK6y_6YWGRiqXnrIrhsc';
 
-  showSummaryModal = signal(false);
+  private readonly knownAvatars: Record<string, string> = {
+    'Gabriel Rocha':
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAZ7raX36IMRT3To4Gu85U5-vf2GgK3jkYWHPY3WuH7VLHFMLjxvVeloNfHlXYMVQpw1TbcqRI_Z_GTW5kyMC58phL4zgVj-rIN8sDKNMUVtFoFBLMU7ZPJYfgnLzzvCzzLtdh5NDfB8_FKXV6XV7YilC4F_lg2YdPbFi_KdNB7AQ3CK-_4cnRXncCHZV8wYkuJNlS0bYGDVXxSavF3AYwg1Fx_9uUcXYikV-PlBY0',
+    Gabriel:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAZ7raX36IMRT3To4Gu85U5-vf2GgK3jkYWHPY3WuH7VLHFMLjxvVeloNfHlXYMVQpw1TbcqRI_Z_GTW5kyMC58phL4zgVj-rIN8sDKNMUVtFoFBLMU7ZPJYfgnLzzvCzzLtdh5NDfB8_FKXV6XV7YilC4F_lg2YdPbFi_KdNB7AQ3CK-_4cnRXncCHZV8wYkuJNlS0bYGDVXxSavF3AYwg1Fx_9uUcXYikV-PlBY0',
+    'Douglas Silva':
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDGpb2WgoBTHJVEK5F-f0V_tUlYybd0vLjLcPYo7YdFUrwrrFtsPfj9y4NI6BErtc7aJlzls1YX8G7ovmWnSNPFJk-4T32piW0DLz_PjaydylcLnH8zHtnzy-T3mR_oxuKB7rtpRaNtywB1TLEeWPlCVsIgpkYOcHu_q8wOM5YWZx0U1WodH6oSBTEFPg5NmYkQUbEesspc5Dv9VK884jpLPePSn1_QBFeRC0p22Zc',
+    Douglas:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDGpb2WgoBTHJVEK5F-f0V_tUlYybd0vLjLcPYo7YdFUrwrrFtsPfj9y4NI6BErtc7aJlzls1YX8G7ovmWnSNPFJk-4T32piW0DLz_PjaydylcLnH8zHtnzy-T3mR_oxuKB7rtpRaNtywB1TLEeWPlCVsIgpkYOcHu_q8wOM5YWZx0U1WodH6oSBTEFPg5NmYkQUbEesspc5Dv9VK884jpLPePSn1_QBFeRC0p22Zc',
+    'Vinicius Lima':
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBPT_FL-rKoRXznPHEBP5A-4WPceTquloWjcbaG-oMl6lII6MTPWeFa-QfcSpI_-Bzfcb4OjeX0wVttCWkjqE0izI847fZ75H9kTic0s84xYDjPRDyOTx3OLinIqkG2FKL8ghZWczJ4ABvxUz4qqB-2SVD6zDc6lHE9bfSfKMBR4-ngpVuoizGjUCUDdKIyhvjQQYzrK7roXDSBuDEs4sm_D2y85PODMbm1gC0k72M',
+    Vinicius:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBPT_FL-rKoRXznPHEBP5A-4WPceTquloWjcbaG-oMl6lII6MTPWeFa-QfcSpI_-Bzfcb4OjeX0wVttCWkjqE0izI847fZ75H9kTic0s84xYDjPRDyOTx3OLinIqkG2FKL8ghZWczJ4ABvxUz4qqB-2SVD6zDc6lHE9bfSfKMBR4-ngpVuoizGjUCUDdKIyhvjQQYzrK7roXDSBuDEs4sm_D2y85PODMbm1gC0k72M',
+    'Isabella Mendes':
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDvFJZm6pzonjO4Z4k9uj8MRXnbjeTh_W2-KXUrNlQBKXVbU1rcdGS9UWqSkMlDspw5I9DbkR8GzfBBDInJi0glcLzbzjYiC0ThhOSMZeBheCN2Y0rf6SxbUFP7uZeggtahul7eyLggU_Pwdp6oTHqifWXWsSeeqMTyWkXmUUk-R3TpWEtn7pymWRuATl7amULbNoyUFF5-a9h-Vg0DLaIb8Iz5dZv6qgIVQYiJLrw',
+    Isabella:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDvFJZm6pzonjO4Z4k9uj8MRXnbjeTh_W2-KXUrNlQBKXVbU1rcdGS9UWqSkMlDspw5I9DbkR8GzfBBDInJi0glcLzbzjYiC0ThhOSMZeBheCN2Y0rf6SxbUFP7uZeggtahul7eyLggU_Pwdp6oTHqifWXWsSeeqMTyWkXmUUk-R3TpWEtn7pymWRuATl7amULbNoyUFF5-a9h-Vg0DLaIb8Iz5dZv6qgIVQYiJLrw',
+  };
+
+  userAvatarFailed = signal(false);
+  failedAvatarIds = signal<Record<string, boolean>>({});
+  codeCopied = signal(false);
+  filterMenuOpen = signal(false);
+  selectedFilterId = signal<string>('all');
+  loadFailed = signal(false);
+  togglingFee = signal(false);
+
+  readonly formattedDate = this.buildFormattedToday();
 
   table = this.tableService.currentTable;
-  summary = this.tableService.tableSummary;
 
-  // Filtered items based on 'all' or a specific participantId
+  selectedFilterLabel = computed(() => {
+    const filterId = this.selectedFilterId();
+    if (filterId === 'all') return 'Todos';
+    const person = this.table()?.participants.find((p) => p.id === filterId);
+    if (!person) return 'Todos';
+    return `Apenas ${person.name.split(' ')[0]}`;
+  });
+
   visibleItems = computed(() => {
-    const currentTable = this.table();
-    const filter = this.selectedFilter();
-    if (!currentTable) return [];
-    if (filter === 'all') return currentTable.items;
-
-    return currentTable.items.filter((item) => item.consumedByIds.includes(filter));
+    const current = this.table();
+    if (!current) return [];
+    const filterId = this.selectedFilterId();
+    if (filterId === 'all') return current.items;
+    return current.items.filter((item) => item.consumedByIds.includes(filterId));
   });
 
-  // Computes individual summaries even before the first WebSocket broadcast
-  participantSummaries = computed<ParticipantSummary[]>(() => {
-    const serverSummary = this.summary();
-    if (serverSummary) return serverSummary.participants;
-
-    const currentTable = this.table();
-    if (!currentTable) return [];
-
-    return currentTable.participants.map((participant) => {
-      let subtotalCents = 0;
-      const consumedItems = [];
-
-      for (const item of currentTable.items) {
-        if (item.consumedByIds.includes(participant.id)) {
-          const splitCount = item.consumedByIds.length;
-          const baseShare = Math.floor(item.priceCents / splitCount);
-          const remainder = item.priceCents % splitCount;
-          const index = item.consumedByIds.indexOf(participant.id);
-          const shareCents = baseShare + (index < remainder ? 1 : 0);
-
-          subtotalCents += shareCents;
-          consumedItems.push({
-            itemId: item.id,
-            name: item.name,
-            quantity: item.quantity,
-            shareCents,
-          });
-        }
-      }
-
-      const serviceFeeCents = currentTable.serviceFeeEnabled
-        ? Math.round(subtotalCents * 0.1)
-        : 0;
-
-      return {
-        participantId: participant.id,
-        name: participant.name,
-        subtotalCents,
-        serviceFeeCents,
-        totalCents: subtotalCents + serviceFeeCents,
-        consumedItems,
-      };
-    });
+  displayedSubtotalCents = computed(() => {
+    const filterId = this.selectedFilterId();
+    return this.visibleItems().reduce((sum, item) => {
+      const fullItemCents = item.priceCents * item.quantity;
+      if (filterId === 'all') return sum + fullItemCents;
+      const splitCount = Math.max(1, item.consumedByIds.length);
+      return sum + Math.round(fullItemCents / splitCount);
+    }, 0);
   });
 
-  displayedTotalCents = computed(() => {
-    const filter = this.selectedFilter();
-    const list = this.participantSummaries();
-
-    if (filter === 'all') {
-      return list.reduce((acc, p) => acc + p.totalCents, 0);
-    }
-
-    return list.find((p) => p.participantId === filter)?.totalCents ?? 0;
+  displayedServiceFeeCents = computed(() => {
+    const current = this.table();
+    if (!current || !current.serviceFeeEnabled) return 0;
+    return Math.round(this.displayedSubtotalCents() * 0.1);
   });
 
-  async ngOnInit(): Promise<void> {
-    const routeCode = this.route.snapshot.paramMap.get('code')?.toUpperCase();
-    if (!routeCode) {
-      this.router.navigate(['/']);
-      return;
-    }
+  displayedGrandTotalCents = computed(
+    () => this.displayedSubtotalCents() + this.displayedServiceFeeCents()
+  );
 
-    const activeTable = this.table();
-    if (!activeTable || activeTable.code !== routeCode) {
-      try {
-        await this.tableService.joinTable(routeCode);
-      } catch {
+  fullTableTotalCents = computed(() => {
+    const summary = this.tableService.tableSummary();
+    if (summary) return summary.grandTotalCents;
+
+    const current = this.table();
+    if (!current) return 0;
+    const subtotal = current.items.reduce(
+      (sum, item) => sum + item.priceCents * item.quantity,
+      0
+    );
+    const fee = current.serviceFeeEnabled ? Math.round(subtotal * 0.1) : 0;
+    return subtotal + fee;
+  });
+
+  activeConsumersCount = computed(() => {
+    const current = this.table();
+    if (!current) return 0;
+    const uniqueIds = new Set(current.items.flatMap((i) => i.consumedByIds));
+    return uniqueIds.size > 0 ? uniqueIds.size : current.participants.length;
+  });
+
+  averagePerPersonCents = computed(() => {
+    const count = Math.max(1, this.activeConsumersCount());
+    return Math.round(this.fullTableTotalCents() / count);
+  });
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(async (params) => {
+      const code = params.get('code');
+      if (!code) {
         this.router.navigate(['/']);
+        return;
       }
-    }
+
+      try {
+        this.loadFailed.set(false);
+        await this.tableService.loadTableByCode(code);
+      } catch {
+        this.loadFailed.set(true);
+      }
+    });
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.filterMenuOpen.set(false);
+  }
+
+  private buildFormattedToday(): string {
+    const now = new Date();
+    const weekday = now
+      .toLocaleDateString('pt-BR', { weekday: 'short' })
+      .replace('.', '');
+    const capitalized = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    const datePart = now.toLocaleDateString('pt-BR');
+    return `${capitalized}, ${datePart}`;
   }
 
   goHome(): void {
@@ -114,89 +150,91 @@ export class TableDetails implements OnInit {
 
   goToAddItem(): void {
     const code = this.table()?.code;
-    if (!code) return;
-    this.router.navigate(['/table', code, 'add-item']);
+    if (code) {
+      this.router.navigate(['/table', code, 'add-item']);
+    }
+  }
+
+  goToSummary(): void {
+    const code = this.table()?.code;
+    if (code) {
+      this.router.navigate(['/table', code, 'summary']);
+    }
+  }
+
+  toggleFilterMenu(event: Event): void {
+    event.stopPropagation();
+    this.filterMenuOpen.update((open) => !open);
+  }
+
+  selectFilter(participantId: string): void {
+    this.selectedFilterId.set(participantId);
+    this.filterMenuOpen.set(false);
   }
 
   async copyRoomCode(): Promise<void> {
     const code = this.table()?.code;
     if (!code) return;
 
-    await navigator.clipboard.writeText(code);
-    this.copiedCode.set(true);
-    setTimeout(() => this.copiedCode.set(false), 2000);
+    try {
+      await navigator.clipboard?.writeText(code);
+      this.codeCopied.set(true);
+      setTimeout(() => this.codeCopied.set(false), 1800);
+    } catch {
+      // Clipboard blocked in non-HTTPS context
+    }
   }
 
-  openAddParticipant(): void {
-    this.newParticipantName.set('');
-    this.showAddParticipantModal.set(true);
+  async onToggleServiceFee(): Promise<void> {
+    const current = this.table();
+    if (!current || this.togglingFee()) return;
+
+    this.togglingFee.set(true);
+    try {
+      await this.tableService.toggleServiceFee(!current.serviceFeeEnabled);
+    } finally {
+      this.togglingFee.set(false);
+    }
   }
 
-  closeAddParticipant(): void {
-    this.showAddParticipantModal.set(false);
-  }
-
-  async submitParticipant(): Promise<void> {
-    const name = this.newParticipantName().trim();
-    if (!name) return;
-
-    await this.tableService.addParticipant(name);
-    this.showAddParticipantModal.set(false);
-  }
-
-  async onToggleServiceFee(event: Event): Promise<void> {
-    const checked = (event.target as HTMLInputElement).checked;
-    await this.tableService.toggleServiceFee(checked);
-  }
-
-  async deleteItem(itemId: string): Promise<void> {
+  async onRemoveItem(itemId: string): Promise<void> {
     await this.tableService.removeItem(itemId);
   }
 
-  getConsumersLabel(item: Item): string {
-    const participants = this.table()?.participants ?? [];
-    if (item.consumedByIds.length === participants.length && participants.length > 1) {
-      return 'Mesa toda';
-    }
-
-    return item.consumedByIds
-      .map((id) => participants.find((p) => p.id === id)?.name ?? '')
-      .filter(Boolean)
-      .join(', ');
-  }
-
   getItemDisplayPriceCents(item: Item): number {
-    const filter = this.selectedFilter();
-    if (filter === 'all') return item.priceCents;
-
-    const splitCount = item.consumedByIds.length;
-    const index = item.consumedByIds.indexOf(filter);
-    if (index === -1 || splitCount === 0) return 0;
-
-    const baseShare = Math.floor(item.priceCents / splitCount);
-    const remainder = item.priceCents % splitCount;
-    return baseShare + (index < remainder ? 1 : 0);
+    const fullItemCents = item.priceCents * item.quantity;
+    const filterId = this.selectedFilterId();
+    if (filterId === 'all') return fullItemCents;
+    const splitCount = Math.max(1, item.consumedByIds.length);
+    return Math.round(fullItemCents / splitCount);
   }
 
-  async copyFormattedBill(): Promise<void> {
-    const currentTable = this.table();
-    if (!currentTable) return;
+  getParticipantAvatar(person: Participant): string | null {
+    if (this.failedAvatarIds()[person.id]) return null;
+    return this.knownAvatars[person.name] ?? null;
+  }
 
-    const lines = [
-      `🧾 *SplitMate — ${currentTable.venueName}* (Sala: ${currentTable.code})`,
-      currentTable.serviceFeeEnabled ? '✅ Com 10% de serviço' : '❌ Sem taxa de serviço',
-      '',
-      ...this.participantSummaries().map(
-        (p) => `• *${p.name}*: ${this.tableService.formatCentsToBrl(p.totalCents)}`
-      ),
-      '',
-      `*Total da Mesa: ${this.tableService.formatCentsToBrl(
-        this.participantSummaries().reduce((sum, p) => sum + p.totalCents, 0)
-      )}*`,
-    ];
+  markAvatarFailed(participantId: string): void {
+    this.failedAvatarIds.update((prev) => ({ ...prev, [participantId]: true }));
+  }
 
-    await navigator.clipboard.writeText(lines.join('\n'));
-    this.copiedSummary.set(true);
-    setTimeout(() => this.copiedSummary.set(false), 2500);
+  getParticipantById(id: string): Participant | undefined {
+    return this.table()?.participants.find((p) => p.id === id);
+  }
+
+  getParticipantInitial(id: string): string {
+    const person = this.getParticipantById(id);
+    return person ? person.name.charAt(0).toUpperCase() : '?';
+  }
+
+  getParticipantName(id: string): string {
+    return this.getParticipantById(id)?.name ?? 'Participante';
+  }
+
+  getParticipantToneClass(participantId: string): string {
+    const list = this.table()?.participants ?? [];
+    const index = list.findIndex((p) => p.id === participantId);
+    const tones = ['tone-purple', 'tone-green', 'tone-red', 'tone-yellow'];
+    return tones[Math.max(0, index) % tones.length];
   }
 }

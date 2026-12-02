@@ -1,198 +1,304 @@
-@if (table(); as currentTable) {
-  <div class="details-page">
-    <!-- Top Header -->
-    <header class="details-header">
-      <div class="header-nav">
-        <button type="button" class="back-btn" (click)="goHome()">‹ Home</button>
+<div class="table-details-page">
+  <!-- Sticky Top App Bar -->
+  <header class="stack-top-bar">
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="back-circle-btn"
+        aria-label="Voltar"
+        (click)="goHome()">
+        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
+      </button>
+      <h1 class="stack-bar-title">Nossa Mesa</h1>
+    </div>
 
-        <button type="button" class="code-badge" (click)="copyRoomCode()">
-          <span class="live-dot" [class.online]="tableService.isConnected()"></span>
-          <span>Sala: <strong>{{ currentTable.code }}</strong></span>
-          <span class="copy-tag">{{ copiedCode() ? 'Copiado!' : 'Copiar' }}</span>
+    @if (!userAvatarFailed()) {
+      <img
+        alt="Perfil"
+        class="top-bar-avatar"
+        [src]="userAvatarUrl"
+        (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
+  </header>
+
+  @if (loadFailed()) {
+    <main class="details-main empty-state-center">
+      <div class="receipt-card error-card">
+        <span class="material-symbols-outlined icon-36 muted-icon">search_off</span>
+        <h2 class="error-heading">Mesa não encontrada</h2>
+        <p class="error-sub">Verifique o código da sala ou abra uma nova mesa.</p>
+        <button type="button" class="close-bill-btn" (click)="goHome()">
+          Voltar para o início
         </button>
       </div>
+    </main>
+  } @else if (table(); as currentTable) {
+    <main class="details-main">
+      <!-- Visual Hero Banner: Bar Atmosphere with Metadata & Room Code -->
+      <section class="hero-banner">
+        <div
+          class="hero-bg-image"
+          [style.background-image]="'url(' + heroBgUrl + ')'">
+        </div>
+        <div class="hero-gradient-overlay"></div>
 
-      <h1 class="venue-title">{{ currentTable.venueName }}</h1>
-
-      <!-- Participants Row -->
-      <div class="participants-strip">
-        @for (person of currentTable.participants; track person.id) {
+        <!-- Top Action Bar inside Hero -->
+        <div class="hero-top-row">
           <button
             type="button"
-            class="person-chip"
-            [class.active]="selectedFilter() === person.id"
-            (click)="selectedFilter.set(selectedFilter() === person.id ? 'all' : person.id)">
-            <span class="chip-avatar">{{ person.name.charAt(0).toUpperCase() }}</span>
-            <span>{{ person.name }}</span>
+            aria-label="Voltar para início"
+            class="hero-back-btn"
+            (click)="goHome()">
+            <span class="material-symbols-outlined icon-20">arrow_back</span>
           </button>
-        }
 
-        <button type="button" class="add-person-chip" (click)="openAddParticipant()">
-          + Pessoa
-        </button>
-      </div>
-    </header>
+          <!-- Room Code Pill (Tappable with copy feedback) -->
+          <div class="room-code-wrapper">
+            <button
+              type="button"
+              class="room-code-pill"
+              title="Copiar código da mesa"
+              (click)="copyRoomCode()">
+              <span class="room-code-text">#{{ currentTable.code }}</span>
+              <span class="material-symbols-outlined icon-15 copy-icon">content_copy</span>
+            </button>
 
-    <!-- Main Body -->
-    <main class="details-body">
-      <!-- Filter Switch -->
-      <div class="filter-bar">
+            @if (codeCopied()) {
+              <span class="copied-toast">Copiado!</span>
+            }
+          </div>
+        </div>
+
+        <!-- Bottom Bar Title & Participants -->
+        <div class="hero-bottom-row">
+          <div class="hero-venue-info">
+            <h2 class="hero-venue-title">{{ currentTable.venueName }}</h2>
+            <span class="hero-date-sub">
+              <span class="material-symbols-outlined icon-13">calendar_today</span>
+              {{ formattedDate }}
+            </span>
+          </div>
+
+          <!-- Overlapping Avatars -->
+          <div class="hero-avatars-stack">
+            @for (person of currentTable.participants; track person.id) {
+              <div
+                class="hero-avatar-item"
+                [title]="person.name + (person.claimed ? ' (na sala)' : ' (aguardando entrar)')">
+                @if (getParticipantAvatar(person); as avatarUrl) {
+                  <img
+                    class="hero-avatar-img"
+                    [alt]="person.name"
+                    [src]="avatarUrl"
+                    (error)="markAvatarFailed(person.id)" />
+                } @else {
+                  <span class="hero-avatar-initial" [class]="getParticipantToneClass(person.id)">
+                    {{ person.name.charAt(0).toUpperCase() }}
+                  </span>
+                }
+
+                @if (!person.claimed) {
+                  <span class="hero-waiting-dot"></span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Action Row -->
+      <section class="filter-action-row">
+        <!-- Group Selector Dropdown -->
+        <div class="dropdown-wrapper" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="filter-pill-btn"
+            (click)="toggleFilterMenu($event)">
+            <span class="material-symbols-outlined icon-18 primary-icon">groups</span>
+            <span class="filter-pill-label">{{ selectedFilterLabel() }}</span>
+            <span class="material-symbols-outlined icon-18 secondary-icon">arrow_drop_down</span>
+          </button>
+
+          @if (filterMenuOpen()) {
+            <div class="filter-dropdown-menu">
+              <button
+                type="button"
+                class="dropdown-item"
+                [class.selected-item]="selectedFilterId() === 'all'"
+                (click)="selectFilter('all')">
+                <span>Todos ({{ currentTable.participants.length }} amigos)</span>
+                @if (selectedFilterId() === 'all') {
+                  <span class="material-symbols-outlined icon-16">check</span>
+                }
+              </button>
+
+              @for (person of currentTable.participants; track person.id) {
+                <button
+                  type="button"
+                  class="dropdown-item"
+                  [class.selected-item]="selectedFilterId() === person.id"
+                  (click)="selectFilter(person.id)">
+                  <span class="dropdown-item-left">
+                    <span class="tone-dot" [class]="getParticipantToneClass(person.id)"></span>
+                    <span>Apenas {{ person.name.split(' ')[0] }}</span>
+                  </span>
+                  @if (selectedFilterId() === person.id) {
+                    <span class="material-symbols-outlined icon-16">check</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Add Item Pill CTA -->
         <button
           type="button"
-          class="filter-pill"
-          [class.active]="selectedFilter() === 'all'"
-          (click)="selectedFilter.set('all')">
-          Toda a mesa ({{ currentTable.items.length }})
+          class="add-item-pill-btn"
+          (click)="goToAddItem()">
+          <span class="material-symbols-outlined icon-18">add</span>
+          <span>Item</span>
         </button>
+      </section>
 
-        @if (selectedFilter() !== 'all') {
-          <button
-            type="button"
-            class="filter-pill active"
-            (click)="selectedFilter.set('all')">
-            Filtrando individual ×
-          </button>
-        }
-      </div>
-
-      <!-- Items List -->
-      @if (visibleItems().length === 0) {
-        <div class="empty-state">
-          <p class="empty-title">Nenhum pedido por aqui ainda</p>
-          <p class="empty-sub">Toque em <strong>+ Item</strong> abaixo para lançar a primeira rodada.</p>
+      <!-- Receipt Canvas Container -->
+      <section class="receipt-card">
+        <!-- Total Header Row -->
+        <div class="receipt-total-header">
+          <div class="receipt-title-group">
+            <span class="material-symbols-outlined icon-20 secondary-icon">receipt_long</span>
+            <span class="receipt-title-text">
+              {{ selectedFilterId() === 'all' ? 'Total da Mesa' : 'Total Individual' }}
+            </span>
+          </div>
+          <span class="receipt-grand-total">
+            {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
+          </span>
         </div>
-      } @else {
-        <div class="items-list">
+
+        <!-- Dashed Tear-Line Separator -->
+        <div class="receipt-dashed-divider"></div>
+
+        <!-- Itemized Order Rows -->
+        <div class="receipt-items-list">
           @for (item of visibleItems(); track item.id) {
-            <article class="item-card">
-              <div class="item-qty">{{ item.quantity }}x</div>
-
-              <div class="item-info">
-                <strong>{{ item.name }}</strong>
-                <span class="item-consumers">{{ getConsumersLabel(item) }}</span>
-              </div>
-
-              <div class="item-right">
+            <div class="receipt-item-row">
+              <div class="receipt-item-top">
+                <span class="item-qty">{{ item.quantity }}x</span>
+                <span class="item-name">{{ item.name }}</span>
+                <span class="item-leader-dots"></span>
                 <span class="item-price">
                   {{ tableService.formatCentsToBrl(getItemDisplayPriceCents(item)) }}
                 </span>
                 <button
                   type="button"
-                  class="delete-item-btn"
+                  class="remove-item-btn"
                   aria-label="Remover item"
-                  (click)="deleteItem(item.id)">
-                  ×
+                  title="Remover item"
+                  (click)="onRemoveItem(item.id)">
+                  <span class="material-symbols-outlined icon-15">close</span>
                 </button>
               </div>
-            </article>
-          }
-        </div>
-      }
 
-      <!-- 10% Service Fee Card -->
-      <div class="service-fee-card">
-        <div>
-          <strong>Taxa de serviço (10%)</strong>
-          <p>Calculada proporcionalmente ao consumo de cada um</p>
-        </div>
-        <label class="switch">
-          <input
-            type="checkbox"
-            [checked]="currentTable.serviceFeeEnabled"
-            (change)="onToggleServiceFee($event)" />
-          <span class="slider"></span>
-        </label>
-      </div>
-    </main>
-
-    <!-- Sticky Bottom Action Bar -->
-    <footer class="bottom-bar">
-      <div class="total-summary">
-        <span class="total-label">
-          {{ selectedFilter() === 'all' ? 'Total da Mesa' : 'Total Individual' }}
-        </span>
-        <strong class="total-amount">
-          {{ tableService.formatCentsToBrl(displayedTotalCents()) }}
-        </strong>
-      </div>
-
-      <div class="bottom-buttons">
-        <button type="button" class="btn-pill" (click)="showSummaryModal.set(true)">
-          Fechar Conta
-        </button>
-        <button type="button" class="btn-pill btn-pill-primary" (click)="goToAddItem()">
-          + Item
-        </button>
-      </div>
-    </footer>
-
-    <!-- Modal: Add Participant -->
-    @if (showAddParticipantModal()) {
-      <div class="modal-backdrop" (click)="closeAddParticipant()">
-        <div class="modal-card" (click)="$event.stopPropagation()">
-          <h2 class="modal-title">Adicionar na Mesa</h2>
-          <p class="modal-sub">Para quem chegou agora ou está sem celular na mão.</p>
-
-          <input
-            type="text"
-            class="pill-input"
-            placeholder="Nome do amigo"
-            [value]="newParticipantName()"
-            (input)="newParticipantName.set($any($event.target).value)"
-            (keyup.enter)="submitParticipant()" />
-
-          <div class="modal-actions">
-            <button type="button" class="btn-pill" (click)="closeAddParticipant()">Cancelar</button>
-            <button type="button" class="btn-pill btn-pill-primary" (click)="submitParticipant()">
-              Adicionar
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Modal: Close Bill / Individual Split Summary -->
-    @if (showSummaryModal()) {
-      <div class="modal-backdrop" (click)="showSummaryModal.set(false)">
-        <div class="modal-card summary-modal" (click)="$event.stopPropagation()">
-          <div class="summary-header">
-            <div>
-              <h2 class="modal-title">Divisão Final</h2>
-              <p class="modal-sub">{{ currentTable.venueName }} • Sala {{ currentTable.code }}</p>
-            </div>
-            <button type="button" class="close-x" (click)="showSummaryModal.set(false)">×</button>
-          </div>
-
-          <div class="summary-list">
-            @for (person of participantSummaries(); track person.participantId) {
-              <div class="summary-person-card">
-                <div class="summary-person-top">
-                  <div class="summary-person-name">
-                    <span class="chip-avatar">{{ person.name.charAt(0).toUpperCase() }}</span>
-                    <strong>{{ person.name }}</strong>
-                  </div>
-                  <strong class="person-final-value">
-                    {{ tableService.formatCentsToBrl(person.totalCents) }}
-                  </strong>
-                </div>
-
-                <div class="summary-breakdown">
-                  <span>Consumo: {{ tableService.formatCentsToBrl(person.subtotalCents) }}</span>
-                  @if (currentTable.serviceFeeEnabled) {
-                    <span>• 10%: {{ tableService.formatCentsToBrl(person.serviceFeeCents) }}</span>
+              <div class="receipt-item-consumers">
+                <span class="consumer-prefix">
+                  {{ item.consumedByIds.length > 1 ? 'Dividido:' : 'Apenas:' }}
+                </span>
+                <div class="consumer-badges-stack">
+                  @for (consumerId of item.consumedByIds; track consumerId) {
+                    <span
+                      class="consumer-mini-badge"
+                      [class]="getParticipantToneClass(consumerId)"
+                      [title]="getParticipantName(consumerId)">
+                      {{ getParticipantInitial(consumerId) }}
+                    </span>
                   }
                 </div>
               </div>
-            }
+            </div>
+          } @empty {
+            <div class="empty-receipt-box">
+              <p class="empty-receipt-text">
+                {{
+                  selectedFilterId() === 'all'
+                    ? 'Nenhum item lançado ainda. Toque em "+ Item" para começar a comanda.'
+                    : 'Nenhum item encontrado para este participante.'
+                }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <!-- Dashed Tear-Line Separator -->
+        <div class="receipt-dashed-divider"></div>
+
+        <!-- Additional Charges / Subtotal & 10% Service Fee -->
+        <div class="receipt-addons-group">
+          <div class="receipt-subtotal-row">
+            <span class="addon-label">Subtotal dos itens</span>
+            <span class="item-leader-dots"></span>
+            <span class="addon-value">
+              {{ tableService.formatCentsToBrl(displayedSubtotalCents()) }}
+            </span>
           </div>
 
-          <div class="summary-footer">
-            <button type="button" class="btn-pill btn-pill-primary full-width" (click)="copyFormattedBill()">
-              {{ copiedSummary() ? '✓ Resumo copiado!' : 'Copiar resumo para WhatsApp' }}
-            </button>
+          <!-- Interactive Service Fee Switch Row -->
+          <div class="service-fee-row">
+            <div class="service-fee-left">
+              <button
+                type="button"
+                role="switch"
+                class="fee-switch-pill"
+                [class.fee-switch-on]="currentTable.serviceFeeEnabled"
+                [attr.aria-checked]="currentTable.serviceFeeEnabled"
+                [disabled]="togglingFee()"
+                (click)="onToggleServiceFee()">
+                <span class="fee-switch-knob"></span>
+              </button>
+              <span class="addon-label medium-label">Taxa de Serviço (10%)</span>
+            </div>
+
+            <span
+              class="addon-value"
+              [class.fee-disabled-val]="!currentTable.serviceFeeEnabled">
+              {{ tableService.formatCentsToBrl(displayedServiceFeeCents()) }}
+            </span>
           </div>
         </div>
+      </section>
+
+      <!-- Social Balance Teaser Pill -->
+      <section class="balance-teaser-pill">
+        <div class="teaser-left">
+          <span class="material-symbols-outlined icon-18 primary-icon">pie_chart</span>
+          <span class="teaser-text">
+            Divisão exata:
+            <strong>{{ activeConsumersCount() }} pessoas</strong>
+            consumindo
+          </span>
+        </div>
+
+        <span class="teaser-avg">
+          Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa
+        </span>
+      </section>
+
+      <!-- Full-Width Centered Primary Action Button -->
+      <div class="close-bill-footer">
+        <button
+          type="button"
+          class="close-bill-btn"
+          (click)="goToSummary()">
+          <span class="material-symbols-outlined icon-20">payments</span>
+          <span>Fechar a Conta</span>
+        </button>
       </div>
-    }
-  </div>
-}
+    </main>
+  } @else {
+    <main class="details-main empty-state-center">
+      <p class="loading-text">Carregando comanda...</p>
+    </main>
+  }
+</div>

@@ -13,9 +13,9 @@ export class TableService {
   private readonly socketUrl = 'http://localhost:3000';
   private readonly storageTableKey = 'splitmate_active_table_code';
   private readonly storageParticipantKey = 'splitmate_participant_id';
+  private readonly storageFriendsKey = 'splitmate_frequent_friends';
   private socket: Socket;
 
-  // Reactive state signals
   currentTable = signal<Table | null>(null);
   tableSummary = signal<TableSummary | null>(null);
   currentParticipantId = signal<string | null>(null);
@@ -23,7 +23,6 @@ export class TableService {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
 
-  // Computed signal
   currentParticipant = computed(() => {
     const table = this.currentTable();
     const myId = this.currentParticipantId();
@@ -65,6 +64,25 @@ export class TableService {
     }
   }
 
+  getSavedFriendNames(): string[] {
+    if (typeof localStorage === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(this.storageFriendsKey);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveFriendNames(names: string[]): void {
+    if (typeof localStorage === 'undefined') return;
+    const existing = this.getSavedFriendNames();
+    const merged = Array.from(
+      new Set([...names.map((n) => n.trim()).filter(Boolean), ...existing])
+    ).slice(0, 20);
+    localStorage.setItem(this.storageFriendsKey, JSON.stringify(merged));
+  }
+
   private setupSocketListeners(): void {
     this.socket.on('connect', () => {
       this.isConnected.set(true);
@@ -84,7 +102,6 @@ export class TableService {
     });
   }
 
-  // Handles iOS Safari tab wake-up after screen lock
   private setupVisibilityListener(): void {
     if (typeof document === 'undefined') return;
 
@@ -159,7 +176,14 @@ export class TableService {
     }
   }
 
-  async joinTable(code: string, participantName?: string): Promise<Table> {
+  async fetchTablePreview(code: string): Promise<Table> {
+    const normalizedCode = code.trim().toUpperCase();
+    return firstValueFrom(
+      this.http.get<Table>(`${this.apiUrl}/tables/${normalizedCode}`)
+    );
+  }
+
+  async claimSeat(code: string, participantId: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     const normalizedCode = code.trim().toUpperCase();
@@ -170,41 +194,69 @@ export class TableService {
     }
 
     try {
-      let table = await firstValueFrom(
-        this.http.get<Table>(`${this.apiUrl}/tables/${normalizedCode}`)
+      const table = await firstValueFrom(
+        this.http.post<Table>(
+          `${this.apiUrl}/tables/${normalizedCode}/participants/${participantId}/claim`,
+          {}
+        )
       );
 
-      if (participantName && participantName.trim()) {
-        table = await firstValueFrom(
-          this.http.post<Table>(`${this.apiUrl}/tables/${normalizedCode}/participants`, {
-            name: participantName.trim(),
-          })
-        );
-        const added = table.participants[table.participants.length - 1];
-        const addedId = added?.id ?? null;
-        this.currentParticipantId.set(addedId);
-        this.persistSession(normalizedCode, addedId);
-      } else {
-        this.persistSession(normalizedCode, this.currentParticipantId());
-      }
-
       this.currentTable.set(table);
+      this.currentParticipantId.set(participantId);
+      this.persistSession(normalizedCode, participantId);
       this.socket.emit('joinTable', normalizedCode);
       return table;
     } catch (err) {
-      this.errorMessage.set('Mesa não encontrada. Verifique o código de 4 letras.');
+      this.errorMessage.set('Não foi possível selecionar este participante.');
       throw err;
     } finally {
       this.isLoading.set(false);
     }
   }
 
-  async addParticipant(name: string): Promise<void> {
+  async joinTableAsNew(code: string, participantName: string): Promise<Table> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    const normalizedCode = code.trim().toUpperCase();
+
+    const previousCode = this.currentTable()?.code;
+    if (previousCode && previousCode !== normalizedCode) {
+      this.socket.emit('leaveTable', previousCode);
+    }
+
+    try {
+      const table = await firstValueFrom(
+        this.http.post<Table>(`${this.apiUrl}/tables/${normalizedCode}/participants`, {
+          name: participantName.trim(),
+          claimed: true,
+        })
+      );
+
+      const added = table.participants[table.participants.length - 1];
+      const addedId = added?.id ?? null;
+
+      this.currentTable.set(table);
+      this.currentParticipantId.set(addedId);
+      this.persistSession(normalizedCode, addedId);
+      this.socket.emit('joinTable', normalizedCode);
+      return table;
+    } catch (err) {
+      this.errorMessage.set('Não foi possível entrar na mesa.');
+      throw err;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async addParticipant(name: string, claimed: boolean): Promise<void> {
     const code = this.currentTable()?.code;
     if (!code) return;
 
     await firstValueFrom(
-      this.http.post<Table>(`${this.apiUrl}/tables/${code}/participants`, { name })
+      this.http.post<Table>(`${this.apiUrl}/tables/${code}/participants`, {
+        name,
+        claimed,
+      })
     );
   }
 
@@ -250,5 +302,32 @@ export class TableService {
       style: 'currency',
       currency: 'BRL',
     });
+  }
+
+  async loadTableByCode(code: string): Promise<Table> {
+    const normalizedCode = code.trim().toUpperCase();
+    const existing = this.currentTable();
+    if (existing && existing.code === normalizedCode) {
+      this.socket.emit('joinTable', normalizedCode);
+      return existing;
+    }
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      const table = await firstValueFrom(
+        this.http.get<Table>(`${this.apiUrl}/tables/${normalizedCode}`)
+      );
+      this.currentTable.set(table);
+      this.persistSession(table.code, this.currentParticipantId());
+      this.socket.emit('joinTable', table.code);
+      return table;
+    } catch (err) {
+      this.errorMessage.set('Mesa não encontrada ou já encerrada.');
+      throw err;
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 }

@@ -1,85 +1,274 @@
-<div class="create-page">
-  <header class="top-bar">
-    <button type="button" class="back-btn" (click)="goBack()">‹ Home</button>
-    <span class="top-title">Nova Mesa</span>
-    <span class="spacer"></span>
+<div class="create-table-page">
+  <!-- Sticky Top App Bar -->
+  <header class="stack-top-bar">
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="back-circle-btn"
+        aria-label="Voltar"
+        (click)="goBack()">
+        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
+      </button>
+      <h1 class="stack-bar-title">Nova Mesa</h1>
+    </div>
+
+    @if (!userAvatarFailed()) {
+      <img
+        alt="Perfil"
+        class="top-bar-avatar"
+        [src]="userAvatarUrl"
+        (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
   </header>
 
-  <div class="create-content">
-    <div class="venue-header">
-      <div class="camera-circle">BAR</div>
-      <input
-        type="text"
-        class="venue-input"
-        placeholder="Nome do Restaurante"
-        [value]="venueName()"
-        (input)="venueName.set($any($event.target).value)" />
-    </div>
+  <main class="create-main">
+    <!-- Venue Setup Card -->
+    <section class="venue-setup-card">
+      <div class="venue-card-glow"></div>
 
-    <div class="creator-box">
-      <label class="small-label">Seu nome na mesa</label>
-      <input
-        type="text"
-        class="pill-field"
-        [value]="creatorName()"
-        (input)="creatorName.set($any($event.target).value)" />
-    </div>
+      <!-- 80px Circular Photo Trigger -->
+      <div class="photo-trigger-wrapper">
+        <input
+          #photoInput
+          type="file"
+          accept="image/*"
+          hidden
+          (change)="onPhotoSelected($event)" />
 
-    <div class="segmented-control">
+        <button
+          type="button"
+          class="photo-circle-btn"
+          aria-label="Adicionar foto ou logotipo da comanda"
+          (click)="photoInput.click()">
+          @if (venuePhotoPreview(); as preview) {
+            <img alt="Foto do local" class="venue-photo-preview" [src]="preview" />
+          } @else {
+            <span class="material-symbols-outlined icon-32 primary-icon">photo_camera</span>
+            <span class="photo-btn-label">Foto</span>
+          }
+        </button>
+
+        <div class="photo-plus-badge">
+          <span class="material-symbols-outlined icon-14">add</span>
+        </div>
+      </div>
+
+      <!-- Editable Title Field -->
+      <div class="venue-input-wrapper">
+        <input
+          type="text"
+          aria-label="Nome do Restaurante"
+          class="venue-name-input"
+          placeholder="Nome do Restaurante"
+          [value]="venueName()"
+          (input)="venueName.set($any($event.target).value)" />
+        <span class="material-symbols-outlined icon-18 edit-hint-icon">edit</span>
+      </div>
+
+      <p class="venue-helper-text">
+        Defina o local para reunir a galera e abrir a conta
+      </p>
+    </section>
+
+    <!-- Segmented Control Pill -->
+    <nav aria-label="Filtro de participantes" class="segmented-pill-bar">
       <button
         type="button"
         class="segment-btn"
         [class.active]="activeTab() === 'all'"
-        (click)="activeTab.set('all')">
-        Todos
+        (click)="switchTab('all')">
+        <span>Todos</span>
+        <span class="segment-badge">{{ totalCount() }}</span>
       </button>
+
       <button
         type="button"
         class="segment-btn"
         [class.active]="activeTab() === 'added'"
-        (click)="activeTab.set('added')">
-        Adicionados ({{ selectedFriends().length }})
+        (click)="switchTab('added')">
+        <span>Adicionados</span>
+        <span class="segment-badge">{{ addedCount() }}</span>
       </button>
-    </div>
+    </nav>
 
-    <input
-      type="text"
-      class="pill-field"
-      placeholder="Pesquisar amigo..."
-      [value]="searchQuery()"
-      (input)="searchQuery.set($any($event.target).value)" />
+    <!-- Search & Quick-Add Area -->
+    <section class="search-section">
+      <div class="search-input-box">
+        <span class="material-symbols-outlined icon-20 search-leading-icon">search</span>
+        <input
+          type="text"
+          class="search-pill-input"
+          placeholder="Pesquisar amigo..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)" />
+      </div>
 
-    <div class="quick-add-row">
-      <input
-        type="text"
-        class="pill-field"
-        placeholder="Ou digite um nome avulso..."
-        [value]="newFriendName()"
-        (input)="newFriendName.set($any($event.target).value)"
-        (keyup.enter)="addCustomFriend()" />
-      <button type="button" class="add-mini-btn" (click)="addCustomFriend()">+ Add</button>
-    </div>
+      <div class="quick-add-row">
+        <button
+          type="button"
+          class="walk-in-link-btn"
+          (click)="openGuestModal()">
+          <span class="material-symbols-outlined icon-18">person_add</span>
+          <span>+ Adicionar participante avulso</span>
+        </button>
 
-    <div class="friends-list">
-      @for (friend of filteredFriends(); track friend.id) {
-        <div class="friend-row" (click)="toggleFriend(friend.id)">
-          <div class="friend-avatar">{{ friend.name.charAt(0).toUpperCase() }}</div>
-          <span class="friend-name">{{ friend.name }}</span>
-          <span class="check-circle" [class.checked]="friend.selected">
-            {{ friend.selected ? '✓' : '' }}
-          </span>
-        </div>
-      }
-    </div>
+        <span class="table-tag-label">Mesa #24</span>
+      </div>
+    </section>
 
-    <div class="footer-cta">
+    <!-- Core Friends Participant List -->
+    <section aria-label="Lista de Amigos" class="members-bento-card">
+      <div class="members-card-header">
+        <span class="members-overline">Membros da mesa</span>
+        <span class="selected-counter-text">{{ addedCount() }} na comanda</span>
+      </div>
+
+      <div class="friends-list-stack">
+        <!-- Host Row (Always Confirmed / Green) -->
+        @if (showCreatorRow()) {
+          <div class="friend-row host-row">
+            <div class="friend-row-left">
+              <div class="friend-avatar-box">
+                @if (!creatorAvatarFailed()) {
+                  <img
+                    class="friend-avatar-img"
+                    [alt]="creatorName()"
+                    [src]="creatorAvatarUrl"
+                    (error)="creatorAvatarFailed.set(true)" />
+                } @else {
+                  <div class="friend-avatar-fallback">
+                    {{ creatorName().charAt(0).toUpperCase() }}
+                  </div>
+                }
+                <span class="avatar-status-dot confirmed-dot"></span>
+              </div>
+
+              <div class="friend-info-texts">
+                <span class="friend-name-text">{{ creatorName() }} (Você)</span>
+                <span class="friend-status-sub">
+                  <span class="material-symbols-outlined icon-13 green-icon">check_circle</span>
+                  Confirmado na mesa
+                </span>
+              </div>
+            </div>
+
+            <div class="status-circle-badge confirmed-badge" title="Anfitrião da mesa">
+              <span class="material-symbols-outlined icon-18 bold-icon">check</span>
+            </div>
+          </div>
+        }
+
+        <!-- Selectable Friends (2-state toggle: Available vs Waiting to Join) -->
+        @for (friend of visibleFriends(); track friend.id) {
+          <div class="friend-row" (click)="toggleFriend(friend.id)">
+            <div class="friend-row-left">
+              <div class="friend-avatar-box">
+                @if (friend.avatarUrl) {
+                  <img
+                    class="friend-avatar-img"
+                    [class.unselected-avatar]="!friend.selected"
+                    [alt]="friend.name"
+                    [src]="friend.avatarUrl"
+                    (error)="onAvatarError(friend.id)" />
+                } @else {
+                  <div
+                    class="friend-avatar-fallback"
+                    [class.unselected-avatar]="!friend.selected">
+                    {{ friend.name.charAt(0).toUpperCase() }}
+                  </div>
+                }
+
+                @if (friend.selected) {
+                  <span class="avatar-status-dot pending-dot"></span>
+                }
+              </div>
+
+              <div class="friend-info-texts">
+                <span class="friend-name-text">{{ friend.name }}</span>
+
+                @if (friend.selected) {
+                  <span class="friend-status-sub">
+                    <span class="material-symbols-outlined icon-13 dark-icon">schedule</span>
+                    Aguardando entrar
+                  </span>
+                } @else {
+                  <span class="friend-status-sub muted-sub">Disponível no rolê</span>
+                }
+              </div>
+            </div>
+
+            @if (friend.selected) {
+              <div class="status-circle-badge pending-badge" title="Na comanda (aguardando entrar)">
+                <span class="material-symbols-outlined icon-18 filled-icon">schedule</span>
+              </div>
+            } @else {
+              <div class="status-circle-badge unselected-badge">
+                <span class="material-symbols-outlined icon-16 muted-icon">add</span>
+              </div>
+            }
+          </div>
+        } @empty {
+          @if (!showCreatorRow()) {
+            <p class="empty-search-msg">Nenhum amigo encontrado com esse nome.</p>
+          }
+        }
+      </div>
+    </section>
+
+    @if (errorMessage(); as err) {
+      <p class="create-error-banner">{{ err }}</p>
+    }
+
+    <!-- Bottom CTA Container -->
+    <div class="sticky-cta-footer">
       <button
         type="button"
-        class="btn-pill continue-btn"
+        class="continue-cta-btn"
         [disabled]="isSubmitting()"
-        (click)="createAndStartTable()">
-        {{ isSubmitting() ? 'Abrindo mesa...' : 'Continuar →' }}
+        (click)="handleContinue()">
+        @if (isSubmitting()) {
+          <span class="material-symbols-outlined icon-20 spin-icon">sync</span>
+          <span>Criando Mesa...</span>
+        } @else {
+          <span>Continuar</span>
+          <span class="material-symbols-outlined icon-20 arrow-icon">arrow_forward</span>
+        }
       </button>
     </div>
-  </div>
+  </main>
+
+  <!-- Modal: Add Walk-in Guest -->
+  @if (showGuestModal()) {
+    <div class="modal-backdrop" (click)="closeGuestModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Participante avulso</h2>
+        <p class="modal-subtitle">
+          Adicione alguém que está na mesa sem precisar de conta cadastrada.
+        </p>
+
+        <label class="field-label">Nome do participante</label>
+        <input
+          type="text"
+          placeholder="Ex: Beatriz"
+          class="pill-input"
+          [value]="newGuestName()"
+          (input)="newGuestName.set($any($event.target).value)"
+          (keyup.enter)="addWalkInGuest()" />
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" (click)="closeGuestModal()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-pill btn-pill-primary"
+            (click)="addWalkInGuest()">
+            Adicionar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>
