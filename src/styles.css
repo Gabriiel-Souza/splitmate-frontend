@@ -371,11 +371,15 @@ input, textarea, select {
    Icon Utilities
    ========================================================================== */
 
+.icon-13 { font-size: 13px; }
+.icon-14 { font-size: 14px; }
 .icon-15 { font-size: 15px; }
 .icon-16 { font-size: 16px; }
 .icon-18 { font-size: 18px; }
 .icon-20 { font-size: 20px; }
 .icon-22 { font-size: 22px; }
+.icon-24 { font-size: 24px; }
+.icon-32 { font-size: 32px; }
 
 .primary-icon   { color: var(--color-primary); }
 .purple-icon    { color: var(--color-brand-purple-secondary); }
