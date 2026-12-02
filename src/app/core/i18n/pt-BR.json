@@ -1,0 +1,182 @@
+{
+  "common": {
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "continue": "Continuar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "share": "Compartilhar",
+    "copy": "Copiar",
+    "copied": "Copiado!",
+    "loading": "Carregando...",
+    "yes": "Sim",
+    "no": "Não",
+    "all": "Todos",
+    "seeAll": "Ver tudo"
+  },
+
+  "home": {
+    "title": "Início",
+    "greeting": "Olá, {{name}}!",
+    "currentTableFree": "Mesa atual: Livre",
+    "currentTableActive": "Mesa ativa: {{venue}} (Sala {{code}})",
+    "monthlyTotal": "Total em {{month}}",
+    "monthlyConsumption": "seu consumo",
+    "savingsCompare": "{{percent}}% a menos que no mês passado",
+    "taxSavings": "Economia em taxas: {{value}}",
+    "tablesCount": "{{count}} mesas",
+    "newTable": "Nova mesa",
+    "newTableSubtitle": "Criar comanda digital",
+    "enterCode": "Entrar c/ código",
+    "enterCodeSubtitle": "Digitar PIN da mesa",
+    "recentTables": "Últimas comandas",
+    "activeTable": "Mesa ativa",
+    "yourExpenses": "Seus Gastos",
+    "personalHistory": "Histórico pessoal",
+    "openBadge": "Aberta",
+    "closedBadge": "Comanda fechada",
+    "cardPayment": "Cartão",
+    "tableNumber": "Mesa {{number}}",
+    "peopleCount": "{{count}} na comanda",
+    "totalGeneral": "TOTAL GERAL",
+    "yourShare": "Sua parte calculada",
+    "friendsCount": "{{count}} amigos",
+    "goBack": "Voltar →"
+  },
+
+  "createTable": {
+    "title": "Nova Mesa",
+    "venueNamePlaceholder": "Nome do Restaurante",
+    "venueNameHint": "Defina o local para reunir a galera e abrir a conta",
+    "uploadPhoto": "Foto",
+    "tabAll": "Todos",
+    "tabAdded": "Adicionados",
+    "searchFriend": "Pesquisar amigo...",
+    "addGuest": "+ Adicionar participante avulso",
+    "tableCode": "Mesa #{{code}}",
+    "membersTitle": "MEMBROS DA MESA",
+    "selectedCount": "{{count}} selecionados",
+    "statusConfirmed": "Confirmado na mesa",
+    "statusPending": "Convite pendente",
+    "statusAvailable": "Disponível no rolê",
+    "continueButton": "Continuar"
+  },
+
+  "tableDetails": {
+    "title": "Nossa Mesa",
+    "filterAll": "Todos",
+    "addItem": "+ Item",
+    "tableTotal": "Total da Mesa",
+    "myTotal": "Total da Minha Parte",
+    "dividedBy": "Dividido:",
+    "only": "Apenas:",
+    "yourQuota": "sua cota: {{value}}",
+    "serviceFee": "Taxa de Serviço (10%)",
+    "couvert": "Couvert Artístico ({{count}}x {{value}})",
+    "exactSplit": "Divisão exata: {{count}} pessoas consumindo",
+    "averagePerPerson": "Média {{value}}/pessoa",
+    "closeTab": "Fechar a Conta",
+    "closeMyTab": "Fechar Minha Parte ({{value}})"
+  },
+
+  "addItem": {
+    "title": "Divisão Por Item",
+    "savedItems": "Itens Salvos",
+    "savedItemsEmpty": "Seus itens favoritos ficarão salvos aqui para facilitar nas próximas visitas!",
+    "addFromSaved": "+ Adicionar",
+    "formTitle": "Informações do pedido:",
+    "nameLabel": "Nome:",
+    "namePlaceholder": "Ex: Batata Frita, Coca Cola 2L...",
+    "valueLabel": "Valor:",
+    "valuePlaceholder": "Ex: R$ 29,00",
+    "quantityLabel": "Quantidade:",
+    "consumedByLabel": "Consumido por:",
+    "consumedByHint": "Selecione quem dividirá este item:",
+    "currentUser": "(eu)",
+    "splitPreview": "Dividido por {{count}} pessoas: {{value}} / pessoa",
+    "submitButton": "Adicionar Item"
+  },
+
+  "closeTab": {
+    "yourTotal": "SEU TOTAL:",
+    "tableTotal": "Total da Mesa",
+    "confirmQuestion": "Deseja fechar a conta agora?",
+    "confirmHint": "Após confirmar, sua parte será registrada como conferida na comanda da mesa.",
+    "buttonNo": "Não",
+    "buttonYes": "Sim"
+  },
+
+  "summary": {
+    "title": "Resumo De Liquidação",
+    "closedBadge": "Comanda Fechada",
+    "receiptTitle": "Resumo da Conta",
+    "guestsColumn": "CONVIDADOS ({{count}})",
+    "individualTotal": "TOTAL INDIVIDUAL",
+    "paidStatus": "Pago",
+    "pendingStatus": "Pendente",
+    "subtotal": "Subtotal dos itens",
+    "serviceFee": "Taxa de serviço (10%)",
+    "auditedSplit": "Divisão exata auditada",
+    "peopleCount": "{{count}} pessoas",
+    "totalLabel": "TOTAL DA COMANDA",
+    "itemsDivided": "{{count}} itens divididos",
+    "shareButton": "Compartilhar Comanda",
+    "saveButton": "Salvar no Histórico",
+    "tagline": "SplitMate • Sem atritos na hora de pagar"
+  },
+
+  "joinTable": {
+    "title": "Entrar na Mesa",
+    "codePlaceholder": "Digite o código de 4 letras",
+    "searchButton": "Buscar Mesa",
+    "foundTitle": "Mesa encontrada!",
+    "selectSeat": "Selecione seu assento ou entre como novo participante:",
+    "claimSeat": "Sou eu",
+    "enterAsNew": "Entrar como novo participante",
+    "namePlaceholder": "Seu nome"
+  },
+
+  "errors": {
+    "tableNotFound": "Mesa não encontrada",
+    "invalidCode": "Código deve ter 4 caracteres",
+    "invalidName": "Nome é obrigatório",
+    "invalidValue": "Valor deve ser maior que zero",
+    "invalidQuantity": "Quantidade deve ser pelo menos 1",
+    "selectConsumers": "Selecione pelo menos uma pessoa",
+    "alreadyClaimed": "Este assento já foi reivindicado",
+    "connectionError": "Erro de conexão. Tentando reconectar...",
+    "generic": "Algo deu errado. Tente novamente."
+  },
+
+  "toast": {
+    "itemAdded": "Item adicionado com sucesso!",
+    "codeCopied": "Código copiado!",
+    "tableClosed": "Sua parte foi fechada",
+    "reconnected": "Conexão restabelecida"
+  },
+
+  "months": {
+    "january": "Janeiro",
+    "february": "Fevereiro",
+    "march": "Março",
+    "april": "Abril",
+    "may": "Maio",
+    "june": "Junho",
+    "july": "Julho",
+    "august": "Agosto",
+    "september": "Setembro",
+    "october": "Outubro",
+    "november": "Novembro",
+    "december": "Dezembro"
+  },
+
+  "nav": {
+    "home": "Início",
+    "orders": "Comandas",
+    "activity": "Atividade",
+    "profile": "Perfil"
+  }
+}

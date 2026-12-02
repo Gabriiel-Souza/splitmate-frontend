@@ -29,19 +29,57 @@ Isso inclui:
 - Classes CSS
 - Nomes de arquivos
 
-### Interface: Português Brasileiro
+### Interface: Português Brasileiro (via StringsService)
 
-Todos os textos visíveis ao usuário em **PT-BR**:
+Todos os textos visíveis ao usuário devem vir do `StringsService`, **nunca hardcoded**:
 
 ```typescript
-// ✅ Correto
-placeholder="Ex: Batata Frita, Coca Cola 2L..."
-label="Nome do estabelecimento"
-errorMessage="Mesa não encontrada"
-buttonText="Adicionar Item"
+// ✅ Correto — usar StringsService
+strings = inject(StringsService);
 
-// ❌ Errado
-placeholder="Ex: French Fries, Coke 2L..."
+// No template
+{{ strings.get('home.greeting', { name: userName() }) }}
+{{ strings.get('addItem.namePlaceholder') }}
+{{ strings.get('errors.tableNotFound') }}
+
+// ❌ Errado — texto hardcoded
+<h1>Olá, Gabriel!</h1>
+<input placeholder="Ex: Batata Frita..." />
+```
+
+### Estrutura do i18n
+
+```
+src/app/core/i18n/
+├── pt-BR.json          # Strings em português
+├── strings.service.ts  # Serviço de acesso
+└── (futuro) en-US.json # Outros idiomas
+```
+
+### Formato das Chaves
+
+```typescript
+// Hierarquia: secao.subsecao.chave
+'home.greeting'           // => "Olá, {{name}}!"
+'addItem.splitPreview'    // => "Dividido por {{count}} pessoas: {{value}} / pessoa"
+'errors.tableNotFound'    // => "Mesa não encontrada"
+```
+
+### Interpolação de Parâmetros
+
+Use `{{param}}` no JSON e passe os valores no `get()`:
+
+```json
+{
+  "home": {
+    "greeting": "Olá, {{name}}!"
+  }
+}
+```
+
+```typescript
+strings.get('home.greeting', { name: 'Gabriel' })
+// => "Olá, Gabriel!"
 ```
 
 ---
