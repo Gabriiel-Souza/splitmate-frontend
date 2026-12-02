@@ -114,11 +114,62 @@
   --shadow-modal: 0 10px 25px rgba(0, 0, 0, 0.15);
 
   /* ========================================================================
-     Transitions
+     Backward-compatible aliases (nomes Stitch → tokens do design system)
+     Mantém as páginas existentes funcionando durante a migração
      ======================================================================== */
-  --transition-fast: 150ms ease;
-  --transition-base: 200ms ease;
-  --transition-slow: 300ms ease;
+
+  /* Primary */
+  --color-primary: var(--color-purple-30);
+  --color-primary-container: var(--color-purple-30);
+  --color-primary-fixed: var(--color-purple-10);
+  --color-primary-fixed-dim: var(--color-purple-20);
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #FFFFFF;
+
+  /* Secondary */
+  --color-secondary: var(--color-green-30);
+  --color-secondary-container: var(--color-green-10);
+  --color-on-secondary-container: var(--color-green-30);
+  --color-secondary-fixed: var(--color-green-20);
+  --color-secondary-fixed-dim: var(--color-green-20);
+  --color-on-secondary: #FFFFFF;
+
+  /* Tertiary / Error */
+  --color-tertiary: var(--color-red-30);
+  --color-on-tertiary: #FFFFFF;
+
+  /* Surfaces */
+  --color-surface: #fcf9f8;
+  --color-surface-base: var(--color-bg-100);
+  --color-surface-bright: #fcf9f8;
+  --color-surface-subtle: var(--color-neutrals-20);
+  --color-surface-muted: var(--color-neutrals-30);
+  --color-surface-container-lowest: var(--color-bg-100);
+  --color-surface-container-low: var(--color-neutrals-20);
+  --color-surface-container: var(--color-neutrals-30);
+  --color-surface-container-high: var(--color-neutrals-30);
+  --color-surface-container-highest: var(--color-neutrals-40);
+  --color-surface-dim: var(--color-neutrals-40);
+  --color-surface-variant: var(--color-neutrals-30);
+
+  /* Text / On-surface */
+  --color-on-surface: var(--color-neutrals-120);
+  --color-on-surface-variant: var(--color-neutrals-90);
+  --color-text-body: var(--color-neutrals-110);
+  --color-text-secondary: var(--color-neutrals-80);
+  --color-text-muted: var(--color-neutrals-60);
+
+  /* Borders */
+  --color-border-hairline: var(--color-neutrals-40);
+  --color-outline: var(--color-neutrals-80);
+  --color-outline-variant: var(--color-neutrals-40);
+
+  /* Brand extras */
+  --color-brand-purple-secondary: var(--color-purple-20);
+  --color-brand-purple-soft: var(--color-purple-10);
+  --color-brand-green-secondary: var(--color-green-20);
+  --color-brand-green-soft: var(--color-green-10);
+  --color-badge-pending: var(--color-yellow-30);
 }
 
 /* ==========================================================================
@@ -181,11 +232,12 @@ input, textarea, select {
    App Container (Mobile Shell)
    ========================================================================== */
 
-.app-container {
-  max-width: 390px;
+.app-container,
+.app-shell {
+  max-width: 480px;
   margin: 0 auto;
   min-height: 100dvh;
-  background: var(--color-bg-100);
+  background: var(--color-surface);
   position: relative;
   box-shadow: 0 0 28px rgba(0, 0, 0, 0.06);
   overflow-x: hidden;

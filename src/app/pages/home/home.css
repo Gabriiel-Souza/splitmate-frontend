@@ -552,8 +552,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  background-color: var(--color-secondary-container);
-  color: var(--color-on-secondary-container);
+  background-color: #d6fbd2;
+  color: #006e27;
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
   font-size: 12px;
@@ -616,7 +616,7 @@
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-purple-30);
   letter-spacing: -0.01em;
 }
 
@@ -662,7 +662,7 @@
 
 /* Share Callout */
 .share-callout {
-  background-color: rgba(226, 223, 255, 0.4);
+  background-color: rgba(198, 196, 246, 0.35);
   padding: 0.5rem;
   border-radius: 16px;
   display: flex;
@@ -676,14 +676,14 @@
   gap: 0.25rem;
   font-size: 15px;
   font-weight: 500;
-  color: var(--color-on-surface);
+  color: var(--color-neutrals-120);
 }
 
 .share-value {
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-purple-30);
 }
 
 /* Expenses Stack */
@@ -747,7 +747,7 @@
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-secondary);
+  color: var(--color-green-30);
 }
 
 .expense-status {

@@ -1,1 +1,2 @@
-export { StringsService, Locale } from './strings.service';
+export { StringsService } from './strings.service';
+export type { Locale } from './strings.service';
