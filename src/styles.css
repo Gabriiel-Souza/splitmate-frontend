@@ -139,9 +139,9 @@
   --color-on-tertiary: #FFFFFF;
 
   /* Surfaces */
-  --color-surface: #fcf9f8;
+  --color-surface: #FFFFFF;
   --color-surface-base: var(--color-bg-100);
-  --color-surface-bright: #fcf9f8;
+  --color-surface-bright: #FFFFFF;
   --color-surface-subtle: var(--color-neutrals-20);
   --color-surface-muted: var(--color-neutrals-30);
   --color-surface-container-lowest: var(--color-bg-100);
@@ -195,7 +195,6 @@ body {
   font-family: var(--font-body);
   font-size: var(--font-size-body);
   color: var(--color-neutrals-110);
-  background-color: var(--color-surface);
   line-height: 1.5;
 }
 
@@ -234,12 +233,10 @@ input, textarea, select {
 
 .app-container,
 .app-shell {
-  max-width: 480px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 100dvh;
   background: var(--color-surface);
   position: relative;
-  box-shadow: 0 0 28px rgba(0, 0, 0, 0.06);
   overflow-x: hidden;
 }
 
@@ -377,7 +374,6 @@ input, textarea, select {
 .page-stage {
   view-transition-name: mobile-page;
   min-height: 100dvh;
-  background-color: var(--color-bg-100);
 }
 
 ::view-transition-group(mobile-page) {
