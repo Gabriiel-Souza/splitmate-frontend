@@ -60,8 +60,8 @@
     "membersTitle": "MEMBROS DA MESA",
     "selectedCount": "{{count}} selecionados",
     "statusConfirmed": "Confirmado na mesa",
-    "statusPending": "Convite pendente",
-    "statusAvailable": "Disponível no rolê",
+    "statusPending": "Na lista",
+    "statusAvailable": "Não adicionado",
     "continueButton": "Continuar"
   },
 
@@ -135,8 +135,12 @@
     "foundTitle": "Mesa encontrada!",
     "selectSeat": "Selecione seu assento ou entre como novo participante:",
     "claimSeat": "Sou eu",
+    "confirmTitle": "Você é {{name}}?",
+    "confirmHint": "Ao confirmar, sua sessão será vinculada a este nome na comanda.",
+    "confirmButton": "✓ Confirmar",
     "enterAsNew": "Entrar como novo participante",
-    "namePlaceholder": "Seu nome"
+    "namePlaceholder": "Seu nome",
+    "switchProfile": "Trocar de perfil"
   },
 
   "errors": {

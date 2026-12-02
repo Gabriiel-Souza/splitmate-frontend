@@ -59,6 +59,14 @@
             {{ activeTable.participants.length }} {{ activeTable.participants.length === 1 ? 'pessoa' : 'pessoas' }} •
             {{ activeTable.items.length }} {{ activeTable.items.length === 1 ? 'item pedido' : 'itens pedidos' }}
           </p>
+
+          <button
+            type="button"
+            class="switch-profile-btn"
+            (click)="$event.stopPropagation(); switchProfile()">
+            <span class="material-symbols-outlined icon-15">swap_horiz</span>
+            Trocar de perfil
+          </button>
         </div>
 
         <button type="button" class="banner-return-btn">Voltar →</button>
@@ -324,8 +332,7 @@
   @if (showJoinModal()) {
     <div class="modal-backdrop" (click)="closeJoinModal()">
       <div class="modal-card" (click)="$event.stopPropagation()">
-        @if (joinStep() === 'code') {
-          <h2 class="modal-title">Entrar na Mesa</h2>
+        @if (joinStep() === 'code') {          <h2 class="modal-title">Entrar na Mesa</h2>
           <p class="modal-subtitle">Peça o código de 4 letras para quem abriu a conta.</p>
 
           <label class="field-label">Código da Sala</label>
@@ -352,6 +359,37 @@
               {{ isJoining() ? 'Buscando...' : 'Continuar' }}
             </button>
           </div>
+
+        } @else if (joinStep() === 'confirm') {
+          @if (confirmingParticipant(); as participant) {
+            <div class="confirm-claim-step">
+              <div class="confirm-avatar-large">
+                {{ participant.name.charAt(0).toUpperCase() }}
+              </div>
+              <h2 class="modal-title">Você é {{ participant.name }}?</h2>
+              <p class="modal-subtitle">
+                Ao confirmar, sua sessão será vinculada a este nome na comanda.
+              </p>
+
+              @if (joinError(); as err) {
+                <p class="error-text">{{ err }}</p>
+              }
+
+              <div class="modal-actions">
+                <button type="button" class="btn-pill" (click)="cancelConfirm()">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="btn-pill btn-pill-primary"
+                  [disabled]="isJoining()"
+                  (click)="confirmAndClaim()">
+                  {{ isJoining() ? 'Entrando...' : '✓ Confirmar' }}
+                </button>
+              </div>
+            </div>
+          }
+
         } @else if (previewTable(); as foundTable) {
           <div class="claim-header">
             <span class="claim-room-pill">Sala {{ foundTable.code }}</span>
@@ -373,7 +411,7 @@
                   <div class="seat-texts">
                     <strong class="seat-name">{{ person.name }}</strong>
                     <span class="seat-status">
-                      {{ !person.claimed ? 'Aguardando entrar' : 'Já está na sala' }}
+                      {{ !person.claimed ? 'Na lista' : 'Já está na sala' }}
                     </span>
                   </div>
                 </div>

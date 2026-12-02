@@ -33,7 +33,7 @@ export class Home implements OnInit {
 
   // Join Modal state (2-step: 1. Room code -> 2. Claim existing seat or join as new)
   showJoinModal = signal(false);
-  joinStep = signal<'code' | 'claim'>('code');
+  joinStep = signal<'code' | 'claim' | 'confirm'>('code');
   joinCode = signal('');
   previewTable = signal<Table | null>(null);
   showNewGuestInput = signal(false);
@@ -41,6 +41,7 @@ export class Home implements OnInit {
   joinError = signal<string | null>(null);
   isJoining = signal(false);
   pendingAction = signal<'create' | 'join' | null>(null);
+  confirmingParticipant = signal<{ id: string; name: string } | null>(null);
 
   readonly previewMembers = ['Gabriel', 'Douglas', 'Vinicius', 'Isabella'];
 
@@ -197,18 +198,53 @@ export class Home implements OnInit {
     const table = this.previewTable();
     if (!table) return;
 
+    // Mostra confirmação antes de reivindicar
+    const participant = table.participants.find(p => p.id === participantId);
+    if (!participant) return;
+
+    this.confirmingParticipant.set({ id: participant.id, name: participant.name });
+    this.joinStep.set('confirm');
+  }
+
+  async confirmAndClaim(): Promise<void> {
+    const participant = this.confirmingParticipant();
+    const table = this.previewTable();
+    if (!participant || !table) return;
+
     this.isJoining.set(true);
     this.joinError.set(null);
 
     try {
-      const updated = await this.tableService.claimSeat(table.code, participantId);
+      const updated = await this.tableService.claimSeat(table.code, participant.id);
       this.showJoinModal.set(false);
       this.router.navigate(['/table', updated.code]);
     } catch {
       this.joinError.set('Não foi possível selecionar este participante.');
+      this.joinStep.set('claim');
     } finally {
       this.isJoining.set(false);
     }
+  }
+
+  cancelConfirm(): void {
+    this.confirmingParticipant.set(null);
+    this.joinStep.set('claim');
+  }
+
+  async switchProfile(): Promise<void> {
+    const table = this.tableService.currentTable();
+    if (!table) return;
+
+    await this.tableService.unclaimSeat();
+
+    // Reabre o modal de seleção de assento direto na etapa de escolha
+    this.previewTable.set(table);
+    this.joinCode.set(table.code);
+    this.joinStep.set('claim');
+    this.joinError.set(null);
+    this.showNewGuestInput.set(false);
+    this.confirmingParticipant.set(null);
+    this.showJoinModal.set(true);
   }
 
   async submitNewParticipantJoin(): Promise<void> {

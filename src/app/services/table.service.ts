@@ -214,6 +214,28 @@ export class TableService {
     }
   }
 
+  async unclaimSeat(): Promise<void> {
+    const code = this.currentTable()?.code;
+    const participantId = this.currentParticipantId();
+    if (!code || !participantId) return;
+
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(
+        this.http.post<Table>(
+          `${this.apiUrl}/tables/${code}/participants/${participantId}/unclaim`,
+          {}
+        )
+      );
+    } catch {
+      // Mesmo se falhar no backend, limpa a sessão localmente
+    } finally {
+      this.currentParticipantId.set(null);
+      sessionStorage.removeItem(this.storageParticipantKey);
+      this.isLoading.set(false);
+    }
+  }
+
   async joinTableAsNew(code: string, participantName: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);

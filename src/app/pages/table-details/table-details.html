@@ -86,7 +86,7 @@
             @for (person of currentTable.participants; track person.id) {
               <div
                 class="hero-avatar-item"
-                [title]="person.name + (person.claimed ? ' (na sala)' : ' (aguardando entrar)')">
+                [title]="person.name + (person.claimed ? ' (na sala)' : ' (na lista)')">
                 @if (getParticipantAvatar(person); as avatarUrl) {
                   <img
                     class="hero-avatar-img"

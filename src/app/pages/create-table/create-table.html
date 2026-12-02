@@ -191,16 +191,16 @@
                 @if (friend.selected) {
                   <span class="friend-status-sub">
                     <span class="material-symbols-outlined icon-13 dark-icon">schedule</span>
-                    Aguardando entrar
+                    Na lista
                   </span>
                 } @else {
-                  <span class="friend-status-sub muted-sub">Disponível no rolê</span>
+                  <span class="friend-status-sub muted-sub">Não adicionado</span>
                 }
               </div>
             </div>
 
             @if (friend.selected) {
-              <div class="status-circle-badge pending-badge" title="Na comanda (aguardando entrar)">
+              <div class="status-circle-badge pending-badge" title="Na comanda (na lista)">
                 <span class="material-symbols-outlined icon-18 filled-icon">schedule</span>
               </div>
             } @else {
