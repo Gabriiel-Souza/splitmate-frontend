@@ -9,7 +9,7 @@ import { Table, TableSummary, TableUpdatePayload } from '../models/table.models'
 })
 export class TableService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/api';
+  private readonly apiUrl = 'http://localhost:3000/api/v1';
   private readonly socketUrl = 'http://localhost:3000';
   private readonly storageTableKey = 'splitmate_active_table_code';
   private readonly storageParticipantKey = 'splitmate_participant_id';
