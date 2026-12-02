@@ -195,7 +195,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--font-size-body);
   color: var(--color-neutrals-110);
-  background-color: var(--color-neutrals-30);
+  background-color: var(--color-surface);
   line-height: 1.5;
 }
 
