@@ -169,7 +169,7 @@ export class CreateTable implements OnInit {
         this.tableService.saveFriendNames(selectedFriends.map((f) => f.name));
       }
 
-      this.router.navigate(['/table', table.code]);
+      this.router.navigate(['/table', table.code], { replaceUrl: true });
     } catch {
       this.errorMessage.set('Não foi possível criar a mesa. Tente novamente.');
     } finally {
