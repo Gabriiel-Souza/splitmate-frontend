@@ -1,0 +1,178 @@
+<div class="summary-page">
+
+  <!-- Top App Bar -->
+  <header class="stack-top-bar summary-top-bar">
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="back-circle-btn"
+        aria-label="Voltar"
+        (click)="goBack()">
+        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
+      </button>
+      <h1 class="stack-bar-title">Resumo De Liquidação</h1>
+    </div>
+    @if (!userAvatarFailed()) {
+      <img alt="Perfil" class="top-bar-avatar" [src]="userAvatarUrl" (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
+  </header>
+
+  <main class="summary-main">
+
+    @if (summary(); as s) {
+      <div class="summary-gradient-wrap">
+
+        <div class="summary-glow summary-glow-right"></div>
+        <div class="summary-glow summary-glow-left"></div>
+
+        <!-- Recibo branco -->
+        <div class="receipt-white-card">
+
+          <!-- Badge + Fechar -->
+          <div class="receipt-top-row">
+            <span class="closed-badge">
+              <span class="material-symbols-outlined icon-16">verified</span>
+              Comanda Fechada
+            </span>
+            <button type="button" class="receipt-close-btn" aria-label="Fechar resumo" (click)="goBack()">
+              <span class="material-symbols-outlined icon-18">close</span>
+            </button>
+          </div>
+
+          <!-- Título -->
+          <div class="receipt-header">
+            <h2 class="receipt-title">Resumo da Conta</h2>
+            <p class="receipt-venue">{{ table()?.venueName }}</p>
+            <p class="receipt-meta">{{ formattedDate() }} • Mesa #{{ table()?.code }}</p>
+          </div>
+
+          <!-- Foto -->
+          <div class="receipt-photo-wrap">
+            <img [src]="heroBgUrl" alt="Foto do local" class="receipt-photo" />
+            <div class="receipt-photo-overlay">
+              <span class="receipt-photo-label">
+                <span class="material-symbols-outlined icon-14">restaurant</span>
+                Gastrobar &amp; Choperia
+              </span>
+            </div>
+          </div>
+
+          <!-- Cabeçalho colunas -->
+          <div class="receipt-cols-header">
+            <span>Convidados ({{ s.participants.length }})</span>
+            <span>Total Individual</span>
+          </div>
+
+          <!-- Participantes -->
+          <div class="receipt-participants">
+            @for (ps of s.participants; track ps.participantId; let i = $index) {
+              <div class="rp-row">
+                <div class="rp-name-row">
+                  <div class="rp-name-left">
+                    <span class="rp-dot" [style.background]="getDotColor(i)"></span>
+                    <span class="rp-name">
+                      {{ ps.name }}
+                      @if (isCurrentUser(ps.participantId)) {
+                        <span class="rp-you">(eu)</span>
+                      }
+                    </span>
+                  </div>
+                  <span class="rp-dots-line"></span>
+                  <span class="rp-total">{{ tableService.formatCentsToBrl(ps.totalCents) }}</span>
+                </div>
+                <div class="rp-detail-row">
+                  <span class="rp-breakdown">{{ getBreakdown(ps) }}</span>
+                  @if (isPaid(ps.participantId)) {
+                    <span class="rp-badge rp-badge-paid">Pago</span>
+                  } @else {
+                    <span class="rp-badge rp-badge-pending">Pendente</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Divisória -->
+          <div class="receipt-dashed-line"></div>
+
+          <!-- Sub-totais -->
+          <div class="receipt-subtotals">
+            <div class="subtotal-row">
+              <span>Subtotal dos itens</span>
+              <span>{{ tableService.formatCentsToBrl(s.subtotalCents) }}</span>
+            </div>
+            @if (s.serviceFeeEnabled) {
+              <div class="subtotal-row">
+                <span>Taxa de serviço (10%)</span>
+                <span>{{ tableService.formatCentsToBrl(s.serviceFeeCents) }}</span>
+              </div>
+            }
+            <div class="subtotal-row subtotal-audit">
+              <span class="audit-label">
+                <span class="material-symbols-outlined icon-13">check_circle</span>
+                Divisão exata auditada
+              </span>
+              <span>{{ s.participants.length }} pessoas</span>
+            </div>
+          </div>
+
+          <!-- Grand Total -->
+          <div class="receipt-grand-total">
+            <div>
+              <span class="grand-total-overline">Total da Comanda</span>
+              <span class="grand-total-items">{{ itemCount() }} itens divididos</span>
+            </div>
+            <span class="grand-total-amount">{{ tableService.formatCentsToBrl(s.grandTotalCents) }}</span>
+          </div>
+
+          <!-- Borda serrilhada -->
+          <div class="receipt-serrated" aria-hidden="true">
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+            <div class="serrated-tooth"></div>
+          </div>
+        </div>
+
+        <!-- Ações -->
+        <div class="summary-actions">
+          <button type="button" class="summary-share-btn" (click)="shareTable()">
+            <span class="material-symbols-outlined icon-20">share</span>
+            Compartilhar Comanda ↗
+          </button>
+          <button type="button" class="summary-save-btn" (click)="saveToHistory()">
+            <span class="material-symbols-outlined icon-18">receipt_long</span>
+            Salvar no Histórico
+          </button>
+        </div>
+
+        <p class="summary-tagline">SplitMate • Sem atritos na hora de pagar</p>
+
+      </div>
+
+    } @else if (loadFailed()) {
+      <div class="summary-error">
+        <span class="material-symbols-outlined icon-36 muted-icon">search_off</span>
+        <p>Não foi possível carregar o resumo.</p>
+        <button type="button" class="btn-pill btn-pill-primary" (click)="goBack()">Voltar</button>
+      </div>
+    } @else {
+      <div class="summary-loading">
+        <p class="text-secondary">Carregando resumo...</p>
+      </div>
+    }
+
+  </main>
+</div>
