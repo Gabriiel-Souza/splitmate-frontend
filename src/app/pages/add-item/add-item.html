@@ -1,1 +1,206 @@
-<p>add-item works!</p>
+<div class="add-item-page">
+
+  <!-- Sticky Top App Bar -->
+  <header class="stack-top-bar">
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="back-circle-btn"
+        aria-label="Voltar"
+        (click)="goBack()">
+        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
+      </button>
+      <h1 class="stack-bar-title">Divisão Por Item</h1>
+    </div>
+    @if (!userAvatarFailed()) {
+      <img
+        alt="Perfil"
+        class="top-bar-avatar"
+        [src]="userAvatarUrl"
+        (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
+  </header>
+
+  <main class="add-item-main">
+
+    <!-- ── Itens Salvos ──────────────────────────────────────────────────── -->
+    <section class="saved-section">
+      <div class="saved-header">
+        <div class="saved-title-group">
+          <span class="material-symbols-outlined icon-20 saved-bookmark-icon">bookmark</span>
+          <h2 class="saved-title">Itens Salvos</h2>
+        </div>
+        <button type="button" class="see-all-link">
+          <span>Ver tudo</span>
+          <span class="material-symbols-outlined icon-16">chevron_right</span>
+        </button>
+      </div>
+
+      <div class="saved-card">
+        @for (item of savedItems; track item.name) {
+          <div class="saved-item-row">
+            <div class="saved-item-left">
+              <div class="saved-item-thumb">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl" [alt]="item.name" class="saved-item-img" />
+                } @else {
+                  <span class="material-symbols-outlined icon-22 muted-icon">restaurant</span>
+                }
+              </div>
+              <div class="saved-item-info">
+                <span class="saved-item-name">{{ item.name }}</span>
+                <span class="saved-item-price">{{ tableService.formatCentsToBrl(item.priceCents) }}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="quick-add-btn"
+              (click)="quickAdd(item)">
+              <span class="material-symbols-outlined icon-18">add</span>
+              <span>Adicionar</span>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ── Informações do Pedido ─────────────────────────────────────────── -->
+    <section class="form-card">
+      <div class="card-title-row">
+        <span class="material-symbols-outlined icon-20 primary-icon">edit_note</span>
+        <h2 class="card-title">Informações do pedido:</h2>
+      </div>
+
+      <!-- Nome -->
+      <div class="field-group">
+        <label class="input-label" for="item-name">*Nome:</label>
+        <div class="pill-input-box">
+          <input
+            id="item-name"
+            type="text"
+            class="pill-input-inner"
+            placeholder="Ex: Batata Frita, Coca Cola 2L..."
+            [value]="itemName()"
+            (input)="itemName.set($any($event.target).value)" />
+        </div>
+      </div>
+
+      <!-- Valor + Quantidade -->
+      <div class="price-qty-grid">
+        <div class="field-group">
+          <label class="input-label" for="item-price">*Valor:</label>
+          <div class="pill-input-box">
+            <span class="currency-prefix">R$</span>
+            <input
+              id="item-price"
+              type="text"
+              inputmode="decimal"
+              class="pill-input-inner price-input"
+              placeholder="0,00"
+              [value]="priceRaw()"
+              (input)="priceRaw.set($any($event.target).value)" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="input-label">Quantidade:</label>
+          <div class="stepper-box">
+            <button
+              type="button"
+              class="stepper-btn"
+              aria-label="Diminuir"
+              (click)="decrementQty()">
+              <span>-</span>
+            </button>
+            <span class="stepper-value">{{ quantity() }}</span>
+            <button
+              type="button"
+              class="stepper-btn"
+              aria-label="Aumentar"
+              (click)="incrementQty()">
+              <span>+</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Consumido por ─────────────────────────────────────────────────── -->
+    <section class="form-card">
+      <div class="card-title-row">
+        <span class="material-symbols-outlined icon-20 primary-icon">group</span>
+        <h2 class="card-title">*Consumido por:</h2>
+      </div>
+      <p class="card-subtitle">Selecione quem dividirá este item:</p>
+
+      <div class="participants-checklist">
+        @for (person of participants(); track person.id) {
+          <button
+            type="button"
+            class="participant-row"
+            [class.participant-row-selected]="isSelected(person.id)"
+            (click)="toggleParticipant(person.id)">
+
+            <div class="participant-left">
+              <div class="participant-avatar">
+                @if (getAvatar(person); as url) {
+                  <img
+                    [src]="url"
+                    [alt]="person.name"
+                    class="participant-avatar-img"
+                    (error)="markFailed(person.id)" />
+                } @else {
+                  <span class="participant-avatar-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
+                }
+              </div>
+              <span class="participant-name">
+                {{ person.name.split(' ')[0] }}
+                @if (isCurrentUser(person)) {
+                  <span class="current-user-label">(eu)</span>
+                }
+              </span>
+            </div>
+
+            <div class="participant-check" [class.participant-check-on]="isSelected(person.id)">
+              <span class="material-symbols-outlined icon-16">check</span>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- ── Preview de Divisão ────────────────────────────────────────────── -->
+    <div class="split-preview-pill">
+      <span class="material-symbols-outlined icon-18 primary-icon">calculate</span>
+      @if (splitCount() === 0) {
+        <span class="split-preview-text error-text-inline">Selecione ao menos 1 pessoa</span>
+      } @else {
+        <span class="split-preview-text">
+          Dividido por
+          <strong class="split-count">{{ splitCount() }} {{ splitCount() === 1 ? 'pessoa' : 'pessoas' }}</strong>:
+          <strong class="split-value">{{ tableService.formatCentsToBrl(perPersonCents()) }}</strong>
+          / pessoa
+        </span>
+      }
+    </div>
+
+    <!-- ── CTA ───────────────────────────────────────────────────────────── -->
+    <button
+      type="button"
+      class="add-item-cta"
+      [disabled]="!canSubmit() || isSubmitting()"
+      (click)="handleAddItem()">
+      @if (isSubmitting()) {
+        <span class="material-symbols-outlined icon-20 spin-icon">sync</span>
+        <span>Adicionando...</span>
+      } @else {
+        <span class="material-symbols-outlined icon-22">check</span>
+        <span>Adicionar Item</span>
+      }
+    </button>
+
+  </main>
+
+</div>

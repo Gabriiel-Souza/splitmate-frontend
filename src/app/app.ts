@@ -1,8 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LoadingService } from './services/loading.service';
+import { NotificationService } from './services/notification.service';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
   imports: [RouterOutlet],
   template: `
     <div class="app-shell">
@@ -10,6 +13,141 @@ import { RouterOutlet } from '@angular/router';
         <router-outlet />
       </div>
     </div>
+
+    <!-- ── Loading overlay global ── -->
+    @if (loading.isLoading()) {
+      <div class="global-loading-overlay" aria-live="polite" aria-label="Carregando">
+        <div class="loading-animation-slot">
+          <!--
+            Encaixe para animação customizada.
+            Substitua o conteúdo abaixo pelo seu Lottie/SVG animado.
+          -->
+          <div class="loading-logo-placeholder">
+            <img src="/assets/logo.png" alt="SplitMate" class="loading-logo-img" />
+          </div>
+          <div class="loading-spinner-ring"></div>
+        </div>
+      </div>
+    }
+
+    <!-- ── Toast global ── -->
+    @if (notification.toast(); as toast) {
+      <div class="global-toast" role="status">
+        <span class="material-symbols-outlined">{{ toast.icon }}</span>
+        <span>{{ toast.text }}</span>
+      </div>
+    }
   `,
+  styles: [`
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    /* ── Loading overlay ── */
+    .global-loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      animation: fadeIn 150ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .loading-animation-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+    }
+
+    /* Placeholder — substitua pela sua animação */
+    .loading-logo-placeholder {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #5852F2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-logo-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1);    opacity: 1;    }
+      50%       { transform: scale(0.92); opacity: 0.75; }
+    }
+
+    .loading-spinner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #5852F2;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Toast global ── */
+    .global-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 360px;
+      width: 90%;
+      background: #1E1E1E;
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      z-index: 8000;
+      animation: toastIn 0.25s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .global-toast .material-symbols-outlined {
+      color: #52D56A;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  `]
 })
-export class App {}
+export class App {
+  loading      = inject(LoadingService);
+  notification = inject(NotificationService);
+}
