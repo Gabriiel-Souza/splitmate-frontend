@@ -123,9 +123,6 @@ import { NotificationService } from './services/notification.service';
       font-weight: 500;
       z-index: 8000;
       animation: toastSlideIn 0.25s ease;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .global-toast .material-symbols-outlined {

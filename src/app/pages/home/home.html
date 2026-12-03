@@ -404,8 +404,8 @@
               <button
                 type="button"
                 class="seat-option-btn"
-                [disabled]="isJoining()"
-                (click)="claimExistingParticipant(person.id)">
+                [disabled]="isJoining() || person.claimed"
+                (click)="!person.claimed && claimExistingParticipant(person.id)">
                 <div class="seat-option-left">
                   <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
                   <div class="seat-texts">

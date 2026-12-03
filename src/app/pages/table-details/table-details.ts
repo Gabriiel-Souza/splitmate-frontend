@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, effect } from '@angular/core';
 
 export interface GroupedItem {
   id: string;
@@ -17,7 +17,7 @@ import { Participant, Item } from '../../models/table.models';
   templateUrl: './table-details.html',
   styleUrl: './table-details.css',
 })
-export class TableDetails implements OnInit {
+export class TableDetails implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   tableService = inject(TableService);
@@ -69,6 +69,37 @@ export class TableDetails implements OnInit {
   showRemoveModal  = signal(false);
   itemToRemove     = signal<string[]>([]);
   showCloseModal   = signal(false);
+  showTransferHostModal = signal(false);
+  showItemsWarningModal = signal(false);
+
+  /** Participantes sem nenhum item atribuído (claimed ou não) */
+  participantsWithoutItems = computed(() => {
+    const table = this.table();
+    if (!table) return [];
+    const idsWithItems = new Set(table.items.flatMap(i => i.consumedByIds));
+    return table.participants.filter(p => !idsWithItems.has(p.id));
+  });
+
+  /** Verdadeiro quando o usuário atual é o host da mesa */
+  isCurrentUserHost = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return this.table()?.participants.find(p => p.id === myId)?.isHost ?? false;
+  });
+
+  /** Participantes que podem receber o host (claimed e não é o usuário atual) */
+  eligibleForHost = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return (this.table()?.participants ?? []).filter(p => p.claimed && p.id !== myId);
+  });
+
+  private closedEffect = effect(() => {
+    const closedCode = this.tableService.tableClosedCode();
+    const currentCode = this.table()?.code;
+    if (closedCode && closedCode === currentCode) {
+      // replaceUrl: true — substitui a entrada no histórico, impedindo voltar com a seta
+      this.router.navigate(['/table', closedCode, 'my-receipt'], { replaceUrl: true });
+    }
+  }, { allowSignalWrites: true });
 
   requestRemoveItem(sourceIds: string[]): void {
     this.itemToRemove.set(sourceIds);
@@ -222,12 +253,38 @@ export class TableDetails implements OnInit {
   }
 
   openCloseModal(): void {
+    if (this.selectedFilterId() !== 'all' && this.isCurrentUserHost() && this.eligibleForHost().length > 0) {
+      this.showTransferHostModal.set(true);
+      return;
+    }
+    // Avisa se há participantes sem itens (apenas ao fechar a mesa toda)
+    if (this.selectedFilterId() === 'all' && this.participantsWithoutItems().length > 0) {
+      this.showItemsWarningModal.set(true);
+      return;
+    }
     this.showCloseModal.set(true);
   }
 
-  confirmClose(): void {
+  async confirmTransferAndClose(newHostId: string): Promise<void> {
+    this.showTransferHostModal.set(false);
+    await this.tableService.transferHost(newHostId);
+    this.showCloseModal.set(true);
+  }
+
+  ngOnDestroy(): void {
+    this.closedEffect.destroy();
+  }
+
+  async confirmClose(): Promise<void> {
     this.showCloseModal.set(false);
-    this.goToSummary();
+    const code = this.table()?.code;
+    if (this.selectedFilterId() === 'all') {
+      // Host fecha a mesa para todos → socket tableClosed redireciona
+      await this.tableService.closeTable();
+    } else {
+      // Usuário fecha a própria parte → vai para my-receipt para revisar e confirmar
+      if (code) this.router.navigate(['/table', code, 'my-receipt'], { replaceUrl: true });
+    }
   }
 
   toggleFilterMenu(event: Event): void {

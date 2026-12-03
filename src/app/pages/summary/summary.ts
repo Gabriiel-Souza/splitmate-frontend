@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
@@ -23,6 +23,50 @@ export class Summary implements OnInit {
 
   userAvatarFailed = signal(false);
   loadFailed       = signal(false);
+  isPaying         = signal(false);
+  showReopenModal  = signal(false);
+  isUnpaying       = signal(false);
+  markingId        = signal<string | null>(null);
+  showEndSessionModal = signal(false);
+  private _endModalShown = false;
+
+  // ─── Computed de pagamentos ───────────────────────────────────────────────
+
+  paidCount = computed(() =>
+    this.summary()?.participants.filter(p => p.hasPaid).length ?? 0
+  );
+
+  totalParticipants = computed(() =>
+    this.summary()?.participants.length ?? 0
+  );
+
+  allPaid = computed(() => {
+    const s = this.summary();
+    return !!s && s.participants.length > 0 && s.participants.every(p => p.hasPaid);
+  });
+
+  totalPaidCents = computed(() =>
+    this.summary()?.participants
+      .filter(p => p.hasPaid)
+      .reduce((sum, p) => sum + p.totalCents, 0) ?? 0
+  );
+
+  totalPendingCents = computed(() =>
+    this.summary()?.participants
+      .filter(p => !p.hasPaid)
+      .reduce((sum, p) => sum + p.totalCents, 0) ?? 0
+  );
+
+  private allPaidEffect = effect(() => {
+    const paid = this.allPaid();
+    const isHost = this.isCurrentUserHost();
+    if (paid && isHost && !this._endModalShown) {
+      this._endModalShown = true;
+      this.notification.show('🎉 Todos confirmaram o pagamento!');
+      this.showEndSessionModal.set(true);
+    }
+    if (!paid) this._endModalShown = false;
+  }, { allowSignalWrites: true });
 
   private readonly dotColors = [
     'var(--color-purple-30)',
@@ -33,6 +77,31 @@ export class Summary implements OnInit {
 
   table   = this.tableService.currentTable;
   summary = this.tableService.tableSummary;
+
+  isCurrentUserHost = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return this.table()?.participants.find(p => p.id === myId)?.isHost ?? false;
+  });
+
+  currentUserHasPaid = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return this.summary()?.participants.find(p => p.participantId === myId)?.hasPaid ?? false;
+  });
+
+  private reopenEffect = effect(() => {
+    const code = this.tableService.tableReopenedCode();
+    if (code && code === this.table()?.code) {
+      this.tableService.tableReopenedCode.set(null);
+      if (this.currentUserHasPaid()) {
+        // Já pagou — fica no resumo, só mostra aviso
+        this.notification.show('Comanda reaberta. Seu pagamento está salvo.');
+      } else {
+        // Ainda não pagou — volta para a mesa
+        this.notification.show('Comanda reaberta pelo anfitrião!');
+        this.router.navigate(['/table', code]);
+      }
+    }
+  }, { allowSignalWrites: true });
 
   formattedDate = computed(() => {
     const now = new Date();
@@ -57,8 +126,80 @@ export class Summary implements OnInit {
     return participantId === this.tableService.currentParticipantId();
   }
 
-  isPaid(participantId: string): boolean {
-    return this.isCurrentUser(participantId);
+  isPaid(ps: ParticipantSummary): boolean {
+    return ps.hasPaid;
+  }
+
+  async markAsPaid(): Promise<void> {
+    if (this.isPaying() || this.currentUserHasPaid()) return;
+    this.isPaying.set(true);
+    try {
+      await this.tableService.payForSelf();
+      this.notification.show('Pagamento registrado! ✅');
+    } catch {
+      this.notification.show('Erro ao registrar pagamento.', 'error');
+    } finally {
+      this.isPaying.set(false);
+    }
+  }
+
+  /** Verifica se o participante foi reivindicado (entrou na mesa) */
+  isParticipantClaimed(participantId: string): boolean {
+    return this.table()?.participants.find(p => p.id === participantId)?.claimed ?? true;
+  }
+
+  /** Host marca um participante não reivindicado como pago */
+  async markParticipantAsPaid(participantId: string): Promise<void> {
+    if (this.markingId()) return;
+    this.markingId.set(participantId);
+    try {
+      await this.tableService.payParticipant(participantId);
+    } catch {
+      this.notification.show('Erro ao registrar pagamento.', 'error');
+    } finally {
+      this.markingId.set(null);
+    }
+  }
+
+  async endSession(): Promise<void> {
+    this.showEndSessionModal.set(false);
+    try {
+      await this.tableService.endTableSession();
+      // Host fica no recibo — apenas encerra a sessão no backend
+    } catch { /* mesmo com erro, marca localmente */ }
+  }
+
+  async confirmReopen(): Promise<void> {
+    this.showReopenModal.set(false);
+    const code = this.table()?.code;
+    if (!code) return;
+    try {
+      await this.tableService.reopenTable();
+      this.notification.show('Comanda reaberta!');
+      this.router.navigate(['/table', code]);
+    } catch {
+      this.notification.show('Erro ao reabrir a comanda.', 'error');
+    }
+  }
+
+  async undoPay(): Promise<void> {
+    if (this.isUnpaying()) return;
+    this.isUnpaying.set(true);
+    try {
+      await this.tableService.unpayForSelf();
+      const code = this.table()?.code;
+      if (code) {
+        if (this.table()?.isClosed) {
+          this.router.navigate(['/table', code, 'my-receipt'], { replaceUrl: true });
+        } else {
+          this.router.navigate(['/table', code], { replaceUrl: true });
+        }
+      }
+    } catch {
+      this.notification.show('Erro ao desfazer pagamento.', 'error');
+    } finally {
+      this.isUnpaying.set(false);
+    }
   }
 
   getBreakdown(ps: ParticipantSummary): string {
@@ -75,9 +216,9 @@ export class Summary implements OnInit {
     return table.serviceFeeEnabled && ps.serviceFeeCents > 0 ? `${text} + 10%` : text;
   }
 
-  goBack(): void {
-    const code = this.table()?.code;
-    code ? this.router.navigate(['/table', code]) : this.router.navigate(['/']);
+  goHome(): void {
+    this.tableService.leaveCurrentTable();
+    this.router.navigate(['/'], { replaceUrl: true });
   }
 
   async shareTable(): Promise<void> {

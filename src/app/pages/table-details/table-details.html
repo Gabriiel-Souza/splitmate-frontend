@@ -46,13 +46,7 @@
 
         <!-- Top Action Bar inside Hero -->
         <div class="hero-top-row">
-          <button
-            type="button"
-            aria-label="Voltar para início"
-            class="hero-back-btn"
-            (click)="goHome()">
-            <span class="material-symbols-outlined icon-20">arrow_back</span>
-          </button>
+          <div></div><!-- spacer para manter o código alinhado à direita -->
 
           <!-- Room Code Pill (Tappable with copy feedback) -->
           <div class="room-code-wrapper">
@@ -317,8 +311,8 @@
         }
       </section>
 
-      <!-- Bottom Primary CTA — oculto quando vendo parte de outro -->
-      @if (selectedFilterId() === 'all' || isViewingOwnPart()) {
+      <!-- Bottom Primary CTA — oculto quando vendo parte de outro, e "Fechar a Conta" só para o host -->
+      @if ((selectedFilterId() === 'all' && isCurrentUserHost()) || isViewingOwnPart()) {
         <div class="close-bill-footer">
           <button
             type="button"
@@ -348,6 +342,68 @@
               </button>
               <button type="button" class="btn-pill btn-pill-danger" (click)="confirmRemoveItem()">
                 Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Modal: aviso de participantes sem itens -->
+      @if (showItemsWarningModal()) {
+        <div class="modal-backdrop" (click)="showItemsWarningModal.set(false)">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2 class="modal-title">Participantes sem itens</h2>
+            <p class="modal-subtitle">
+              Os seguintes participantes não têm nenhum item atribuído na comanda:
+            </p>
+            <ul style="margin: 0 0 1rem; padding-left: 1.25rem; font-size: 14px; color: var(--color-on-surface);">
+              @for (p of participantsWithoutItems(); track p.id) {
+                <li>{{ p.name }}</li>
+              }
+            </ul>
+            <p class="modal-subtitle">Deseja continuar mesmo assim?</p>
+            <div class="modal-actions">
+              <button type="button" class="btn-pill" (click)="showItemsWarningModal.set(false)">
+                Voltar
+              </button>
+              <button type="button" class="btn-pill btn-pill-primary" (click)="showItemsWarningModal.set(false); showCloseModal.set(true)">
+                Continuar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Modal: Transferir host antes de fechar a própria parte -->
+      @if (showTransferHostModal()) {
+        <div class="modal-backdrop" (click)="showTransferHostModal.set(false)">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2 class="modal-title">Selecionar novo anfitrião</h2>
+            <p class="modal-subtitle">
+              Como anfitrião, você precisa passar a função para outro participante antes de sair.
+            </p>
+
+            <div class="seat-picker-list">
+              @for (person of eligibleForHost(); track person.id) {
+                <button
+                  type="button"
+                  class="seat-option-btn"
+                  (click)="confirmTransferAndClose(person.id)">
+                  <div class="seat-option-left">
+                    <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
+                    <div class="seat-texts">
+                      <strong class="seat-name">{{ person.name }}</strong>
+                      <span class="seat-status">Será o novo anfitrião</span>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined icon-18 primary-icon">arrow_forward_ios</span>
+                </button>
+              }
+            </div>
+
+            <div class="modal-actions" style="margin-top: 0.5rem;">
+              <button type="button" class="btn-pill" (click)="showTransferHostModal.set(false)">
+                Cancelar
               </button>
             </div>
           </div>

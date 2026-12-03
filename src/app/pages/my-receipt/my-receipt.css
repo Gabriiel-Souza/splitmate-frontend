@@ -1,0 +1,297 @@
+/* ==========================================================================
+   My Receipt — Recibo Pessoal (tela intermediária)
+   ========================================================================== */
+
+.my-receipt-page {
+  min-height: 100dvh;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Top App Bar ─────────────────────────────────────────────────────────── */
+
+.mr-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 56px;
+  padding: 0 1.25rem;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Main ────────────────────────────────────────────────────────────────── */
+
+.mr-main {
+  flex: 1;
+  padding: 1rem 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ─── Banner ──────────────────────────────────────────────────────────────── */
+
+.mr-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mr-banner-closed {
+  background: var(--color-primary-fixed);
+  color: var(--color-primary);
+}
+
+.mr-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mr-nudge {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+  letter-spacing: 0.01em;
+}
+
+.mr-banner-review {
+  background: rgba(34, 186, 77, 0.1);
+  color: var(--color-secondary);
+}
+
+/* ─── Receipt card ────────────────────────────────────────────────────────── */
+
+.mr-receipt-card {
+  background: var(--color-surface-base);
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+/* ─── Header ──────────────────────────────────────────────────────────────── */
+
+.mr-header {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.mr-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary-fixed);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mr-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.mr-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-neutrals-120);
+}
+
+.mr-venue {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-top: 1px;
+}
+
+.mr-date {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ─── Divider ─────────────────────────────────────────────────────────────── */
+
+.mr-divider-dashed {
+  border-bottom: 1.5px dashed var(--color-neutrals-40);
+}
+
+/* ─── Items ───────────────────────────────────────────────────────────────── */
+
+.mr-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.mr-item-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.mr-item-left {
+  display: flex;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.mr-item-qty {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutrals-80);
+  min-width: 36px;
+}
+
+.mr-item-name {
+  font-size: 14px;
+  color: var(--color-neutrals-110);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 55%;
+}
+
+.mr-item-dots {
+  flex: 1;
+  border-bottom: 2px dotted var(--color-neutrals-40);
+  margin: 0 0.5rem;
+  transform: translateY(-3px);
+}
+
+.mr-item-price {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-neutrals-110);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.mr-empty {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+/* ─── Fee & Total ─────────────────────────────────────────────────────────── */
+
+.mr-fee-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.mr-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.25rem;
+}
+
+.mr-total-label {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-neutrals-110);
+}
+
+.mr-total-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Actions ─────────────────────────────────────────────────────────────── */
+
+.mr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.mr-pay-btn {
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(34, 186, 77, 0.3);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.mr-pay-btn:active  { transform: scale(0.98); }
+.mr-pay-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.mr-summary-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--color-neutrals-40);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.mr-summary-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.mr-paid-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  border-radius: 999px;
+  background: var(--color-green-10);
+  color: var(--color-secondary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ─── Loading ─────────────────────────────────────────────────────────────── */
+
+.mr-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

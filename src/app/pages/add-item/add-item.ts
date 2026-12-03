@@ -47,7 +47,10 @@ export class AddItem implements OnInit {
   failedAvatarIds    = signal<Record<string, boolean>>({});
 
   // ─── Computed ─────────────────────────────────────────────────────────────
-  participants = computed(() => this.tableService.currentTable()?.participants ?? []);
+  /** Participantes que ainda não pagaram (podem ser adicionados em itens) */
+  participants = computed(() =>
+    (this.tableService.currentTable()?.participants ?? []).filter(p => !p.hasPaid)
+  );
 
   itemPriceCents = computed(() => {
     const cleaned = this.priceRaw()

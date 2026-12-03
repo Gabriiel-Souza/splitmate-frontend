@@ -1,24 +1,5 @@
 <div class="summary-page">
 
-  <!-- Top App Bar -->
-  <header class="stack-top-bar summary-top-bar">
-    <div class="top-bar-left">
-      <button
-        type="button"
-        class="back-circle-btn"
-        aria-label="Voltar"
-        (click)="goBack()">
-        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
-      </button>
-      <h1 class="stack-bar-title">Resumo De Liquidação</h1>
-    </div>
-    @if (!userAvatarFailed()) {
-      <img alt="Perfil" class="top-bar-avatar" [src]="userAvatarUrl" (error)="userAvatarFailed.set(true)" />
-    } @else {
-      <div class="top-bar-avatar avatar-fallback">G</div>
-    }
-  </header>
-
   <main class="summary-main">
 
     @if (summary(); as s) {
@@ -36,7 +17,7 @@
               <span class="material-symbols-outlined icon-16">verified</span>
               Comanda Fechada
             </span>
-            <button type="button" class="receipt-close-btn" aria-label="Fechar resumo" (click)="goBack()">
+            <button type="button" class="receipt-close-btn" aria-label="Fechar resumo" (click)="goHome()">
               <span class="material-symbols-outlined icon-18">close</span>
             </button>
           </div>
@@ -59,10 +40,24 @@
             </div>
           </div>
 
-          <!-- Cabeçalho colunas -->
+          <!-- Cabeçalho colunas + contador de pagamentos -->
           <div class="receipt-cols-header">
             <span>Convidados ({{ s.participants.length }})</span>
             <span>Total Individual</span>
+          </div>
+
+          <!-- Contador de pagamentos -->
+          <div class="payment-counter" [class.payment-counter-done]="allPaid()">
+            @if (allPaid()) {
+              <span class="material-symbols-outlined icon-16">celebration</span>
+              <span>🎉 Todos confirmaram o pagamento!</span>
+            } @else {
+              <span class="material-symbols-outlined icon-16">how_to_reg</span>
+              <span>
+                <strong>{{ paidCount() }}/{{ totalParticipants() }}</strong>
+                {{ paidCount() === 1 ? 'pagamento confirmado' : 'pagamentos confirmados' }}
+              </span>
+            }
           </div>
 
           <!-- Participantes -->
@@ -84,8 +79,24 @@
                 </div>
                 <div class="rp-detail-row">
                   <span class="rp-breakdown">{{ getBreakdown(ps) }}</span>
-                  @if (isPaid(ps.participantId)) {
+                  @if (isPaid(ps)) {
                     <span class="rp-badge rp-badge-paid">Pago</span>
+                  } @else if (isCurrentUser(ps.participantId)) {
+                    <button
+                      type="button"
+                      class="rp-pay-btn"
+                      [disabled]="isPaying()"
+                      (click)="markAsPaid()">
+                      {{ isPaying() ? '...' : 'Marcar como Pago' }}
+                    </button>
+                  } @else if (isCurrentUserHost() && !isParticipantClaimed(ps.participantId)) {
+                    <button
+                      type="button"
+                      class="rp-pay-btn"
+                      [disabled]="markingId() === ps.participantId"
+                      (click)="markParticipantAsPaid(ps.participantId)">
+                      {{ markingId() === ps.participantId ? '...' : 'Pagar ✓' }}
+                    </button>
                   } @else {
                     <span class="rp-badge rp-badge-pending">Pendente</span>
                   }
@@ -98,7 +109,7 @@
           <div class="receipt-dashed-line"></div>
 
           <!-- Sub-totais -->
-          <div class="receipt-subtotals">
+          <div class="receipt-subtotals" style="margin-top: 1rem;">
             <div class="subtotal-row">
               <span>Subtotal dos itens</span>
               <span>{{ tableService.formatCentsToBrl(s.subtotalCents) }}</span>
@@ -118,6 +129,19 @@
             </div>
           </div>
 
+          <!-- Paid vs Pending -->
+          @if (paidCount() > 0 && !allPaid()) {
+            <div class="paid-pending-row">
+              <span class="paid-amount">
+                <span class="material-symbols-outlined icon-13">check_circle</span>
+                {{ tableService.formatCentsToBrl(totalPaidCents()) }} confirmados
+              </span>
+              <span class="pending-amount">
+                {{ tableService.formatCentsToBrl(totalPendingCents()) }} pendentes
+              </span>
+            </div>
+          }
+
           <!-- Grand Total -->
           <div class="receipt-grand-total">
             <div>
@@ -127,46 +151,101 @@
             <span class="grand-total-amount">{{ tableService.formatCentsToBrl(s.grandTotalCents) }}</span>
           </div>
 
-          <!-- Borda serrilhada -->
-          <div class="receipt-serrated" aria-hidden="true">
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-            <div class="serrated-tooth"></div>
-          </div>
-        </div>
+        </div><!-- fim receipt-white-card -->
+
+        <!-- Zigzag FORA do card branco — dentes em V revelando o gradiente roxo -->
+        <svg
+          class="receipt-zigzag-bottom"
+          aria-hidden="true"
+          width="100%"
+          height="14"
+          viewBox="0 0 280 14"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,0 L280,0 L280,14 L270,0 L260,14 L250,0 L240,14 L230,0 L220,14 L210,0 L200,14 L190,0 L180,14 L170,0 L160,14 L150,0 L140,14 L130,0 L120,14 L110,0 L100,14 L90,0 L80,14 L70,0 L60,14 L50,0 L40,14 L30,0 L20,14 L10,0 L0,14 Z" fill="white"/>
+        </svg>
 
         <!-- Ações -->
         <div class="summary-actions">
           <button type="button" class="summary-share-btn" (click)="shareTable()">
             <span class="material-symbols-outlined icon-20">share</span>
-            Compartilhar Comanda ↗
+            Compartilhar Comanda
           </button>
+          @if (isCurrentUserHost()) {
+            <button
+              type="button"
+              class="summary-reopen-btn"
+              (click)="showReopenModal.set(true)">
+              <span class="material-symbols-outlined icon-18">lock_open</span>
+              Reabrir Comanda
+            </button>
+          }
           <button type="button" class="summary-save-btn" (click)="saveToHistory()">
             <span class="material-symbols-outlined icon-18">receipt_long</span>
             Salvar no Histórico
           </button>
+
+          @if (currentUserHasPaid() && !isCurrentUserHost() && !table()?.isSessionEnded) {
+            <button
+              type="button"
+              class="summary-undo-btn"
+              [disabled]="isUnpaying()"
+              (click)="undoPay()">
+              <span class="material-symbols-outlined icon-16">undo</span>
+              {{ isUnpaying() ? 'Desfazendo...' : 'Voltar à Mesa (marcar como Pendente)' }}
+            </button>
+          }
         </div>
 
         <p class="summary-tagline">SplitMate • Sem atritos na hora de pagar</p>
 
       </div>
 
+      <!-- Modal: encerrar sessão quando todos pagam -->
+      @if (showEndSessionModal()) {
+        <div class="modal-backdrop" (click)="showEndSessionModal.set(false)">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2 class="modal-title" style="text-align:center">🎉 Todos pagaram!</h2>
+            <p class="modal-subtitle" style="text-align:center">
+              Todos os participantes confirmaram o pagamento. Deseja encerrar a sessão da mesa?
+            </p>
+            <div class="modal-actions">
+              <button type="button" class="btn-pill" (click)="showEndSessionModal.set(false)">
+                Ficar aqui
+              </button>
+              <button type="button" class="btn-pill btn-pill-primary" (click)="endSession()">
+                Encerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Modal: confirmar reabertura — dentro do bloco summary para renderizar corretamente -->
+      @if (showReopenModal()) {
+        <div class="modal-backdrop" (click)="showReopenModal.set(false)">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2 class="modal-title">Reabrir comanda?</h2>
+            <p class="modal-subtitle">
+              A comanda voltará a ficar aberta para todos. Os pagamentos já registrados serão mantidos.
+            </p>
+            <div class="modal-actions">
+              <button type="button" class="btn-pill" (click)="showReopenModal.set(false)">
+                Cancelar
+              </button>
+              <button type="button" class="btn-pill btn-pill-primary" (click)="confirmReopen()">
+                Reabrir
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
     } @else if (loadFailed()) {
       <div class="summary-error">
         <span class="material-symbols-outlined icon-36 muted-icon">search_off</span>
         <p>Não foi possível carregar o resumo.</p>
-        <button type="button" class="btn-pill btn-pill-primary" (click)="goBack()">Voltar</button>
+        <button type="button" class="btn-pill btn-pill-primary" (click)="goHome()">Voltar</button>
       </div>
     } @else {
       <div class="summary-loading">

@@ -1,0 +1,105 @@
+<div class="my-receipt-page">
+
+  <main class="mr-main">
+    @if (mySummary(); as ps) {
+
+      <!-- Banner informativo -->
+      @if (table()?.isClosed) {
+        <div class="mr-banner mr-banner-closed">
+          <span class="material-symbols-outlined icon-20">lock</span>
+          <div class="mr-banner-text">
+            <span>O anfitrião encerrou a comanda. Confira sua parte abaixo.</span>
+            @if (timeSinceClosed()) {
+              <span class="mr-nudge">Comanda encerrada {{ timeSinceClosed() }}</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="mr-banner mr-banner-review">
+          <span class="material-symbols-outlined icon-20">receipt_long</span>
+          <span>Revise seus consumos e confirme seu pagamento.</span>
+        </div>
+      }
+
+      <!-- Recibo pessoal -->
+      <div class="mr-receipt-card">
+
+        <!-- Cabeçalho -->
+        <div class="mr-header">
+          <div class="mr-avatar">{{ myName().charAt(0).toUpperCase() }}</div>
+          <div class="mr-header-info">
+            <span class="mr-name">{{ myName() }}</span>
+            <span class="mr-venue">{{ table()?.venueName }}</span>
+            <span class="mr-date">{{ formattedDate() }}</span>
+          </div>
+        </div>
+
+        <div class="mr-divider-dashed"></div>
+
+        <!-- Lista de itens -->
+        <div class="mr-items">
+          @for (detail of ps.consumedItems; track detail.itemId) {
+            <div class="mr-item-row">
+              <div class="mr-item-left">
+                <span class="mr-item-qty">{{ getFraction(detail.itemId) }}</span>
+                <span class="mr-item-name">{{ detail.name }}</span>
+              </div>
+              <span class="mr-item-dots"></span>
+              <span class="mr-item-price">{{ tableService.formatCentsToBrl(detail.shareCents) }}</span>
+            </div>
+          } @empty {
+            <p class="mr-empty">Nenhum item consumido.</p>
+          }
+        </div>
+
+        <div class="mr-divider-dashed"></div>
+
+        <!-- Taxas -->
+        @if (ps.serviceFeeCents > 0) {
+          <div class="mr-fee-row">
+            <span>Taxa de serviço (10%)</span>
+            <span>{{ tableService.formatCentsToBrl(ps.serviceFeeCents) }}</span>
+          </div>
+        }
+
+        <!-- Total -->
+        <div class="mr-total-row">
+          <span class="mr-total-label">Meu Total</span>
+          <span class="mr-total-value">{{ tableService.formatCentsToBrl(ps.totalCents) }}</span>
+        </div>
+
+      </div>
+
+      <!-- CTAs -->
+      <div class="mr-actions">
+        @if (alreadyPaid()) {
+          <div class="mr-paid-badge">
+            <span class="material-symbols-outlined icon-20">check_circle</span>
+            Pagamento confirmado
+          </div>
+          <button type="button" class="mr-summary-btn" (click)="goToSummary()">
+            Ver resumo completo
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="mr-pay-btn"
+            [disabled]="isPaying()"
+            (click)="markAsPaid()">
+            <span class="material-symbols-outlined icon-22">payments</span>
+            {{ isPaying() ? 'Registrando...' : 'Marcar como Pago' }}
+          </button>
+          <button type="button" class="mr-summary-btn" (click)="goToSummary()">
+            Ver resumo completo sem pagar
+          </button>
+        }
+      </div>
+
+    } @else {
+      <div class="mr-loading">
+        <p class="text-secondary">Carregando seu recibo...</p>
+      </div>
+    }
+  </main>
+
+</div>

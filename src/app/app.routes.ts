@@ -5,6 +5,7 @@ import { TableDetails } from './pages/table-details/table-details';
 import { AddItem } from './pages/add-item/add-item';
 import { SavedItems } from './pages/saved-items/saved-items';
 import { Summary } from './pages/summary/summary';
+import { MyReceipt } from './pages/my-receipt/my-receipt';
 
 export const routes: Routes = [
   { path: '', component: Home, data: { depth: 1 } },
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'table/:code', component: TableDetails, data: { depth: 3 } },
   { path: 'table/:code/add-item', component: AddItem, data: { depth: 4 } },
   { path: 'table/:code/saved-items', component: SavedItems, data: { depth: 5 } },
-  { path: 'table/:code/summary', component: Summary, data: { depth: 4 } },
+  { path: 'table/:code/my-receipt', component: MyReceipt, data: { depth: 4 } },
+  { path: 'table/:code/summary', component: Summary, data: { depth: 5 } },
   { path: '**', redirectTo: '' },
 ];

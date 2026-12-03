@@ -182,9 +182,14 @@ export class Home implements OnInit {
 
     try {
       const table = await this.tableService.fetchTablePreview(code);
+
+      if (table.isSessionEnded) {
+        this.joinError.set('Esta sessão foi encerrada pelo anfitrião.');
+        return;
+      }
+
       this.previewTable.set(table);
       this.joinStep.set('claim');
-
       const hasWaitingSeats = table.participants.some((p) => !p.claimed);
       this.showNewGuestInput.set(!hasWaitingSeats);
     } catch {

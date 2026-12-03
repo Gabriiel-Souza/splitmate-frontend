@@ -2,6 +2,8 @@ export interface Participant {
   id: string;
   name: string;
   claimed: boolean;
+  isHost: boolean;
+  hasPaid: boolean;
 }
 
 export interface Item {
@@ -17,6 +19,9 @@ export interface Table {
   code: string;
   venueName: string;
   serviceFeeEnabled: boolean;
+  isClosed: boolean;
+  isSessionEnded: boolean;
+  closedAt?: string;
   participants: Participant[];
   items: Item[];
 }
@@ -35,6 +40,7 @@ export interface ParticipantSummary {
   serviceFeeCents: number;
   totalCents: number;
   consumedItems: ConsumedItemDetail[];
+  hasPaid: boolean;
 }
 
 export interface TableSummary {

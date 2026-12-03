@@ -22,6 +22,8 @@ export class TableService {
   isConnected = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
+  tableClosedCode   = signal<string | null>(null);
+  tableReopenedCode = signal<string | null>(null);
 
   currentParticipant = computed(() => {
     const table = this.currentTable();
@@ -99,6 +101,19 @@ export class TableService {
     this.socket.on('tableUpdated', (payload: TableUpdatePayload) => {
       this.currentTable.set(payload.table);
       this.tableSummary.set(payload.summary);
+    });
+
+    this.socket.on('tableClosed', (payload: TableUpdatePayload) => {
+      this.currentTable.set(payload.table);
+      this.tableSummary.set(payload.summary);
+      this.tableClosedCode.set(payload.table.code);
+    });
+
+    this.socket.on('tableReopened', (payload: TableUpdatePayload) => {
+      this.currentTable.set(payload.table);
+      this.tableSummary.set(payload.summary);
+      this.tableClosedCode.set(null);
+      this.tableReopenedCode.set(payload.table.code);
     });
   }
 
@@ -317,6 +332,82 @@ export class TableService {
     await firstValueFrom(
       this.http.patch<Table>(`${this.apiUrl}/tables/${code}/service-fee`, { enabled })
     );
+  }
+
+  /** Encerra a sessão permanentemente */
+  async endTableSession(): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    await firstValueFrom(
+      this.http.post(`${this.apiUrl}/tables/${code}/end-session`, {})
+    );
+  }
+  async closeTable(): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/close`, {}));
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /** Reabre a mesa fechada */
+  async reopenTable(): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/reopen`, {}));
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /** Sinaliza que o participante pagou sua parte */
+  async payForSelf(): Promise<void> {
+    const code = this.currentTable()?.code;
+    const participantId = this.currentParticipantId();
+    if (!code || !participantId) return;
+    await firstValueFrom(
+      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {})
+    );
+  }
+
+  /** Host marca qualquer participante como pago */
+  async payParticipant(participantId: string): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    await firstValueFrom(
+      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {})
+    );
+  }
+
+  /** Desfaz o pagamento — volta status para Pendente */
+  async unpayForSelf(): Promise<void> {
+    const code = this.currentTable()?.code;
+    const participantId = this.currentParticipantId();
+    if (!code || !participantId) return;
+    await firstValueFrom(
+      this.http.delete(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`)
+    );
+  }
+
+  /** Transfere o papel de host para outro participante */
+  async transferHost(newHostId: string): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+
+    this.isLoading.set(true);
+    try {
+      const table = await firstValueFrom(
+        this.http.patch<Table>(`${this.apiUrl}/tables/${code}/host`, { newHostId })
+      );
+      this.currentTable.set(table);
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   formatCentsToBrl(cents: number): string {
