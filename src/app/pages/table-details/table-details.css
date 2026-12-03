@@ -805,6 +805,102 @@
 
 /* ─── Error & Loading States ──────────────────────────────────────────────── */
 
+/* Hero banner */
+.td-sk-hero {
+  height: 155px;
+  width: calc(100% + 2.5rem);
+  margin-left: -1.25rem;
+  border-radius: 0 0 20px 20px;
+}
+
+/* Filter row pills */
+.td-sk-pill        { height: 36px; width: 90px; border-radius: 999px; }
+.td-sk-pill-purple { height: 36px; width: 76px; border-radius: 999px; }
+
+/* Total header */
+.td-sk-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.td-sk-total-left {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.td-sk-icon { width: 20px; height: 20px; border-radius: 4px; }
+
+/* Item rows */
+.td-sk-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px dotted var(--color-neutrals-30);
+}
+
+.td-sk-item-row:last-of-type { border-bottom: none; }
+
+.td-sk-item-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.td-sk-dots {
+  flex: 1;
+  height: 2px;
+  background: var(--color-neutrals-30);
+  margin: 0 0.25rem;
+  border-radius: 2px;
+}
+
+.td-sk-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 1.5rem;
+}
+
+.td-sk-badge { width: 16px; height: 16px; }
+
+/* Fee rows */
+.td-sk-fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+.td-sk-fee-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.td-sk-toggle {
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+/* Teaser pill */
+.td-sk-teaser {
+  height: 48px;
+  border-radius: 16px;
+  margin: 0.25rem;
+}
+
+/* CTA */
+.td-sk-cta {
+  height: 48px;
+  border-radius: 999px;
+  width: 100%;
+}
+
 .error-card {
   align-items: center;
   text-align: center;

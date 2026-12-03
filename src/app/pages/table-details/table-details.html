@@ -472,8 +472,71 @@
       }
     </main>
   } @else {
-    <main class="details-main empty-state-center">
-      <p class="loading-text">Carregando comanda...</p>
+    <main class="details-main">
+      <!-- Skeleton: Hero Banner -->
+      <div class="skeleton td-sk-hero"></div>
+
+      <!-- Skeleton: Filter Row -->
+      <section class="filter-action-row">
+        <div class="skeleton td-sk-pill"></div>
+        <div class="skeleton td-sk-pill-purple"></div>
+      </section>
+
+      <!-- Skeleton: Receipt Card -->
+      <section class="receipt-card">
+        <!-- Total header -->
+        <div class="td-sk-total-row">
+          <div class="td-sk-total-left">
+            <div class="skeleton td-sk-icon"></div>
+            <div class="skeleton skeleton-text" style="width:120px"></div>
+          </div>
+          <div class="skeleton skeleton-text-lg" style="width:90px"></div>
+        </div>
+
+        <div class="receipt-dashed-divider"></div>
+
+        <!-- Item rows -->
+        @for (n of [1,2,3,4,5]; track n) {
+          <div class="td-sk-item-row">
+            <div class="td-sk-item-line">
+              <div class="skeleton skeleton-text-sm" style="width:24px"></div>
+              <div class="skeleton skeleton-text-sm" [style.width]="n % 2 === 0 ? '130px' : '160px'"></div>
+              <div class="td-sk-dots"></div>
+              <div class="skeleton skeleton-text-sm" style="width:56px"></div>
+            </div>
+            <div class="td-sk-badges-row">
+              <div class="skeleton skeleton-text-sm" style="width:52px"></div>
+              <div class="skeleton skeleton-circle td-sk-badge"></div>
+              <div class="skeleton skeleton-circle td-sk-badge"></div>
+            </div>
+          </div>
+        }
+
+        <div class="receipt-dashed-divider"></div>
+
+        <!-- Service fee row -->
+        <div class="td-sk-fee-row">
+          <div class="td-sk-fee-left">
+            <div class="skeleton td-sk-toggle"></div>
+            <div class="skeleton skeleton-text-sm" style="width:140px"></div>
+          </div>
+          <div class="skeleton skeleton-text-sm" style="width:56px"></div>
+        </div>
+
+        <!-- Couvert row -->
+        <div class="td-sk-fee-row">
+          <div class="skeleton skeleton-text-sm" style="width:170px"></div>
+          <div class="skeleton skeleton-text-sm" style="width:56px"></div>
+        </div>
+      </section>
+
+      <!-- Skeleton: Teaser pill -->
+      <div class="skeleton td-sk-teaser"></div>
+
+      <!-- Skeleton: CTA -->
+      <div class="close-bill-footer">
+        <div class="skeleton td-sk-cta"></div>
+      </div>
     </main>
   }
 </div>

@@ -314,8 +314,29 @@
 /* ─── Error / Loading ─────────────────────────────────────────────────────── */
 
 .summary-error,
-.summary-loading {
-  flex: 1; display: flex; flex-direction: column;
+.summary-loading { flex: 1; display: flex; flex-direction: column; }
+
+.sm-sk-card {
+  background: var(--color-surface-base);
+  border-radius: 16px; padding: 1rem;
+  display: flex; flex-direction: column; gap: 0.875rem;
+}
+.sm-sk-top-row { display: flex; justify-content: space-between; align-items: center; }
+.sm-sk-close   { width: 36px; height: 36px; }
+.sm-sk-header  { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.sm-sk-photo   { height: 96px; border-radius: 10px; width: 100%; }
+.sm-sk-cols    { display: flex; justify-content: space-between; }
+.sm-sk-participant {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.5rem 0.625rem; border-radius: 10px; background: var(--color-neutrals-20);
+}
+.sm-sk-p-left { display: flex; align-items: center; gap: 0.5rem; }
+.sm-sk-dot    { width: 8px; height: 8px; }
+.sm-sk-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.75rem 1rem; background: var(--color-neutrals-20); border-radius: 12px;
+}
+.summary-error {
   align-items: center; justify-content: center;
   gap: 0.75rem; text-align: center; padding: 2rem;
   color: var(--color-text-secondary);
