@@ -3,14 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { io, Socket } from 'socket.io-client';
 import { firstValueFrom } from 'rxjs';
 import { Table, TableSummary, TableUpdatePayload } from '../models/table.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TableService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://192.168.0.206:3000/api/v1';
-  private readonly socketUrl = 'http://192.168.0.206:3000';
+  private readonly apiUrl = environment.apiUrl;
+  private readonly socketUrl = environment.socketUrl;
   private readonly storageTableKey = 'splitmate_active_table_code';
   private readonly storageParticipantKey = 'splitmate_participant_id';
   private readonly storageFriendsKey = 'splitmate_frequent_friends';
