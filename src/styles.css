@@ -380,6 +380,7 @@ input, textarea, select {
 .icon-22 { font-size: 22px; }
 .icon-24 { font-size: 24px; }
 .icon-32 { font-size: 32px; }
+.icon-36 { font-size: 36px; }
 
 .primary-icon   { color: var(--color-primary); }
 .purple-icon    { color: var(--color-brand-purple-secondary); }

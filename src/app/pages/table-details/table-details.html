@@ -115,10 +115,15 @@
           <button
             type="button"
             class="filter-pill-btn"
+            [class.filter-pill-active]="selectedFilterId() !== 'all'"
             (click)="toggleFilterMenu($event)">
-            <span class="material-symbols-outlined icon-18 primary-icon">groups</span>
+            @if (selectedFilterId() === 'all') {
+              <span class="material-symbols-outlined icon-18">groups</span>
+            } @else {
+              <span class="filter-participant-initial">{{ getParticipantInitial(selectedFilterId()) }}</span>
+            }
             <span class="filter-pill-label">{{ selectedFilterLabel() }}</span>
-            <span class="material-symbols-outlined icon-18 secondary-icon">arrow_drop_down</span>
+            <span class="material-symbols-outlined icon-18">arrow_drop_down</span>
           </button>
 
           @if (filterMenuOpen()) {
@@ -170,7 +175,13 @@
           <div class="receipt-title-group">
             <span class="material-symbols-outlined icon-20 secondary-icon">receipt_long</span>
             <span class="receipt-title-text">
-              {{ selectedFilterId() === 'all' ? 'Total da Mesa' : 'Total Individual' }}
+              @if (selectedFilterId() === 'all') {
+                Total da Mesa
+              } @else if (isViewingOwnPart()) {
+                Total da Minha Parte
+              } @else {
+                Total de {{ selectedFilterLabel() }}
+              }
             </span>
           </div>
           <span class="receipt-grand-total">
@@ -186,7 +197,13 @@
           @for (item of visibleItems(); track item.id) {
             <div class="receipt-item-row">
               <div class="receipt-item-top">
-                <span class="item-qty">{{ item.quantity }}x</span>
+                <span class="item-qty">
+                  @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
+                    1/{{ item.consumedByIds.length }}x
+                  } @else {
+                    {{ item.quantity }}x
+                  }
+                </span>
                 <span class="item-name">{{ item.name }}</span>
                 <span class="item-leader-dots"></span>
                 <span class="item-price">
@@ -216,6 +233,11 @@
                     </span>
                   }
                 </div>
+                @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
+                  <span class="share-quota">
+                    (sua cota: {{ tableService.formatCentsToBrl(getItemShareCents(item)) }})
+                  </span>
+                }
               </div>
             </div>
           } @empty {
@@ -274,27 +296,105 @@
         <div class="teaser-left">
           <span class="material-symbols-outlined icon-18 primary-icon">pie_chart</span>
           <span class="teaser-text">
-            Divisão exata:
-            <strong>{{ activeConsumersCount() }} pessoas</strong>
-            consumindo
+            @if (selectedFilterId() === 'all') {
+              Divisão exata: <strong>{{ activeConsumersCount() }} pessoas</strong> consumindo
+            } @else {
+              Divisão exata: <strong>{{ selectedFilterLabel() }}</strong> consumindo
+            }
           </span>
         </div>
-
-        <span class="teaser-avg">
-          Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa
-        </span>
+        @if (selectedFilterId() === 'all') {
+          <span class="teaser-avg">
+            Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa
+          </span>
+        } @else if (isViewingOwnPart()) {
+          <span class="teaser-avg">
+            Sua parte {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
+          </span>
+        } @else {
+          <span class="teaser-avg">
+            {{ selectedFilterLabel() }}: {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
+          </span>
+        }
       </section>
 
-      <!-- Full-Width Centered Primary Action Button -->
-      <div class="close-bill-footer">
-        <button
-          type="button"
-          class="close-bill-btn"
-          (click)="goToSummary()">
-          <span class="material-symbols-outlined icon-20">payments</span>
-          <span>Fechar a Conta</span>
-        </button>
-      </div>
+      <!-- Bottom Primary CTA — oculto quando vendo parte de outro -->
+      @if (selectedFilterId() === 'all' || isViewingOwnPart()) {
+        <div class="close-bill-footer">
+          <button
+            type="button"
+            class="close-bill-btn"
+            (click)="openCloseModal()">
+            <span class="material-symbols-outlined icon-20">payments</span>
+            @if (selectedFilterId() === 'all') {
+              <span>Fechar a Conta</span>
+            } @else {
+              <span>Fechar Minha Parte ({{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }})</span>
+            }
+          </button>
+        </div>
+      }
+
+      <!-- Modal: Confirmar fechamento -->
+      @if (showCloseModal()) {
+        <div class="modal-backdrop" (click)="showCloseModal.set(false)">
+          <div class="modal-card close-confirm-modal" (click)="$event.stopPropagation()">
+
+            <!-- Header com gradiente roxo -->
+            <div class="close-modal-header">
+              @if (isViewingOwnPart()) {
+                <span class="close-modal-label">SEU TOTAL:</span>
+                <span class="close-modal-amount">
+                  {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
+                </span>
+              } @else {
+                <span class="material-symbols-outlined close-modal-icon">receipt_long</span>
+                <span class="close-modal-label">FECHAR A CONTA</span>
+              }
+            </div>
+
+            <!-- Linha de total da mesa -->
+            <div class="close-modal-total-row">
+              <span class="close-modal-row-label">Total da Mesa</span>
+              <span class="close-modal-dots"></span>
+              <span class="close-modal-row-value">
+                {{ tableService.formatCentsToBrl(fullTableTotalCents()) }}
+              </span>
+            </div>
+
+            <!-- Texto de confirmação -->
+            @if (isViewingOwnPart()) {
+              <p class="close-modal-question">Deseja fechar a conta agora?</p>
+              <p class="close-modal-hint">
+                Após confirmar, sua parte será registrada como conferida na comanda da mesa.
+              </p>
+            } @else {
+              <p class="close-modal-question">Fechar a comanda para todos?</p>
+              <p class="close-modal-hint close-modal-warning">
+                <span class="material-symbols-outlined icon-15">warning</span>
+                Isso encerra a comanda para todos. Certifique-se de que todos já conferiram suas partes antes de continuar.
+              </p>
+            }
+
+            <div class="modal-actions close-modal-actions">
+              <button
+                type="button"
+                class="btn-pill close-btn-no"
+                (click)="showCloseModal.set(false)">
+                <span class="material-symbols-outlined icon-18" style="color: var(--color-red-30)">close</span>
+                Não
+              </button>
+              <button
+                type="button"
+                class="btn-pill close-btn-yes"
+                (click)="confirmClose()">
+                <span class="material-symbols-outlined icon-18" style="color: var(--color-secondary)">check</span>
+                Sim
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     </main>
   } @else {
     <main class="details-main empty-state-center">

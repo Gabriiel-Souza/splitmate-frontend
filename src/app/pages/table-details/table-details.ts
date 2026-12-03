@@ -50,12 +50,21 @@ export class TableDetails implements OnInit {
 
   table = this.tableService.currentTable;
 
+  /** Verdadeiro quando o filtro ativo é o próprio participante */
+  isViewingOwnPart = computed(() => {
+    const filterId = this.selectedFilterId();
+    if (filterId === 'all') return false;
+    return filterId === this.tableService.currentParticipantId();
+  });
+
+  showCloseModal = signal(false);
+
   selectedFilterLabel = computed(() => {
     const filterId = this.selectedFilterId();
     if (filterId === 'all') return 'Todos';
     const person = this.table()?.participants.find((p) => p.id === filterId);
     if (!person) return 'Todos';
-    return `Apenas ${person.name.split(' ')[0]}`;
+    return person.name.split(' ')[0]; // só o primeiro nome
   });
 
   visibleItems = computed(() => {
@@ -162,6 +171,15 @@ export class TableDetails implements OnInit {
     }
   }
 
+  openCloseModal(): void {
+    this.showCloseModal.set(true);
+  }
+
+  confirmClose(): void {
+    this.showCloseModal.set(false);
+    this.goToSummary();
+  }
+
   toggleFilterMenu(event: Event): void {
     event.stopPropagation();
     this.filterMenuOpen.update((open) => !open);
@@ -207,6 +225,11 @@ export class TableDetails implements OnInit {
     if (filterId === 'all') return fullItemCents;
     const splitCount = Math.max(1, item.consumedByIds.length);
     return Math.round(fullItemCents / splitCount);
+  }
+
+  /** Custo por unidade por pessoa — usado em "(sua cota: R$ X)" */
+  getItemShareCents(item: Item): number {
+    return Math.round(item.priceCents / Math.max(1, item.consumedByIds.length));
   }
 
   getParticipantAvatar(person: Participant): string | null {
