@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, e
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { HapticService } from '../../services/haptic.service';
+import { NotificationService } from '../../services/notification.service';
 import { Participant, Item } from '../../models/table.models';
 
 export interface GroupedItem {
@@ -23,6 +24,7 @@ export class TableDetails implements OnInit, OnDestroy {
   private router   = inject(Router);
   tableService     = inject(TableService);
   private haptic   = inject(HapticService);
+  private notification = inject(NotificationService);
 
   readonly userAvatarUrl =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
@@ -114,6 +116,15 @@ export class TableDetails implements OnInit, OnDestroy {
     if (closedCode && closedCode === currentCode) {
       // replaceUrl: true — substitui a entrada no histórico, impedindo voltar com a seta
       this.router.navigate(['/table', closedCode, 'my-receipt'], { replaceUrl: true });
+    }
+  }, { allowSignalWrites: true });
+
+  private removedEffect = effect(() => {
+    if (this.tableService.wasRemovedFromTable()) {
+      this.tableService.wasRemovedFromTable.set(false);
+      this.tableService.leaveCurrentTable();
+      this.notification.show('Você foi removido desta mesa', 'person_remove', 4000, '#E53935');
+      this.router.navigate(['/'], { replaceUrl: true });
     }
   }, { allowSignalWrites: true });
 
@@ -289,6 +300,7 @@ export class TableDetails implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.closedEffect.destroy();
+    this.removedEffect.destroy();
   }
 
   async confirmClose(): Promise<void> {

@@ -24,6 +24,7 @@ export class TableService {
   errorMessage = signal<string | null>(null);
   tableClosedCode   = signal<string | null>(null);
   tableReopenedCode = signal<string | null>(null);
+  wasRemovedFromTable = signal(false);
 
   currentParticipant = computed(() => {
     const table = this.currentTable();
@@ -114,6 +115,12 @@ export class TableService {
       this.tableSummary.set(payload.summary);
       this.tableClosedCode.set(null);
       this.tableReopenedCode.set(payload.table.code);
+    });
+
+    this.socket.on('participantRemoved', (payload: { participantId: string }) => {
+      if (payload.participantId === this.currentParticipantId()) {
+        this.wasRemovedFromTable.set(true);
+      }
     });
   }
 

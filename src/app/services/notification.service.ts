@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 export interface ToastMessage {
   text: string;
   icon?: string;
+  iconColor?: string;
 }
 
 /**
@@ -28,8 +29,8 @@ export class NotificationService {
    * @param icon   Ícone Material (padrão: check_circle)
    * @param duration Duração em ms (padrão: 2500)
    */
-  show(text: string, icon = 'check_circle', duration = 2500): void {
-    this._toast.set({ text, icon });
+  show(text: string, icon = 'check_circle', duration = 2500, iconColor?: string): void {
+    this._toast.set({ text, icon, iconColor });
     setTimeout(() => this._toast.set(null), duration);
   }
 

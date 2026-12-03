@@ -632,10 +632,8 @@
 </div>
 <!-- Modal: gerenciar participantes -->
 @if (showManageParticipantsModal()) {
-  <div class="modal-overlay" (click)="closeManageParticipants()">
-    <div class="modal-sheet manage-participants-sheet" (click)="$event.stopPropagation()">
-      <div class="modal-handle"></div>
-
+  <div class="modal-backdrop" (click)="closeManageParticipants()">
+    <div class="modal-card manage-participants-card" (click)="$event.stopPropagation()">
       <div class="modal-header-row">
         <h3 class="modal-title">Participantes</h3>
         <button type="button" class="modal-close-btn" (click)="closeManageParticipants()">

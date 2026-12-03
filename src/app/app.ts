@@ -33,7 +33,7 @@ import { NotificationService } from './services/notification.service';
     <!-- ── Toast global ── -->
     @if (notification.toast(); as toast) {
       <div class="global-toast" role="status">
-        <span class="material-symbols-outlined">{{ toast.icon }}</span>
+        <span class="material-symbols-outlined" [style.color]="toast.iconColor || '#52D56A'">{{ toast.icon }}</span>
         <span>{{ toast.text }}</span>
       </div>
     }
@@ -126,7 +126,6 @@ import { NotificationService } from './services/notification.service';
     }
 
     .global-toast .material-symbols-outlined {
-      color: #52D56A;
       font-size: 20px;
       flex-shrink: 0;
     }
