@@ -2,30 +2,18 @@
   <!-- Sticky Top App Bar -->
   <header class="top-app-bar">
     <span class="top-bar-title">Início</span>
-    @if (!userAvatarFailed()) {
-      <img
-        alt="Perfil"
-        class="top-bar-avatar"
-        [src]="userAvatarUrl"
-        (error)="userAvatarFailed.set(true)" />
-    } @else {
-      <div class="top-bar-avatar avatar-fallback">G</div>
-    }
+    <div class="top-bar-avatar avatar-fallback">
+      <span class="material-symbols-outlined" style="font-size:20px">person</span>
+    </div>
   </header>
 
   <main class="home-main">
     <!-- Salutation & Quick Status Bar -->
     <section class="salutation-row">
       <div class="avatar-wrapper">
-        @if (!userAvatarFailed()) {
-          <img
-            alt="Gabriel"
-            class="hero-avatar"
-            [src]="userAvatarUrl"
-            (error)="userAvatarFailed.set(true)" />
-        } @else {
-          <div class="hero-avatar avatar-fallback">G</div>
-        }
+        <div class="hero-avatar avatar-fallback">
+          <span class="material-symbols-outlined" style="font-size:28px">person</span>
+        </div>
         <span class="status-dot"></span>
       </div>
 
@@ -38,7 +26,7 @@
         } @else {
           <span class="table-status">Mesa atual: Livre</span>
         }
-        <h1 class="greeting-title">Olá, Gabriel!</h1>
+        <h1 class="greeting-title">Olá!</h1>
       </div>
     </section>
 
@@ -156,11 +144,9 @@
       <article class="bento-table-card" (click)="openActiveTable()">
         <div class="bento-top">
           @if (!venuePhotoFailed()) {
-            <img
-              alt="Bar"
-              class="venue-thumb"
-              [src]="defaultVenueUrl"
-              (error)="venuePhotoFailed.set(true)" />
+            <div class="venue-thumb venue-thumb-fallback">
+              <span class="material-symbols-outlined">storefront</span>
+            </div>
           } @else {
             <div class="venue-thumb venue-thumb-fallback">
               <span class="material-symbols-outlined">storefront</span>

@@ -13,11 +13,6 @@ export class SavedItems implements OnInit {
   private route   = inject(ActivatedRoute);
   private storage = inject(StorageService);
   tableService    = inject(TableService);
-
-  readonly userAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
-
-  userAvatarFailed = signal(false);
   items            = signal<FavoriteItem[]>([]);
 
   // ─── Estado do modal de edição ────────────────────────────────────────────

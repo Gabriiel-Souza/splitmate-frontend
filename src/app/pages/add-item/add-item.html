@@ -12,15 +12,9 @@
       </button>
       <h1 class="stack-bar-title">Divisão Por Item</h1>
     </div>
-    @if (!userAvatarFailed()) {
-      <img
-        alt="Perfil"
-        class="top-bar-avatar"
-        [src]="userAvatarUrl"
-        (error)="userAvatarFailed.set(true)" />
-    } @else {
-      <div class="top-bar-avatar avatar-fallback">G</div>
-    }
+    <div class="top-bar-avatar avatar-fallback">
+      {{ tableService.currentParticipant()?.name?.charAt(0)?.toUpperCase() ?? '?' }}
+    </div>
   </header>
 
   <main class="add-item-main">

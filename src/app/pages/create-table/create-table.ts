@@ -18,31 +18,16 @@ export class CreateTable implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
 
-  readonly userAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
-
-  readonly creatorAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAD6QYkxTOSIQ3aNLiU0cv8xue3T1pPGEGurGnu0jx3eJbUJN4PJ542bu7KGCRuyOoT__YNhP_yqOpQc43a1P0vbyDHu32TDwQbEfV1nCMTCxJPx6JSRvxIGKY_8kLZN5M62UUMFeqw4MCUgU2B5x6mK2Ie7orsdrUuCksD8m8toURE8PnsElPd--gcVM01RglsIwhHbnItBK0maFCacfmNL3Ma-HYMrGnFy9c6WaM';
-
-  private readonly defaultAvatars: Record<string, string> = {
-    'Douglas Silva':
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuC6Ns3w9YBIkY7oJeAYfdhiD1etZT_C_MZYZ76mTOdktqzmnWc9k8ksJZKT-P27PN4fVxgy193ychwT5RyHgHLcUCTKby-QpsDloesx9k_kH8GYm0J8Mihuc4NfSJ8pW3FlMbV_mPhRwLFEprigm0voznyjwlnel3IFSjuwrVasVN7_5VmzUzKtQT9UaoqVR9zMUSt9diMx6F1pINMBag3OxU0mAYzqQRZSNqb7Ek',
-    'Vinicius Lima':
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuD0cYo4XNVu1tgqV-7q058r3FkJgjJezbsyg2PQN0d9I8_Q2DEv_0I31L5Ug_1fG6AvLkZwKRDncBENRw1-TBR3XESgSDSA-bxsY8JolfxAYAsQcivVt5f0dqQVXh_SA_t21v0VdkQ4TjlRGt0vgH5EV5oJPNzt2RDeWHcGg3pYQF3n_TqK6WdK0cEtnSFhG0dFMbPOz1sWSejTODuqiCxaYZGyvJAQncXBcZVq3nQ',
-    'Isabella Mendes':
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDX04bb5Ny2YDm9t2-OPTiO3SFZJ1C78VgUnSPFa7PWd6H85w3c5E8Vf58tmE6kPfOwUtYsXcutfrdJu0dUp2vLdctwHBQsNmos4alLDo-kaHEZ3koybJvZP79uzrjZ7gbpy04alfiJfrDHQ00CK8_ARoSAx3-LDKJvJPwwt1ftFoTas_nwjwurqYpmoSnxSbx-mD_7rPLAJ8vZt2EWjcKmv4ERqQm252WmhpdOs30',
-  };
-
-  creatorName = signal('Gabriel Rocha');
-  venueName = signal('Bar do Zé & Petiscos');
+  creatorName = signal('');
+  venueName = signal('');
   venuePhotoPreview = signal<string | null>(null);
-  userAvatarFailed = signal(false);
-  creatorAvatarFailed = signal(false);
 
   activeTab = signal<'all' | 'added'>('all');
   searchTerm = signal('');
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
+  venueNameTouched = signal(false);
+  showNameModal = signal(false);
 
   showGuestModal = signal(false);
   newGuestName = signal('');
@@ -54,16 +39,21 @@ export class CreateTable implements OnInit {
     const initialNames =
       savedNames.length > 0
         ? savedNames
-        : ['Douglas Silva', 'Vinicius Lima', 'Isabella Mendes'];
+        : [];
 
     this.friends.set(
       initialNames.map((name, index) => ({
         id: `friend-${index}-${name}`,
         name,
-        avatarUrl: this.defaultAvatars[name] ?? null,
+        avatarUrl: null,
         selected: index < 2 && savedNames.length === 0,
       }))
     );
+
+    const savedCreatorName = localStorage.getItem('splitmate_creator_name');
+    if (savedCreatorName) {
+      this.creatorName.set(savedCreatorName);
+    }
   }
 
   totalCount = computed(() => 1 + this.friends().length);
@@ -133,7 +123,7 @@ export class CreateTable implements OnInit {
       {
         id: `guest-${Date.now()}`,
         name,
-        avatarUrl: this.defaultAvatars[name] ?? null,
+        avatarUrl: null,
         selected: true,
       },
       ...list,
@@ -151,8 +141,31 @@ export class CreateTable implements OnInit {
   }
 
   async handleContinue(): Promise<void> {
-    const venue = this.venueName().trim() || 'Mesa SplitMate';
-    const hostName = this.creatorName().trim() || 'Gabriel Rocha';
+    const venue = this.venueName().trim();
+
+    if (!venue) {
+      this.venueNameTouched.set(true);
+      return;
+    }
+
+    if (!this.creatorName().trim()) {
+      this.showNameModal.set(true);
+      return;
+    }
+
+    await this.createTable();
+  }
+
+  confirmName(): void {
+    if (!this.creatorName().trim()) return;
+    localStorage.setItem('splitmate_creator_name', this.creatorName().trim());
+    this.showNameModal.set(false);
+    this.createTable();
+  }
+
+  async createTable(): Promise<void> {
+    this.showNameModal.set(false);    const venue = this.venueName().trim();
+    const hostName = this.creatorName().trim();
     const selectedFriends = this.friends().filter((f) => f.selected);
 
     this.isSubmitting.set(true);

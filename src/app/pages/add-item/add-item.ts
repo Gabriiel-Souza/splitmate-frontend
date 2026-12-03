@@ -21,20 +21,6 @@ export class AddItem implements OnInit {
   private storage      = inject(StorageService);
   private haptic       = inject(HapticService);
 
-  readonly userAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
-
-  private readonly knownAvatars: Record<string, string> = {
-    'Gabriel Rocha': 'https://lh3.googleusercontent.com/aida-public/AB6AXuAZ7raX36IMRT3To4Gu85U5-vf2GgK3jkYWHPY3WuH7VLHFMLjxvVeloNfHlXYMVQpw1TbcqRI_Z_GTW5kyMC58phL4zgVj-rIN8sDKNMUVtFoFBLMU7ZPJYfgnLzzvCzzLtdh5NDfB8_FKXV6XV7YilC4F_lg2YdPbFi_KdNB7AQ3CK-_4cnRXncCHZV8wYkuJNlS0bYGDVXxSavF3AYwg1Fx_9uUcXYikV-PlBY0',
-    Gabriel: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAZ7raX36IMRT3To4Gu85U5-vf2GgK3jkYWHPY3WuH7VLHFMLjxvVeloNfHlXYMVQpw1TbcqRI_Z_GTW5kyMC58phL4zgVj-rIN8sDKNMUVtFoFBLMU7ZPJYfgnLzzvCzzLtdh5NDfB8_FKXV6XV7YilC4F_lg2YdPbFi_KdNB7AQ3CK-_4cnRXncCHZV8wYkuJNlS0bYGDVXxSavF3AYwg1Fx_9uUcXYikV-PlBY0',
-    'Douglas Silva': 'https://lh3.googleusercontent.com/aida-public/AB6AXuDGpb2WgoBTHJVEK5F-f0V_tUlYybd0vLjLcPYo7YdFUrwrrFtsPfj9y4NI6BErtc7aJlzls1YX8G7ovmWnSNPFJk-4T32piW0DLz_PjaydylcLnH8zHtnzy-T3mR_oxuKB7rtpRaNtywB1TLEeWPlCVsIgpkYOcHu_q8wOM5YWZx0U1WodH6oSBTEFPg5NmYkQUbEesspc5Dv9VK884jpLPePSn1_QBFeRC0p22Zc',
-    Douglas: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDGpb2WgoBTHJVEK5F-f0V_tUlYybd0vLjLcPYo7YdFUrwrrFtsPfj9y4NI6BErtc7aJlzls1YX8G7ovmWnSNPFJk-4T32piW0DLz_PjaydylcLnH8zHtnzy-T3mR_oxuKB7rtpRaNtywB1TLEeWPlCVsIgpkYOcHu_q8wOM5YWZx0U1WodH6oSBTEFPg5NmYkQUbEesspc5Dv9VK884jpLPePSn1_QBFeRC0p22Zc',
-    'Vinicius Lima': 'https://lh3.googleusercontent.com/aida-public/AB6AXuBPT_FL-rKoRXznPHEBP5A-4WPceTquloWjcbaG-oMl6lII6MTPWeFa-QfcSpI_-Bzfcb4OjeX0wVttCWkjqE0izI847fZ75H9kTic0s84xYDjPRDyOTx3OLinIqkG2FKL8ghZWczJ4ABvxUz4qqB-2SVD6zDc6lHE9bfSfKMBR4-ngpVuoizGjUCUDdKIyhvjQQYzrK7roXDSBuDEs4sm_D2y85PODMbm1gC0k72M',
-    Vinicius: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBPT_FL-rKoRXznPHEBP5A-4WPceTquloWjcbaG-oMl6lII6MTPWeFa-QfcSpI_-Bzfcb4OjeX0wVttCWkjqE0izI847fZ75H9kTic0s84xYDjPRDyOTx3OLinIqkG2FKL8ghZWczJ4ABvxUz4qqB-2SVD6zDc6lHE9bfSfKMBR4-ngpVuoizGjUCUDdKIyhvjQQYzrK7roXDSBuDEs4sm_D2y85PODMbm1gC0k72M',
-    'Isabella Mendes': 'https://lh3.googleusercontent.com/aida-public/AB6AXuDvFJZm6pzonjO4Z4k9uj8MRXnbjeTh_W2-KXUrNlQBKXVbU1rcdGS9UWqSkMlDspw5I9DbkR8GzfBBDInJi0glcLzbzjYiC0ThhOSMZeBheCN2Y0rf6SxbUFP7uZeggtahul7eyLggU_Pwdp6oTHqifWXWsSeeqMTyWkXmUUk-R3TpWEtn7pymWRuATl7amULbNoyUFF5-a9h-Vg0DLaIb8Iz5dZv6qgIVQYiJLrw',
-    Isabella: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDvFJZm6pzonjO4Z4k9uj8MRXnbjeTh_W2-KXUrNlQBKXVbU1rcdGS9UWqSkMlDspw5I9DbkR8GzfBBDInJi0glcLzbzjYiC0ThhOSMZeBheCN2Y0rf6SxbUFP7uZeggtahul7eyLggU_Pwdp6oTHqifWXWsSeeqMTyWkXmUUk-R3TpWEtn7pymWRuATl7amULbNoyUFF5-a9h-Vg0DLaIb8Iz5dZv6qgIVQYiJLrw',
-  };
-
   // ─── Itens Salvos ─────────────────────────────────────────────────────────
   savedItems = signal<FavoriteItem[]>([]);
 
@@ -45,7 +31,6 @@ export class AddItem implements OnInit {
   selectedIds   = signal<string[]>([]);
   saveAsFav     = signal(false);
   isSubmitting  = signal(false);
-  userAvatarFailed   = signal(false);
   failedAvatarIds    = signal<Record<string, boolean>>({});
 
   // ─── Computed ─────────────────────────────────────────────────────────────
@@ -146,9 +131,8 @@ export class AddItem implements OnInit {
   }
 
   // ─── Avatares ─────────────────────────────────────────────────────────────
-  getAvatar(person: Participant): string | null {
-    if (this.failedAvatarIds()[person.id]) return null;
-    return this.knownAvatars[person.name] ?? null;
+  getAvatar(_person: Participant): null {
+    return null;
   }
 
   markFailed(id: string): void {

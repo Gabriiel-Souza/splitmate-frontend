@@ -17,12 +17,6 @@ export class Summary implements OnInit {
   private notification = inject(NotificationService);
   private haptic       = inject(HapticService);
 
-  readonly userAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
-
-  readonly heroBgUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDcbt051Vngchklg_LQspG5pH5ftNEWhTSTFZY8yRytylC4Mg0XTGDUzJjiSXyJIEjO202OKONlJgeCoGabZN5x8wa0iRJcw4n6bAdCrjEzcaGwKSzFfDjLaGGQ6Vi2tz1ZAcivo8iUFcZTRiDfOBjO-3chcH_yenl2cBRSnTztcHNiYkx6q9h6FDcfDmiO4fccKbKjtYI3KgIRZ2gF9U1HK6y_6YWGRiqXnrIrhsc';
-
   userAvatarFailed = signal(false);
   loadFailed       = signal(false);
   isPaying         = signal(false);

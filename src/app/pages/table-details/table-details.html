@@ -12,15 +12,9 @@
       <h1 class="stack-bar-title">Nossa Mesa</h1>
     </div>
 
-    @if (!userAvatarFailed()) {
-      <img
-        alt="Perfil"
-        class="top-bar-avatar"
-        [src]="userAvatarUrl"
-        (error)="userAvatarFailed.set(true)" />
-    } @else {
-      <div class="top-bar-avatar avatar-fallback">G</div>
-    }
+    <div class="top-bar-avatar avatar-fallback">
+      {{ tableService.currentParticipant()?.name?.charAt(0)?.toUpperCase() ?? '?' }}
+    </div>
   </header>
 
   @if (loadFailed()) {
@@ -40,7 +34,7 @@
       <section class="hero-banner">
         <div
           class="hero-bg-image"
-          [style.background-image]="'url(' + heroBgUrl + ')'">
+          >
         </div>
         <div class="hero-gradient-overlay"></div>
 
@@ -87,7 +81,7 @@
                       class="hero-avatar-img"
                       [alt]="person.name"
                       [src]="avatarUrl"
-                      (error)="markAvatarFailed(person.id)" />
+                       />
                   } @else {
                     <span class="hero-avatar-initial" [class]="getParticipantToneClass(person.id)">
                       {{ person.name.charAt(0).toUpperCase() }}

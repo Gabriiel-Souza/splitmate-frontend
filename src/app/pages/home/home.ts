@@ -21,14 +21,7 @@ export class Home implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
 
-  readonly userAvatarUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
-
-  readonly defaultVenueUrl =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDBNcIo4JNUM2KoEbq_tRmr72qJK15Zsk70AMQEOTDrvD6hcDWqzVmfXeMTekLpSyw-TaxCEb0Bk7IpfCZX2NKetFxgWhpmRj0KX1DPkrICJeqc_zdt9nDe3qpCO8C7tVRpm9rtB35ZsBB_mNCVxwIB1NePrzO7bFzM21mePogFqDLyJRJNohrZs42oMe8Q-UwOACbAKK_KOmyCGtgnITrxIIyMv1ktmGm5fa08u6g';
-
   hideAmount = signal(false);
-  userAvatarFailed = signal(false);
   venuePhotoFailed = signal(false);
 
   // Join Modal state (2-step: 1. Room code -> 2. Claim existing seat or join as new)
@@ -43,7 +36,7 @@ export class Home implements OnInit {
   pendingAction = signal<'create' | 'join' | null>(null);
   confirmingParticipant = signal<{ id: string; name: string } | null>(null);
 
-  readonly previewMembers = ['Gabriel', 'Douglas', 'Vinicius', 'Isabella'];
+  readonly previewMembers: string[] = [];
 
   readonly recentExpenses: RecentExpense[] = [
     {

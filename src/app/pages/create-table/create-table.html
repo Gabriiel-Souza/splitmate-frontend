@@ -12,15 +12,9 @@
       <h1 class="stack-bar-title">Nova Mesa</h1>
     </div>
 
-    @if (!userAvatarFailed()) {
-      <img
-        alt="Perfil"
-        class="top-bar-avatar"
-        [src]="userAvatarUrl"
-        (error)="userAvatarFailed.set(true)" />
-    } @else {
-      <div class="top-bar-avatar avatar-fallback">G</div>
-    }
+    <div class="top-bar-avatar avatar-fallback">
+      <span class="material-symbols-outlined" style="font-size:20px">person</span>
+    </div>
   </header>
 
   <main class="create-main">
@@ -50,7 +44,7 @@
           }
         </button>
 
-        <div class="photo-plus-badge">
+        <div class="photo-plus-badge" (click)="photoInput.click()">
           <span class="material-symbols-outlined icon-14">add</span>
         </div>
       </div>
@@ -61,11 +55,19 @@
           type="text"
           aria-label="Nome do Restaurante"
           class="venue-name-input"
+          [class.input-error]="venueNameTouched() && !venueName().trim()"
           placeholder="Nome do Restaurante"
           [value]="venueName()"
-          (input)="venueName.set($any($event.target).value)" />
+          (input)="venueName.set($any($event.target).value); venueNameTouched.set(false)" />
         <span class="material-symbols-outlined icon-18 edit-hint-icon">edit</span>
       </div>
+
+      @if (venueNameTouched() && !venueName().trim()) {
+        <p class="field-error-text">
+          <span class="material-symbols-outlined icon-14">error</span>
+          Informe o nome do local antes de continuar
+        </p>
+      }
 
       <p class="venue-helper-text">
         Defina o local para reunir a galera e abrir a conta
@@ -131,17 +133,13 @@
           <div class="friend-row host-row">
             <div class="friend-row-left">
               <div class="friend-avatar-box">
-                @if (!creatorAvatarFailed()) {
-                  <img
-                    class="friend-avatar-img"
-                    [alt]="creatorName()"
-                    [src]="creatorAvatarUrl"
-                    (error)="creatorAvatarFailed.set(true)" />
-                } @else {
-                  <div class="friend-avatar-fallback">
+                <div class="friend-avatar-fallback">
+                  @if (creatorName().trim()) {
                     {{ creatorName().charAt(0).toUpperCase() }}
-                  </div>
-                }
+                  } @else {
+                    <span class="material-symbols-outlined" style="font-size:18px">person</span>
+                  }
+                </div>
                 <span class="avatar-status-dot confirmed-dot"></span>
               </div>
 
@@ -272,3 +270,33 @@
     </div>
   }
 </div>
+@if (showNameModal()) {
+  <div class="modal-backdrop" (click)="showNameModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2 class="modal-title">Como você se chama?</h2>
+      <p class="modal-subtitle">Seu nome vai aparecer na comanda para os outros participantes.</p>
+
+      <label class="field-label">Seu nome</label>
+      <input
+        type="text"
+        class="pill-input"
+        placeholder="Digite seu nome"
+        [value]="creatorName()"
+        (input)="creatorName.set($any($event.target).value)"
+        (keyup.enter)="confirmName()" />
+
+      <div class="modal-actions" style="margin-top: 1rem">
+        <button type="button" class="btn-pill" (click)="showNameModal.set(false)">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-primary"
+          [disabled]="!creatorName().trim() || isSubmitting()"
+          (click)="confirmName()">
+          {{ isSubmitting() ? 'Criando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
