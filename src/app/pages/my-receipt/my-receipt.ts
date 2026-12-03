@@ -3,6 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
 import { LoadingService } from '../../services/loading.service';
+import { HapticService } from '../../services/haptic.service';
 
 @Component({
   selector: 'app-my-receipt',
@@ -15,6 +16,7 @@ export class MyReceipt implements OnInit, OnDestroy {
   tableService         = inject(TableService);
   private notification = inject(NotificationService);
   private loading      = inject(LoadingService);
+  private haptic       = inject(HapticService);
 
   isPaying   = signal(false);
   loadFailed = signal(false);
@@ -98,6 +100,7 @@ export class MyReceipt implements OnInit, OnDestroy {
     this.loading.show();
     try {
       await this.tableService.payForSelf();
+      this.haptic.success();
       this.notification.show('Pagamento confirmado! ✅');
       this.goToSummary();
     } catch {

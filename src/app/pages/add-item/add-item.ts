@@ -4,6 +4,7 @@ import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
 import { LoadingService } from '../../services/loading.service';
 import { StorageService, FavoriteItem } from '../../services/storage.service';
+import { HapticService } from '../../services/haptic.service';
 import { Participant } from '../../models/table.models';
 
 @Component({
@@ -18,6 +19,7 @@ export class AddItem implements OnInit {
   private notification = inject(NotificationService);
   private loading      = inject(LoadingService);
   private storage      = inject(StorageService);
+  private haptic       = inject(HapticService);
 
   readonly userAvatarUrl =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
@@ -122,6 +124,7 @@ export class AddItem implements OnInit {
     this.selectedIds.set(
       list.includes(id) ? list.filter(i => i !== id) : [...list, id]
     );
+    this.haptic.light();
   }
 
   isSelected(id: string): boolean {
@@ -178,6 +181,7 @@ export class AddItem implements OnInit {
       }
 
       const name = this.itemName().trim();
+      this.haptic.success();
       this.goBack();
       this.notification.show(`"${name}" adicionado à mesa!`);
     } catch {

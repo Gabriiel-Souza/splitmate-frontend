@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed, effect } from '@angular/co
 import { Router, ActivatedRoute } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
+import { HapticService } from '../../services/haptic.service';
 import { ParticipantSummary } from '../../models/table.models';
 
 @Component({
@@ -14,6 +15,7 @@ export class Summary implements OnInit {
   private route        = inject(ActivatedRoute);
   tableService         = inject(TableService);
   private notification = inject(NotificationService);
+  private haptic       = inject(HapticService);
 
   readonly userAvatarUrl =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
@@ -243,13 +245,20 @@ export class Summary implements OnInit {
       `Dividido sem dor de cabeça pelo SplitMate ✨`,
     ].join('\n');
 
+    // 1. Tenta Web Share API (iOS/Android nativo)
     if (navigator.share) {
       try {
         await navigator.share({ title: `${table.venueName} — SplitMate`, text });
+        return;
       } catch { /* usuário cancelou */ }
-    } else {
+    }
+
+    // 2. Tenta copiar para clipboard (desktop/HTTPS)
+    try {
       await navigator.clipboard.writeText(text);
       this.notification.show('Resumo copiado para a área de transferência!');
+    } catch {
+      this.notification.show('Não foi possível compartilhar. Tente novamente.');
     }
   }
 

@@ -14,7 +14,7 @@
 
 .home-main {
   flex: 1;
-  padding: 0.75rem 1.25rem 6.5rem;
+  padding: calc(64px + 0.75rem) 1.25rem 2rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;

@@ -426,12 +426,14 @@ input, textarea, select {
 }
 
 /* ==========================================================================
-   Top App Bar
+   Top App Bar (global)
    ========================================================================== */
 
 .top-app-bar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 30;
   height: 64px;
   padding: 0 1.25rem;

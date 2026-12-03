@@ -285,28 +285,7 @@
     </section>
   </main>
 
-  <!-- Fixed Bottom Tab Bar -->
-  <nav class="bottom-tab-bar">
-    <button type="button" class="tab-item active">
-      <span class="material-symbols-outlined icon-22">receipt_long</span>
-      <span>Início</span>
-    </button>
-
-    <button type="button" class="tab-item" (click)="openActiveTable()">
-      <span class="material-symbols-outlined icon-22">table_restaurant</span>
-      <span>Comandas</span>
-    </button>
-
-    <button type="button" class="tab-item">
-      <span class="material-symbols-outlined icon-22">history</span>
-      <span>Atividade</span>
-    </button>
-
-    <button type="button" class="tab-item">
-      <span class="material-symbols-outlined icon-22">person</span>
-      <span>Perfil</span>
-    </button>
-  </nav>
+  <!-- Fixed Bottom Tab Bar removida — navegação por toque nos componentes -->
 
   <!-- Modal: Active Table Conflict Warning -->
   @if (pendingAction() !== null && tableService.currentTable(); as activeTable) {

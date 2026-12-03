@@ -15,7 +15,10 @@
 /* ─── Sticky Top App Bar ──────────────────────────────────────────────────── */
 
 .stack-top-bar {
-  position: sticky;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   top: 0;
   z-index: 30;
   height: 56px;
@@ -67,6 +70,7 @@
 .details-main {
   flex: 1;
   padding: 0 1.25rem 2rem;
+  padding-top: 56px;
   display: flex;
   flex-direction: column;
 }

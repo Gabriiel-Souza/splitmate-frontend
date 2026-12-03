@@ -1,4 +1,8 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, effect } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TableService } from '../../services/table.service';
+import { HapticService } from '../../services/haptic.service';
+import { Participant, Item } from '../../models/table.models';
 
 export interface GroupedItem {
   id: string;
@@ -8,9 +12,6 @@ export interface GroupedItem {
   consumedByIds: string[];
   sourceIds: string[];
 }
-import { ActivatedRoute, Router } from '@angular/router';
-import { TableService } from '../../services/table.service';
-import { Participant, Item } from '../../models/table.models';
 
 @Component({
   selector: 'app-table-details',
@@ -18,9 +19,10 @@ import { Participant, Item } from '../../models/table.models';
   styleUrl: './table-details.css',
 })
 export class TableDetails implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  tableService = inject(TableService);
+  private route    = inject(ActivatedRoute);
+  private router   = inject(Router);
+  tableService     = inject(TableService);
+  private haptic   = inject(HapticService);
 
   readonly userAvatarUrl =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
@@ -277,6 +279,7 @@ export class TableDetails implements OnInit, OnDestroy {
 
   async confirmClose(): Promise<void> {
     this.showCloseModal.set(false);
+    this.haptic.warning();
     const code = this.table()?.code;
     if (this.selectedFilterId() === 'all') {
       // Host fecha a mesa para todos → socket tableClosed redireciona
@@ -314,6 +317,7 @@ export class TableDetails implements OnInit, OnDestroy {
     const current = this.table();
     if (!current || this.togglingFee()) return;
 
+    this.haptic.light();
     this.togglingFee.set(true);
     try {
       await this.tableService.toggleServiceFee(!current.serviceFeeEnabled);
