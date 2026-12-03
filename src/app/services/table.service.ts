@@ -337,6 +337,15 @@ export class TableService {
     );
   }
 
+  async removeParticipant(participantId: string): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+
+    await firstValueFrom(
+      this.http.delete(`${this.apiUrl}/tables/${code}/participants/${participantId}`)
+    );
+  }
+
   async toggleServiceFee(enabled: boolean): Promise<void> {
     const code = this.currentTable()?.code;
     if (!code) return;

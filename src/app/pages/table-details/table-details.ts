@@ -83,6 +83,11 @@ export class TableDetails implements OnInit, OnDestroy {
   editConsumerIds  = signal<string[]>([]);
   isSavingEdit     = signal(false);
 
+  // ─── Gerenciar participantes ──────────────────────────────────────────────
+  showManageParticipantsModal = signal(false);
+  confirmRemoveId             = signal<string | null>(null);
+  isRemovingParticipant       = signal(false);
+
   /** Participantes sem nenhum item atribuído (claimed ou não) */
   participantsWithoutItems = computed(() => {
     const table = this.table();
@@ -452,5 +457,49 @@ export class TableDetails implements OnInit, OnDestroy {
     const index = list.findIndex((p) => p.id === participantId);
     const tones = ['tone-purple', 'tone-green', 'tone-red', 'tone-yellow'];
     return tones[Math.max(0, index) % tones.length];
+  }
+
+  // ─── Gerenciar participantes ──────────────────────────────────────────────
+
+  openManageParticipants(): void {
+    this.showManageParticipantsModal.set(true);
+    this.confirmRemoveId.set(null);
+  }
+
+  closeManageParticipants(): void {
+    this.showManageParticipantsModal.set(false);
+    this.confirmRemoveId.set(null);
+  }
+
+  askConfirmRemove(participantId: string): void {
+    this.haptic.light();
+    this.confirmRemoveId.set(participantId);
+  }
+
+  cancelConfirmRemove(): void {
+    this.confirmRemoveId.set(null);
+  }
+
+  async executeRemoveParticipant(): Promise<void> {
+    const id = this.confirmRemoveId();
+    if (!id || this.isRemovingParticipant()) return;
+
+    this.isRemovingParticipant.set(true);
+    this.haptic.medium();
+
+    try {
+      await this.tableService.removeParticipant(id);
+      this.confirmRemoveId.set(null);
+      this.haptic.success();
+
+      // Se o filtro estava neste participante, reseta para "todos"
+      if (this.selectedFilterId() === id) {
+        this.selectedFilterId.set('all');
+      }
+    } catch {
+      this.haptic.error();
+    } finally {
+      this.isRemovingParticipant.set(false);
+    }
   }
 }

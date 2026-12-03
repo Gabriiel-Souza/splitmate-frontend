@@ -1038,3 +1038,174 @@
   color: var(--color-text-secondary);
   margin-bottom: 0.75rem;
 }
+
+/* ─── Botão Gerenciar Participantes (hero) ────────────────────────────────── */
+
+.hero-avatars-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.manage-participants-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.manage-participants-btn:hover {
+  background: rgba(255, 255, 255, 1);
+  color: var(--color-neutrals-120);
+}
+
+.manage-participants-btn .material-symbols-outlined { font-size: 20px; }
+
+/* ─── Modal: gerenciar participantes ─────────────────────────────────────── */
+
+.manage-participants-sheet {
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+.manage-participants-hint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.manage-participants-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.manage-participant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  gap: 0.75rem;
+  min-height: 56px;
+  transition: background 0.15s;
+}
+
+.manage-participant-row:hover { background: var(--color-neutrals-10); }
+
+.manage-participant-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.manage-avatar-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.manage-participant-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.manage-participant-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-neutrals-120);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manage-participant-status {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Botão de remover */
+.manage-remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.manage-remove-btn:hover {
+  background: var(--color-red-10, #FFF1F0);
+  color: var(--color-error, #E53935);
+}
+
+.manage-remove-btn .material-symbols-outlined { font-size: 20px; }
+
+/* Confirmação inline */
+.manage-confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.manage-confirm-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.manage-confirm-cancel,
+.manage-confirm-ok {
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.manage-confirm-cancel {
+  background: var(--color-neutrals-20);
+  color: var(--color-neutrals-90);
+}
+
+.manage-confirm-ok {
+  background: var(--color-error, #E53935);
+  color: #fff;
+}
+
+.manage-confirm-ok:disabled { opacity: 0.6; }

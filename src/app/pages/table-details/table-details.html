@@ -75,28 +75,40 @@
             </span>
           </div>
 
-          <!-- Overlapping Avatars -->
-          <div class="hero-avatars-stack">
-            @for (person of currentTable.participants; track person.id) {
-              <div
-                class="hero-avatar-item"
-                [title]="person.name + (person.claimed ? ' (na sala)' : ' (na lista)')">
-                @if (getParticipantAvatar(person); as avatarUrl) {
-                  <img
-                    class="hero-avatar-img"
-                    [alt]="person.name"
-                    [src]="avatarUrl"
-                    (error)="markAvatarFailed(person.id)" />
-                } @else {
-                  <span class="hero-avatar-initial" [class]="getParticipantToneClass(person.id)">
-                    {{ person.name.charAt(0).toUpperCase() }}
-                  </span>
-                }
+          <!-- Overlapping Avatars + Manage -->
+          <div class="hero-avatars-wrapper">
+            <div class="hero-avatars-stack">
+              @for (person of currentTable.participants; track person.id) {
+                <div
+                  class="hero-avatar-item"
+                  [title]="person.name + (person.claimed ? ' (na sala)' : ' (na lista)')">
+                  @if (getParticipantAvatar(person); as avatarUrl) {
+                    <img
+                      class="hero-avatar-img"
+                      [alt]="person.name"
+                      [src]="avatarUrl"
+                      (error)="markAvatarFailed(person.id)" />
+                  } @else {
+                    <span class="hero-avatar-initial" [class]="getParticipantToneClass(person.id)">
+                      {{ person.name.charAt(0).toUpperCase() }}
+                    </span>
+                  }
 
-                @if (!person.claimed) {
-                  <span class="hero-waiting-dot"></span>
-                }
-              </div>
+                  @if (!person.claimed) {
+                    <span class="hero-waiting-dot"></span>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (isCurrentUserHost()) {
+              <button
+                type="button"
+                class="manage-participants-btn"
+                title="Gerenciar participantes"
+                (click)="openManageParticipants()">
+                <span class="material-symbols-outlined">manage_accounts</span>
+              </button>
             }
           </div>
         </div>
@@ -618,3 +630,74 @@
     </main>
   }
 </div>
+<!-- Modal: gerenciar participantes -->
+@if (showManageParticipantsModal()) {
+  <div class="modal-overlay" (click)="closeManageParticipants()">
+    <div class="modal-sheet manage-participants-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+
+      <div class="modal-header-row">
+        <h3 class="modal-title">Participantes</h3>
+        <button type="button" class="modal-close-btn" (click)="closeManageParticipants()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <p class="manage-participants-hint">
+        Apenas o anfitrião pode remover participantes. Os itens atribuídos a eles ficarão sem dono.
+      </p>
+
+      <ul class="manage-participants-list">
+        @for (person of (table()?.participants ?? []); track person.id) {
+          <li class="manage-participant-row">
+            <div class="manage-participant-info">
+              <span class="manage-avatar-circle" [class]="getParticipantToneClass(person.id)">
+                {{ person.name.charAt(0).toUpperCase() }}
+              </span>
+              <div class="manage-participant-texts">
+                <span class="manage-participant-name">{{ person.name }}</span>
+                <span class="manage-participant-status">
+                  @if (person.isHost) { Anfitrião }
+                  @else if (person.claimed) { Na sala }
+                  @else { Na lista }
+                </span>
+              </div>
+            </div>
+
+            @if (!person.isHost) {
+              @if (confirmRemoveId() === person.id) {
+                <div class="manage-confirm-inline">
+                  <span class="manage-confirm-label">Remover?</span>
+                  <button
+                    type="button"
+                    class="manage-confirm-cancel"
+                    (click)="cancelConfirmRemove()">
+                    Não
+                  </button>
+                  <button
+                    type="button"
+                    class="manage-confirm-ok"
+                    [disabled]="isRemovingParticipant()"
+                    (click)="executeRemoveParticipant()">
+                    @if (isRemovingParticipant()) {
+                      <span class="btn-spinner"></span>
+                    } @else {
+                      Sim
+                    }
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="manage-remove-btn"
+                  (click)="askConfirmRemove(person.id)">
+                  <span class="material-symbols-outlined">person_remove</span>
+                </button>
+              }
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}
