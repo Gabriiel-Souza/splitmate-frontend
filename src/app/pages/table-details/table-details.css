@@ -508,6 +508,119 @@
   color: var(--color-tertiary);
 }
 
+.edit-item-btn:hover {
+  color: var(--color-primary) !important;
+}
+
+/* ─── Edit item modal ─────────────────────────────────────────────────────── */
+
+.edit-price-qty-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.edit-qty-box {
+  height: 48px;
+  background: var(--color-surface-container-low);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.edit-qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface-base);
+  color: var(--color-on-surface);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: transform var(--transition-fast);
+}
+
+.edit-qty-btn:active { transform: scale(0.9); }
+
+/* ─── Edit consumers — grid de avatares ───────────────────────────────────── */
+
+.edit-consumers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.edit-avatar-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.25rem;
+  border: 1.5px solid var(--color-neutrals-30);
+  border-radius: 14px;
+  background: var(--color-bg-100);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.edit-avatar-btn:hover    { border-color: var(--color-neutrals-40); }
+.edit-avatar-selected     { border-color: var(--color-secondary) !important; background: var(--color-green-10) !important; }
+
+.edit-avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-neutrals-30);
+  color: var(--color-neutrals-80);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.edit-avatar-selected .edit-avatar-circle { background: var(--color-secondary); color: #ffffff; }
+
+.edit-avatar-name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-neutrals-110);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.edit-avatar-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .receipt-item-consumers {
   display: flex;
   align-items: center;

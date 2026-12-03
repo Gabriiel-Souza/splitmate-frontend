@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LoadingService } from './services/loading.service';
 import { NotificationService } from './services/notification.service';
@@ -137,7 +137,20 @@ import { NotificationService } from './services/notification.service';
     }
   `]
 })
-export class App {
+export class App implements OnInit {
   loading      = inject(LoadingService);
   notification = inject(NotificationService);
+
+  ngOnInit(): void {
+    // Bloqueia pinch-to-zoom no iOS Safari
+    document.addEventListener('gesturestart',  (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend',    (e) => e.preventDefault(), { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+      if ((e as TouchEvent).touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
 }

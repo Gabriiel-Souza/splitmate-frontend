@@ -189,6 +189,8 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-y; /* permite scroll vertical, bloqueia horizontal e pinch */
+  overflow-x: clip;
 }
 
 body {
@@ -196,6 +198,7 @@ body {
   font-size: var(--font-size-body);
   color: var(--color-neutrals-110);
   line-height: 1.5;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {

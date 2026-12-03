@@ -74,6 +74,15 @@ export class TableDetails implements OnInit, OnDestroy {
   showTransferHostModal = signal(false);
   showItemsWarningModal = signal(false);
 
+  // ─── Edição de item ───────────────────────────────────────────────────────
+  showEditModal    = signal(false);
+  editingItem      = signal<GroupedItem | null>(null);
+  editName         = signal('');
+  editPriceRaw     = signal('');
+  editQuantity     = signal(1);
+  editConsumerIds  = signal<string[]>([]);
+  isSavingEdit     = signal(false);
+
   /** Participantes sem nenhum item atribuído (claimed ou não) */
   participantsWithoutItems = computed(() => {
     const table = this.table();
@@ -333,6 +342,74 @@ export class TableDetails implements OnInit, OnDestroy {
   async onRemoveGroupedItem(sourceIds: string[]): Promise<void> {
     for (const id of sourceIds) {
       await this.tableService.removeItem(id);
+    }
+  }
+
+  openEditItem(item: GroupedItem): void {
+    this.editingItem.set(item);
+    this.editName.set(item.name);
+    this.editPriceRaw.set((item.priceCents / 100).toFixed(2).replace('.', ','));
+    this.editQuantity.set(item.quantity);
+    this.editConsumerIds.set([...item.consumedByIds]);
+    this.showEditModal.set(true);
+  }
+
+  toggleEditConsumer(id: string): void {
+    const list = this.editConsumerIds();
+    this.editConsumerIds.set(
+      list.includes(id) ? list.filter(i => i !== id) : [...list, id]
+    );
+  }
+
+  isEditConsumerSelected(id: string): boolean {
+    return this.editConsumerIds().includes(id);
+  }
+
+  editPriceCents = computed(() => {
+    const cleaned = this.editPriceRaw()
+      .replace(/[^\d,\.]/g, '').replace('.', '').replace(',', '.');
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? 0 : Math.round(parsed * 100);
+  });
+
+  canSaveEdit = computed(() =>
+    this.editName().trim().length > 0
+    && this.editPriceCents() > 0
+    && this.editConsumerIds().length > 0
+  );
+
+  editableParticipants = computed(() => this.table()?.participants ?? []);
+
+  decrementEditQty(): void { this.editQuantity.update(q => Math.max(1, q - 1)); }
+  incrementEditQty(): void { this.editQuantity.update(q => q + 1); }
+
+  async saveEditItem(): Promise<void> {
+    const item = this.editingItem();
+    if (!item || !this.canSaveEdit() || this.isSavingEdit()) return;
+
+    this.isSavingEdit.set(true);
+    this.showEditModal.set(false);
+
+    try {
+      const updates = {
+        name:          this.editName().trim(),
+        priceCents:    this.editPriceCents(),
+        consumedByIds: this.editConsumerIds(),
+      };
+
+      // Para itens agrupados, atualiza cada um mantendo suas quantidades
+      for (const sourceId of item.sourceIds) {
+        const originalItem = this.table()?.items.find(i => i.id === sourceId);
+        await this.tableService.updateItem(sourceId, {
+          ...updates,
+          quantity: originalItem?.quantity ?? 1,
+        });
+      }
+    } catch {
+      // erro silencioso
+    } finally {
+      this.isSavingEdit.set(false);
+      this.editingItem.set(null);
     }
   }
 

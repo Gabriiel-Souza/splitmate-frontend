@@ -325,6 +325,18 @@ export class TableService {
     );
   }
 
+  async updateItem(
+    itemId: string,
+    updates: { name?: string; priceCents?: number; quantity?: number; consumedByIds?: string[] }
+  ): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+
+    await firstValueFrom(
+      this.http.patch(`${this.apiUrl}/tables/${code}/items/${itemId}`, updates)
+    );
+  }
+
   async toggleServiceFee(enabled: boolean): Promise<void> {
     const code = this.currentTable()?.code;
     if (!code) return;
