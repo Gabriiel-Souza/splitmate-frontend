@@ -404,3 +404,75 @@ Se usuário já está em uma mesa e tenta entrar em outra:
 1. Mostrar modal de confirmação
 2. Se confirmar: `leaveCurrentTable()` → limpar sessionStorage
 3. Então permitir entrada na nova mesa
+
+
+---
+
+## 9. Ações Destrutivas — Confirmação Obrigatória
+
+**Toda ação destrutiva ou irreversível DEVE exibir um alerta de confirmação antes de executar.**
+
+Nunca execute uma ação destrutiva diretamente no clique. O usuário deve ter a oportunidade de cancelar.
+
+### Ações que exigem confirmação
+
+| Ação | Contexto |
+|------|---------|
+| Fechar a conta (mesa inteira) | Tela de Detalhes da Mesa |
+| Fechar minha parte | Tela de Detalhes da Mesa |
+| Excluir item da comanda | Tela de Detalhes da Mesa |
+| Excluir item da lista de favoritos | Tela de Itens Salvos |
+| Remover participante da mesa | Tela de Detalhes da Mesa |
+| Sair da mesa atual | Modal de conflito de sala |
+
+### Padrão de implementação
+
+```typescript
+// ✅ Correto — confirmação antes da ação
+showDeleteConfirm = signal(false);
+itemToDelete = signal<string | null>(null);
+
+requestDelete(id: string): void {
+  this.itemToDelete.set(id);
+  this.showDeleteConfirm.set(true);
+}
+
+confirmDelete(): void {
+  const id = this.itemToDelete();
+  if (id) this.service.delete(id);
+  this.showDeleteConfirm.set(false);
+}
+
+// ❌ Errado — ação direta no clique
+deleteItem(id: string): void {
+  this.service.delete(id); // sem confirmação
+}
+```
+
+### Padrão visual do alerta
+
+Usar o componente de modal global (`.modal-backdrop` + `.modal-card`) com:
+- Título claro sobre o que será removido
+- Texto explicativo do impacto
+- Botão de cancelar à esquerda (outline)
+- Botão de confirmar à direita (danger/vermelho ou primary)
+
+```html
+<!-- Exemplo -->
+<div class="modal-backdrop" (click)="showDeleteConfirm.set(false)">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2 class="modal-title">Remover item?</h2>
+    <p class="modal-subtitle">
+      "Batata Frita" será removido da comanda. Esta ação não pode ser desfeita.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-pill" (click)="showDeleteConfirm.set(false)">Cancelar</button>
+      <button class="btn-pill btn-pill-danger" (click)="confirmDelete()">Remover</button>
+    </div>
+  </div>
+</div>
+```
+
+### Exceção
+
+Ações com **desfazer imediato** (tipo toast "Desfazer" em 5s) não precisam de modal de confirmação — mas essa UX ainda não está implementada no projeto.

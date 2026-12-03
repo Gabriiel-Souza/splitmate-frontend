@@ -536,6 +536,16 @@ input, textarea, select {
   color: var(--color-tertiary);
 }
 
+.btn-pill-danger {
+  background: var(--color-red-30);
+  border-color: var(--color-red-30);
+  color: #ffffff;
+}
+
+.btn-pill-danger:hover {
+  opacity: 0.9;
+}
+
 /* ==========================================================================
    Forms — Inputs & Labels
    ========================================================================== */
@@ -815,25 +825,25 @@ input, textarea, select {
 
 /* Forward navigation (Push: right -> left) */
 ::view-transition-new(mobile-page) {
-  animation: slideInFromRight var(--transition-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideInFromRight 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 2;
   box-shadow: -8px 0 20px rgba(0, 0, 0, 0.08);
 }
 
 ::view-transition-old(mobile-page) {
-  animation: slideOutToLeft var(--transition-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideOutToLeft 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 1;
 }
 
 /* Backward navigation (Pop: left -> right) */
 html.back-transition::view-transition-old(mobile-page) {
-  animation: slideOutToRight var(--transition-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideOutToRight 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 2;
   box-shadow: -8px 0 20px rgba(0, 0, 0, 0.08);
 }
 
 html.back-transition::view-transition-new(mobile-page) {
-  animation: slideInFromLeft var(--transition-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideInFromLeft 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 1;
 }
 

@@ -194,7 +194,7 @@
 
         <!-- Itemized Order Rows -->
         <div class="receipt-items-list">
-          @for (item of visibleItems(); track item.id) {
+          @for (item of groupedItems(); track item.id) {
             <div class="receipt-item-row">
               <div class="receipt-item-top">
                 <span class="item-qty">
@@ -213,8 +213,7 @@
                   type="button"
                   class="remove-item-btn"
                   aria-label="Remover item"
-                  title="Remover item"
-                  (click)="onRemoveItem(item.id)">
+                  (click)="requestRemoveItem(item.sourceIds)">
                   <span class="material-symbols-outlined icon-15">close</span>
                 </button>
               </div>
@@ -332,6 +331,26 @@
               <span>Fechar Minha Parte ({{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }})</span>
             }
           </button>
+        </div>
+      }
+
+      <!-- Modal: Confirmar remoção de item -->
+      @if (showRemoveModal()) {
+        <div class="modal-backdrop" (click)="showRemoveModal.set(false)">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2 class="modal-title">Remover item?</h2>
+            <p class="modal-subtitle">
+              Este item será removido da comanda. Esta ação não pode ser desfeita.
+            </p>
+            <div class="modal-actions">
+              <button type="button" class="btn-pill" (click)="showRemoveModal.set(false)">
+                Cancelar
+              </button>
+              <button type="button" class="btn-pill btn-pill-danger" (click)="confirmRemoveItem()">
+                Remover
+              </button>
+            </div>
+          </div>
         </div>
       }
 

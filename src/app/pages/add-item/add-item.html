@@ -32,36 +32,42 @@
           <span class="material-symbols-outlined icon-20 saved-bookmark-icon">bookmark</span>
           <h2 class="saved-title">Itens Salvos</h2>
         </div>
-        <button type="button" class="see-all-link">
+        <button type="button" class="see-all-link" (click)="goToSavedItems()">
           <span>Ver tudo</span>
           <span class="material-symbols-outlined icon-16">chevron_right</span>
         </button>
       </div>
 
       <div class="saved-card">
-        @for (item of savedItems; track item.name) {
-          <div class="saved-item-row">
-            <div class="saved-item-left">
-              <div class="saved-item-thumb">
-                @if (item.imageUrl) {
-                  <img [src]="item.imageUrl" [alt]="item.name" class="saved-item-img" />
-                } @else {
-                  <span class="material-symbols-outlined icon-22 muted-icon">restaurant</span>
-                }
-              </div>
-              <div class="saved-item-info">
-                <span class="saved-item-name">{{ item.name }}</span>
-                <span class="saved-item-price">{{ tableService.formatCentsToBrl(item.priceCents) }}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              class="quick-add-btn"
-              (click)="quickAdd(item)">
-              <span class="material-symbols-outlined icon-18">add</span>
-              <span>Adicionar</span>
-            </button>
+        @if (savedItems().length === 0) {
+          <div class="saved-empty">
+            <img
+              src="/assets/icn_empty_food_favorite.svg"
+              alt="Nenhum favorito"
+              class="saved-empty-icon" />
+            <p>Seus itens favoritos ficarão salvos aqui para facilitar nas próximas visitas!</p>
           </div>
+        } @else {
+          @for (item of savedItems(); track item.name) {
+            <div class="saved-item-row">
+              <div class="saved-item-left">
+                <div class="saved-item-thumb">
+                  <span class="material-symbols-outlined icon-22 muted-icon">restaurant</span>
+                </div>
+                <div class="saved-item-info">
+                  <span class="saved-item-name">{{ item.name }}</span>
+                  <span class="saved-item-price">{{ tableService.formatCentsToBrl(item.priceCents) }}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="quick-add-btn"
+                (click)="quickAdd(item)">
+                <span class="material-symbols-outlined icon-18">add</span>
+                <span>Adicionar</span>
+              </button>
+            </div>
+          }
         }
       </div>
     </section>
@@ -170,6 +176,25 @@
         }
       </div>
     </section>
+
+    <!-- ── Toggle: Salvar nos favoritos ────────────────────────────────── -->
+    <label class="save-fav-row">
+      <div class="save-fav-left">
+        <span class="material-symbols-outlined icon-20 save-fav-icon"
+          [style.font-variation-settings]="saveAsFav() ? '\'FILL\' 1, \'wght\' 500, \'GRAD\' 0, \'opsz\' 24' : '\'FILL\' 0, \'wght\' 400, \'GRAD\' 0, \'opsz\' 24'">
+          bookmark
+        </span>
+        <span class="save-fav-label">Salvar nos Itens Salvos</span>
+      </div>
+      <div class="save-fav-switch" [class.save-fav-switch-on]="saveAsFav()">
+        <div class="save-fav-knob"></div>
+      </div>
+      <input
+        type="checkbox"
+        class="sr-only"
+        [checked]="saveAsFav()"
+        (change)="toggleSaveAsFav()" />
+    </label>
 
     <!-- ── Preview de Divisão ────────────────────────────────────────────── -->
     <div class="split-preview-pill">

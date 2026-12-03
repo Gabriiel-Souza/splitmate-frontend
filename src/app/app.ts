@@ -23,7 +23,7 @@ import { NotificationService } from './services/notification.service';
             Substitua o conteúdo abaixo pelo seu Lottie/SVG animado.
           -->
           <div class="loading-logo-placeholder">
-            <img src="/assets/logo.png" alt="SplitMate" class="loading-logo-img" />
+            <img src="/assets/logo.svg" alt="SplitMate" class="loading-logo-img" />
           </div>
           <div class="loading-spinner-ring"></div>
         </div>
@@ -39,12 +39,6 @@ import { NotificationService } from './services/notification.service';
     }
   `,
   styles: [`
-    .app-shell {
-      width: 100%;
-      min-height: 100dvh;
-      position: relative;
-    }
-
     /* ── Loading overlay ── */
     .global-loading-overlay {
       position: fixed;
@@ -55,10 +49,10 @@ import { NotificationService } from './services/notification.service';
       align-items: center;
       justify-content: center;
       z-index: 9000;
-      animation: fadeIn 150ms ease;
+      animation: fadeInOverlay 150ms ease;
     }
 
-    @keyframes fadeIn {
+    @keyframes fadeInOverlay {
       from { opacity: 0; }
       to   { opacity: 1; }
     }
@@ -72,7 +66,6 @@ import { NotificationService } from './services/notification.service';
       height: 80px;
     }
 
-    /* Placeholder — substitua pela sua animação */
     .loading-logo-placeholder {
       width: 56px;
       height: 56px;
@@ -102,10 +95,10 @@ import { NotificationService } from './services/notification.service';
       border-radius: 50%;
       border: 3px solid transparent;
       border-top-color: #5852F2;
-      animation: spin 1s linear infinite;
+      animation: spinRing 1s linear infinite;
     }
 
-    @keyframes spin {
+    @keyframes spinRing {
       to { transform: rotate(360deg); }
     }
 
@@ -129,7 +122,7 @@ import { NotificationService } from './services/notification.service';
       font-size: 15px;
       font-weight: 500;
       z-index: 8000;
-      animation: toastIn 0.25s ease;
+      animation: toastSlideIn 0.25s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -141,7 +134,7 @@ import { NotificationService } from './services/notification.service';
       flex-shrink: 0;
     }
 
-    @keyframes toastIn {
+    @keyframes toastSlideIn {
       from { opacity: 0; transform: translateX(-50%) translateY(12px); }
       to   { opacity: 1; transform: translateX(-50%) translateY(0); }
     }

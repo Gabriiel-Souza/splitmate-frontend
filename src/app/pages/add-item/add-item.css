@@ -463,6 +463,97 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ─── Save as favorite row ─────────────────────────────────────────────────── */
+
+.save-fav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface-base);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.save-fav-row:hover { background: var(--color-neutrals-20); }
+
+.save-fav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.save-fav-icon {
+  color: var(--color-primary-container);
+  transition: color var(--transition-fast);
+}
+
+.save-fav-label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+}
+
+.save-fav-switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--color-neutrals-40);
+  position: relative;
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.save-fav-switch-on {
+  background: var(--color-green-20);
+}
+
+.save-fav-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform var(--transition-fast);
+}
+
+.save-fav-switch-on .save-fav-knob {
+  transform: translateX(18px);
+}
+
+/* ─── Saved empty state ────────────────────────────────────────────────────── */
+
+.saved-empty {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--color-purple-30);
+  border-radius: 16px;
+}
+
+.saved-empty-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.saved-empty p {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-neutrals-120);
+  margin: 0;
+}
+
 /* ─── CTA Button ──────────────────────────────────────────────────────────── */
 
 .add-item-cta {

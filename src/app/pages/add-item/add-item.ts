@@ -3,13 +3,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
 import { LoadingService } from '../../services/loading.service';
+import { StorageService, FavoriteItem } from '../../services/storage.service';
 import { Participant } from '../../models/table.models';
-
-interface SavedItem {
-  name: string;
-  priceCents: number;
-  imageUrl?: string;
-}
 
 @Component({
   selector: 'app-add-item',
@@ -22,6 +17,7 @@ export class AddItem implements OnInit {
   tableService         = inject(TableService);
   private notification = inject(NotificationService);
   private loading      = inject(LoadingService);
+  private storage      = inject(StorageService);
 
   readonly userAvatarUrl =
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAqyQvNzkLu8B1pcW4rk_0kHZw1dSY-H7VsgV6fvyO5PeWBykDmux-bmSknnW168FY5Jycm0hkNEGHDAbZpuvy8wPFjlFtTQmxGYzwTIshOilLs-M_vDuNSbbnlepm9tqzoeQbrADN5iTFWtK6rm-sou-pVa8TGDBHL1PZAoQ0k7dCsDoCv3LclrpM_FCmvUs-qjMUstpgzmfHrShur0GataokJZUln3COP3VraubU';
@@ -37,20 +33,15 @@ export class AddItem implements OnInit {
     Isabella: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDvFJZm6pzonjO4Z4k9uj8MRXnbjeTh_W2-KXUrNlQBKXVbU1rcdGS9UWqSkMlDspw5I9DbkR8GzfBBDInJi0glcLzbzjYiC0ThhOSMZeBheCN2Y0rf6SxbUFP7uZeggtahul7eyLggU_Pwdp6oTHqifWXWsSeeqMTyWkXmUUk-R3TpWEtn7pymWRuATl7amULbNoyUFF5-a9h-Vg0DLaIb8Iz5dZv6qgIVQYiJLrw',
   };
 
-  // ─── Itens Salvos (placeholder até implementar favoritos) ─────────────────
-  readonly savedItems: SavedItem[] = [
-    {
-      name: 'Batata Frita Porção',
-      priceCents: 2900,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBiTSM4JHUUty5INHzJEQuW1wxoC1sWqRUeQoTStPwx6x8i0Bm9r6FRSVYaAVl4CTnIvmSU1xZRwOREY9c6TrQYun1z2wA8l-UWi3PDy_WfQgubQ6hy4kvrRgGv4zAmvE1qkW9rkBwZFjJ92xYM3WXEnVbgqjCWKsbm1nnehWCUnBIocb0nImX_vnmYz2ObfMmmDzwxsXYDlz7olRWtEgrSGhMjmpIX5I967QuIXF4',
-    },
-  ];
+  // ─── Itens Salvos ─────────────────────────────────────────────────────────
+  savedItems = signal<FavoriteItem[]>([]);
 
   // ─── Form state ───────────────────────────────────────────────────────────
   itemName      = signal('');
-  priceRaw      = signal('');  // string como o usuário digita
+  priceRaw      = signal('');
   quantity      = signal(1);
   selectedIds   = signal<string[]>([]);
+  saveAsFav     = signal(false);
   isSubmitting  = signal(false);
   userAvatarFailed   = signal(false);
   failedAvatarIds    = signal<Record<string, boolean>>({});
@@ -88,6 +79,16 @@ export class AddItem implements OnInit {
       this.tableService.loadTableByCode(code);
     }
 
+    // Carrega favoritos do storage
+    this.savedItems.set(this.storage.getSavedItems());
+
+    // Pré-preenche campos se voltou da tela de itens salvos
+    const prefill = (window.history.state as { prefill?: { name: string; priceCents: number } })?.prefill;
+    if (prefill) {
+      this.itemName.set(prefill.name);
+      this.priceRaw.set((prefill.priceCents / 100).toFixed(2).replace('.', ','));
+    }
+
     // Pré-seleciona o usuário atual
     const myId = this.tableService.currentParticipantId();
     if (myId) this.selectedIds.set([myId]);
@@ -97,6 +98,11 @@ export class AddItem implements OnInit {
   goBack(): void {
     const code = this.tableService.currentTable()?.code;
     code ? this.router.navigate(['/table', code]) : this.router.navigate(['/']);
+  }
+
+  goToSavedItems(): void {
+    const code = this.tableService.currentTable()?.code;
+    if (code) this.router.navigate(['/table', code, 'saved-items']);
   }
 
   // ─── Formulário ───────────────────────────────────────────────────────────
@@ -119,10 +125,18 @@ export class AddItem implements OnInit {
     return this.selectedIds().includes(id);
   }
 
-  quickAdd(item: SavedItem): void {
+  quickAdd(item: FavoriteItem): void {
     this.itemName.set(item.name);
     this.priceRaw.set((item.priceCents / 100).toFixed(2).replace('.', ','));
     this.quantity.set(1);
+  }
+
+  toggleSaveAsFav(): void {
+    this.saveAsFav.update(v => !v);
+  }
+
+  isFavorite(): boolean {
+    return this.storage.isFavorite(this.itemName().trim());
   }
 
   // ─── Avatares ─────────────────────────────────────────────────────────────
@@ -155,6 +169,11 @@ export class AddItem implements OnInit {
       );
 
       // Navega imediatamente — toast aparece na tela de destino
+      // Salva como favorito se solicitado
+      if (this.saveAsFav()) {
+        this.storage.saveFavoriteItem(this.itemName().trim(), this.itemPriceCents());
+      }
+
       const name = this.itemName().trim();
       this.goBack();
       this.notification.show(`"${name}" adicionado à mesa!`);

@@ -1,4 +1,13 @@
 import { Component, OnInit, HostListener, inject, signal, computed } from '@angular/core';
+
+export interface GroupedItem {
+  id: string;
+  name: string;
+  priceCents: number;
+  quantity: number;
+  consumedByIds: string[];
+  sourceIds: string[];
+}
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { Participant, Item } from '../../models/table.models';
@@ -57,7 +66,20 @@ export class TableDetails implements OnInit {
     return filterId === this.tableService.currentParticipantId();
   });
 
-  showCloseModal = signal(false);
+  showRemoveModal  = signal(false);
+  itemToRemove     = signal<string[]>([]);
+  showCloseModal   = signal(false);
+
+  requestRemoveItem(sourceIds: string[]): void {
+    this.itemToRemove.set(sourceIds);
+    this.showRemoveModal.set(true);
+  }
+
+  async confirmRemoveItem(): Promise<void> {
+    this.showRemoveModal.set(false);
+    await this.onRemoveGroupedItem(this.itemToRemove());
+    this.itemToRemove.set([]);
+  }
 
   selectedFilterLabel = computed(() => {
     const filterId = this.selectedFilterId();
@@ -73,6 +95,34 @@ export class TableDetails implements OnInit {
     const filterId = this.selectedFilterId();
     if (filterId === 'all') return current.items;
     return current.items.filter((item) => item.consumedByIds.includes(filterId));
+  });
+
+  /** Itens agrupados por nome + preço + consumidores para exibição no cupom */
+  groupedItems = computed(() => {
+    const items = this.visibleItems();
+    const map = new Map<string, GroupedItem>();
+
+    for (const item of items) {
+      const normalizedName = item.name.trim().toLowerCase().replace(/\s+/g, ' ');
+      const key = `${normalizedName}|${item.priceCents}|${[...item.consumedByIds].sort().join(',')}`;
+      const existing = map.get(key);
+
+      if (existing) {
+        existing.quantity += item.quantity;
+        existing.sourceIds.push(item.id);
+      } else {
+        map.set(key, {
+          id: item.id,
+          name: item.name.trim(),
+          priceCents: item.priceCents,
+          quantity: item.quantity,
+          consumedByIds: item.consumedByIds,
+          sourceIds: [item.id],
+        });
+      }
+    }
+
+    return Array.from(map.values());
   });
 
   displayedSubtotalCents = computed(() => {
@@ -219,7 +269,13 @@ export class TableDetails implements OnInit {
     await this.tableService.removeItem(itemId);
   }
 
-  getItemDisplayPriceCents(item: Item): number {
+  async onRemoveGroupedItem(sourceIds: string[]): Promise<void> {
+    for (const id of sourceIds) {
+      await this.tableService.removeItem(id);
+    }
+  }
+
+  getItemDisplayPriceCents(item: GroupedItem): number {
     const fullItemCents = item.priceCents * item.quantity;
     const filterId = this.selectedFilterId();
     if (filterId === 'all') return fullItemCents;
@@ -227,8 +283,7 @@ export class TableDetails implements OnInit {
     return Math.round(fullItemCents / splitCount);
   }
 
-  /** Custo por unidade por pessoa — usado em "(sua cota: R$ X)" */
-  getItemShareCents(item: Item): number {
+  getItemShareCents(item: GroupedItem): number {
     return Math.round(item.priceCents / Math.max(1, item.consumedByIds.length));
   }
 

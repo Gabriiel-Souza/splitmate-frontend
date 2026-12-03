@@ -9,12 +9,19 @@ const KEYS = {
   FREQUENT_FRIENDS: 'splitmate_frequent_friends',
   USER_NAME:        'splitmate_user_name',
   USER_PHOTO:       'splitmate_user_photo',
+  SAVED_ITEMS:      'splitmate_saved_items',
 } as const;
 
 export interface FrequentFriend {
   name: string;
   usageCount: number;
   lastUsed: string;
+}
+
+export interface FavoriteItem {
+  name: string;
+  priceCents: number;
+  savedAt: string;
 }
 
 /**
@@ -112,6 +119,43 @@ export class StorageService {
     localStorage.removeItem(KEYS.FREQUENT_FRIENDS);
     localStorage.removeItem(KEYS.USER_NAME);
     localStorage.removeItem(KEYS.USER_PHOTO);
+    localStorage.removeItem(KEYS.SAVED_ITEMS);
+  }
+
+  // ─── Itens Salvos (Favoritos) ────────────────────────────────────────────
+
+  getSavedItems(): FavoriteItem[] {
+    try {
+      const raw = localStorage.getItem(KEYS.SAVED_ITEMS);
+      return raw ? (JSON.parse(raw) as FavoriteItem[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Salva um item nos favoritos (evita duplicatas pelo nome).
+   * Mantém os 20 mais recentes.
+   */
+  saveFavoriteItem(name: string, priceCents: number): void {
+    const items = this.getSavedItems().filter(
+      i => i.name.toLowerCase() !== name.toLowerCase()
+    );
+    items.unshift({ name, priceCents, savedAt: new Date().toISOString() });
+    localStorage.setItem(KEYS.SAVED_ITEMS, JSON.stringify(items.slice(0, 20)));
+  }
+
+  removeFavoriteItem(name: string): void {
+    const items = this.getSavedItems().filter(
+      i => i.name.toLowerCase() !== name.toLowerCase()
+    );
+    localStorage.setItem(KEYS.SAVED_ITEMS, JSON.stringify(items));
+  }
+
+  isFavorite(name: string): boolean {
+    return this.getSavedItems().some(
+      i => i.name.toLowerCase() === name.toLowerCase()
+    );
   }
 
   // ─── helpers ────────────────────────────────────────────────────────────────

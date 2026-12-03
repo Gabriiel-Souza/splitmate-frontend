@@ -1,0 +1,150 @@
+<div class="saved-items-page">
+
+  <!-- Header -->
+  <header class="stack-top-bar">
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="back-circle-btn"
+        aria-label="Voltar"
+        (click)="goBack()">
+        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
+      </button>
+      <h1 class="stack-bar-title">Itens Salvos</h1>
+    </div>
+    @if (!userAvatarFailed()) {
+      <img
+        alt="Perfil"
+        class="top-bar-avatar"
+        [src]="userAvatarUrl"
+        (error)="userAvatarFailed.set(true)" />
+    } @else {
+      <div class="top-bar-avatar avatar-fallback">G</div>
+    }
+  </header>
+
+  <main class="saved-items-main">
+
+    @if (items().length === 0) {
+      <!-- Estado vazio -->
+      <div class="si-empty-state">
+        <img
+          src="/assets/icn_empty_food_favorite.svg"
+          alt="Nenhum favorito"
+          class="si-empty-icon" />
+        <p class="si-empty-text">
+          Você ainda não salvou nenhum item.<br />
+          Adicione itens à comanda e ative "Salvar nos Itens Salvos" para acessá-los rapidamente.
+        </p>
+      </div>
+    } @else {
+      <!-- Lista -->
+      <div class="si-list">
+        @for (item of items(); track item.name) {
+          <div class="si-item-card">
+            <div class="si-item-left">
+              <div class="si-item-icon-box">
+                <span class="material-symbols-outlined icon-22 muted-icon">restaurant</span>
+              </div>
+              <div class="si-item-info">
+                <span class="si-item-name">{{ item.name }}</span>
+                <span class="si-item-price">{{ tableService.formatCentsToBrl(item.priceCents) }}</span>
+              </div>
+            </div>
+
+            <div class="si-item-actions">
+              <button
+                type="button"
+                class="si-action-btn si-edit-btn"
+                aria-label="Editar"
+                (click)="openEdit(item)">
+                <span class="material-symbols-outlined icon-18">edit</span>
+              </button>
+              <button
+                type="button"
+                class="si-action-btn si-delete-btn"
+                aria-label="Remover"
+                (click)="requestRemove(item.name)">
+                <span class="material-symbols-outlined icon-18">delete</span>
+              </button>
+              <button
+                type="button"
+                class="si-add-btn"
+                (click)="addToForm(item)">
+                <span class="material-symbols-outlined icon-18">add</span>
+                <span>Adicionar</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+  </main>
+
+  <!-- Modal: confirmar remoção de favorito -->
+  @if (showRemoveConfirm()) {
+    <div class="modal-backdrop" (click)="showRemoveConfirm.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Remover favorito?</h2>
+        <p class="modal-subtitle">
+          "{{ itemToRemove() }}" será removido da sua lista de favoritos.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" (click)="showRemoveConfirm.set(false)">
+            Cancelar
+          </button>
+          <button type="button" class="btn-pill btn-pill-danger" (click)="confirmRemove()">
+            Remover
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de edição -->
+  @if (editingItem()) {
+    <div class="modal-backdrop" (click)="closeEdit()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+
+        <h2 class="modal-title">Editar Item</h2>
+        <p class="modal-subtitle">Altere o nome ou o valor do item salvo.</p>
+
+        <label class="field-label">Nome</label>
+        <input
+          type="text"
+          class="pill-input"
+          placeholder="Ex: Batata Frita"
+          [value]="editName()"
+          (input)="editName.set($any($event.target).value)" />
+
+        <label class="field-label">Valor</label>
+        <div class="edit-price-box">
+          <span class="edit-price-prefix">R$</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            class="pill-input edit-price-input"
+            placeholder="0,00"
+            [value]="editPriceRaw()"
+            (input)="editPriceRaw.set($any($event.target).value)" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" (click)="closeEdit()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-pill btn-pill-primary"
+            [disabled]="!canSaveEdit()"
+            (click)="saveEdit()">
+            Salvar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
