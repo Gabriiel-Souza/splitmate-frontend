@@ -3,15 +3,6 @@ import { Router } from '@angular/router';
 import { Table } from '../../models/table.models';
 import { TableService } from '../../services/table.service';
 
-interface RecentExpense {
-  venueName: string;
-  meta: string;
-  amount: string;
-  status: string;
-  icon: string;
-  iconColor: 'purple' | 'green' | 'red';
-}
-
 @Component({
   selector: 'app-home',
   templateUrl: './home.html',
@@ -21,10 +12,9 @@ export class Home implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
 
-  hideAmount = signal(false);
-  venuePhotoFailed = signal(false);
+  creatorName = signal('');
 
-  // Join Modal state (2-step: 1. Room code -> 2. Claim existing seat or join as new)
+  // Join Modal
   showJoinModal = signal(false);
   joinStep = signal<'code' | 'claim' | 'confirm'>('code');
   joinCode = signal('');
@@ -36,110 +26,82 @@ export class Home implements OnInit {
   pendingAction = signal<'create' | 'join' | null>(null);
   confirmingParticipant = signal<{ id: string; name: string } | null>(null);
 
-  readonly previewMembers: string[] = [];
-
-  readonly recentExpenses: RecentExpense[] = [
-    {
-      venueName: 'Boteco Copacabana',
-      meta: '09/03/2024 • 3 amigos',
-      amount: 'R$ 54,25',
-      status: 'Comanda fechada',
-      icon: 'local_bar',
-      iconColor: 'purple',
-    },
-    {
-      venueName: 'Restaurante Al Mare',
-      meta: '05/03/2024 • 6 amigos',
-      amount: 'R$ 82,10',
-      status: 'Cartão',
-      icon: 'restaurant',
-      iconColor: 'green',
-    },
-    {
-      venueName: 'Pizzaria da Vila',
-      meta: '01/03/2024 • 4 amigos',
-      amount: 'R$ 48,90',
-      status: 'Comanda fechada',
-      icon: 'local_pizza',
-      iconColor: 'red',
-    },
-  ];
+  readonly currentDayTime = (() => {
+    const now = new Date();
+    const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const day = days[now.getDay()];
+    const date = now.getDate();
+    const month = months[now.getMonth()];
+    return `${day}, ${date} de ${month}`;
+  })();
 
   activeTableTotalCents = computed(() => {
     const summary = this.tableService.tableSummary();
     if (summary) return summary.grandTotalCents;
-
     const table = this.tableService.currentTable();
-    if (!table) return 56000;
-
-    return table.items.reduce(
-      (sum, item) => sum + item.priceCents * item.quantity,
-      0
-    );
+    if (!table) return 0;
+    return table.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
   });
 
   activeUserShareCents = computed(() => {
     const summary = this.tableService.tableSummary();
     const myId = this.tableService.currentParticipantId();
     if (summary && myId) {
-      const mine = summary.participants.find((p) => p.participantId === myId);
+      const mine = summary.participants.find(p => p.participantId === myId);
       if (mine) return mine.totalCents;
     }
-
     const table = this.tableService.currentTable();
-    if (!table) return 14000;
-
-    const count = Math.max(1, table.participants.length);
-    return Math.round(this.activeTableTotalCents() / count);
+    if (!table) return 0;
+    return Math.round(this.activeTableTotalCents() / Math.max(1, table.participants.length));
   });
+
+  lastItem = computed(() => {
+    const table = this.tableService.currentTable();
+    if (!table || table.items.length === 0) return null;
+    return table.items[table.items.length - 1];
+  });
+
+  readonly avatarShapes = ['clover', 'blob', 'clover', 'blob'];
+  readonly avatarColors = ['#FFD600', '#4ADE80', '#FFFFFF', '#111111'];
+  readonly avatarTextColors = ['#111111', '#111111', '#111111', '#FFFFFF'];
+
+  getParticipantToneClass(index: number): string {
+    const tones = ['tone-purple', 'tone-green', 'tone-red', 'tone-yellow'];
+    return tones[index % tones.length];
+  }
 
   ngOnInit(): void {
     this.tableService.restoreActiveTable();
-  }
-
-  toggleAmountVisibility(): void {
-    this.hideAmount.update((v) => !v);
+    const saved = localStorage.getItem('splitmate_creator_name');
+    if (saved) this.creatorName.set(saved);
   }
 
   openActiveTable(): void {
     const code = this.tableService.currentTable()?.code;
-    if (code) {
-      this.router.navigate(['/table', code]);
-    } else {
-      this.router.navigate(['/new-table']);
-    }
+    if (code) this.router.navigate(['/table', code]);
   }
 
   handleCreateClick(): void {
-    if (this.tableService.currentTable()) {
-      this.pendingAction.set('create');
-      return;
-    }
+    if (this.tableService.currentTable()) { this.pendingAction.set('create'); return; }
     this.router.navigate(['/new-table']);
   }
 
   handleJoinClick(): void {
-    if (this.tableService.currentTable()) {
-      this.pendingAction.set('join');
-      return;
-    }
+    if (this.tableService.currentTable()) { this.pendingAction.set('join'); return; }
     this.openJoinModal();
   }
 
-  cancelPendingAction(): void {
-    this.pendingAction.set(null);
-  }
+  switchProfile(): void { this.tableService.unclaimSeat(); }
+  cancelPendingAction(): void { this.pendingAction.set(null); }
 
   confirmLeaveAndProceed(): void {
     const next = this.pendingAction();
     this.pendingAction.set(null);
     this.tableService.leaveCurrentTable();
-
-    if (next === 'create') {
-      this.router.navigate(['/new-table']);
-    } else if (next === 'join') {
-      this.openJoinModal();
-    }
+    if (next === 'create') this.router.navigate(['/new-table']);
+    else if (next === 'join') this.openJoinModal();
   }
 
   openJoinModal(): void {
@@ -152,9 +114,7 @@ export class Home implements OnInit {
     this.showJoinModal.set(true);
   }
 
-  closeJoinModal(): void {
-    this.showJoinModal.set(false);
-  }
+  closeJoinModal(): void { this.showJoinModal.set(false); }
 
   backToCodeStep(): void {
     this.joinStep.set('code');
@@ -165,26 +125,15 @@ export class Home implements OnInit {
 
   async lookupTableForJoin(): Promise<void> {
     const code = this.joinCode().trim().toUpperCase();
-    if (code.length !== 4) {
-      this.joinError.set('Digite o código de 4 letras da mesa.');
-      return;
-    }
-
+    if (code.length !== 4) { this.joinError.set('Digite o código de 4 letras da mesa.'); return; }
     this.isJoining.set(true);
     this.joinError.set(null);
-
     try {
       const table = await this.tableService.fetchTablePreview(code);
-
-      if (table.isSessionEnded) {
-        this.joinError.set('Esta sessão foi encerrada pelo anfitrião.');
-        return;
-      }
-
+      if (table.isSessionEnded) { this.joinError.set('Esta sessão foi encerrada pelo anfitrião.'); return; }
       this.previewTable.set(table);
       this.joinStep.set('claim');
-      const hasWaitingSeats = table.participants.some((p) => !p.claimed);
-      this.showNewGuestInput.set(!hasWaitingSeats);
+      this.showNewGuestInput.set(!table.participants.some(p => !p.claimed));
     } catch {
       this.joinError.set('Mesa não encontrada. Confira o código de 4 letras.');
     } finally {
@@ -195,33 +144,10 @@ export class Home implements OnInit {
   async claimExistingParticipant(participantId: string): Promise<void> {
     const table = this.previewTable();
     if (!table) return;
-
-    // Mostra confirmação antes de reivindicar
     const participant = table.participants.find(p => p.id === participantId);
     if (!participant) return;
-
     this.confirmingParticipant.set({ id: participant.id, name: participant.name });
     this.joinStep.set('confirm');
-  }
-
-  async confirmAndClaim(): Promise<void> {
-    const participant = this.confirmingParticipant();
-    const table = this.previewTable();
-    if (!participant || !table) return;
-
-    this.isJoining.set(true);
-    this.joinError.set(null);
-
-    try {
-      const updated = await this.tableService.claimSeat(table.code, participant.id);
-      this.showJoinModal.set(false);
-      this.router.navigate(['/table', updated.code]);
-    } catch {
-      this.joinError.set('Não foi possível selecionar este participante.');
-      this.joinStep.set('claim');
-    } finally {
-      this.isJoining.set(false);
-    }
   }
 
   cancelConfirm(): void {
@@ -229,41 +155,35 @@ export class Home implements OnInit {
     this.joinStep.set('claim');
   }
 
-  async switchProfile(): Promise<void> {
-    const table = this.tableService.currentTable();
-    if (!table) return;
-
-    await this.tableService.unclaimSeat();
-
-    // Reabre o modal de seleção de assento direto na etapa de escolha
-    this.previewTable.set(table);
-    this.joinCode.set(table.code);
-    this.joinStep.set('claim');
+  async confirmAndClaim(): Promise<void> {
+    const p = this.confirmingParticipant();
+    const table = this.previewTable();
+    if (!p || !table) return;
+    this.isJoining.set(true);
     this.joinError.set(null);
-    this.showNewGuestInput.set(false);
-    this.confirmingParticipant.set(null);
-    this.showJoinModal.set(true);
+    try {
+      await this.tableService.claimSeat(table.code, p.id);
+      this.showJoinModal.set(false);
+      this.router.navigate(['/table', table.code]);
+    } catch {
+      this.joinError.set('Não foi possível entrar. Tente novamente.');
+    } finally {
+      this.isJoining.set(false);
+    }
   }
 
   async submitNewParticipantJoin(): Promise<void> {
-    const table = this.previewTable();
     const name = this.guestName().trim();
-    if (!table) return;
-
-    if (!name) {
-      this.joinError.set('Digite seu nome para entrar na mesa.');
-      return;
-    }
-
+    const table = this.previewTable();
+    if (!name || !table) return;
     this.isJoining.set(true);
     this.joinError.set(null);
-
     try {
-      const updated = await this.tableService.joinTableAsNew(table.code, name);
+      await this.tableService.joinTableAsNew(table.code, name);
       this.showJoinModal.set(false);
-      this.router.navigate(['/table', updated.code]);
+      this.router.navigate(['/table', table.code]);
     } catch {
-      this.joinError.set('Não foi possível entrar na mesa.');
+      this.joinError.set('Não foi possível entrar. Tente novamente.');
     } finally {
       this.isJoining.set(false);
     }

@@ -1,279 +1,159 @@
-<div class="stitch-home">
-  <!-- Sticky Top App Bar -->
-  <header class="top-app-bar">
-    <span class="top-bar-title">Início</span>
-    <div class="top-bar-avatar avatar-fallback">
-      <span class="material-symbols-outlined" style="font-size:20px">person</span>
+<div class="home-page">
+
+  <!-- Top Bar -->
+  <header class="home-top-bar">
+    <div class="home-brand-group">
+      <svg width="28" height="27" viewBox="0 0 41 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14.4383 14.331C11.1786 17.5503 5.85184 17.5503 2.52834 14.268C-0.795166 10.9858 -0.849799 5.67127 2.40997 2.45198C5.7881 -0.884217 11.1148 -0.767314 14.4292 2.50593C17.7436 5.77918 17.8073 10.9948 14.4292 14.322L14.4383 14.331Z" fill="#5852F2"/>
+        <path d="M34.1425 2.42432C42.729 10.9042 42.729 24.7885 33.9877 33.4302C25.2464 42.063 11.0419 42.2158 2.44629 33.727L34.1425 2.42432Z" fill="#5852F2"/>
+      </svg>
+      <span class="home-brand-text">SplitMate</span>
+    </div>
+    <div class="home-top-actions">
+      <button type="button" class="home-notif-btn" aria-label="Notificações">
+        <span class="material-symbols-outlined" style="font-size:20px">notifications</span>
+      </button>
+      <div class="home-avatar-wrapper">
+        <div class="home-avatar avatar-fallback">
+          @if (creatorName()) {
+            {{ creatorName().charAt(0).toUpperCase() }}
+          } @else {
+            <span class="material-symbols-outlined" style="font-size:16px">person</span>
+          }
+        </div>
+        <span class="home-avatar-online-dot"></span>
+      </div>
     </div>
   </header>
 
   <main class="home-main">
-    <!-- Salutation & Quick Status Bar -->
-    <section class="salutation-row">
-      <div class="avatar-wrapper">
-        <div class="hero-avatar avatar-fallback">
-          <span class="material-symbols-outlined" style="font-size:28px">person</span>
-        </div>
-        <span class="status-dot"></span>
-      </div>
 
-      <div class="salutation-text">
-        @if (tableService.currentTable(); as activeTable) {
-          <span class="table-status active-status" (click)="openActiveTable()">
-            <span class="header-pulse-dot"></span>
-            Mesa ativa: {{ activeTable.venueName }} (Sala {{ activeTable.code }})
-          </span>
-        } @else {
-          <span class="table-status">Mesa atual: Livre</span>
-        }
-        <h1 class="greeting-title">Olá!</h1>
-      </div>
-    </section>
+    <!-- Greeting -->
+    <div class="greeting-block">
+      <span class="greeting-day">{{ currentDayTime }}</span>
+      @if (creatorName()) {
+        <h1 class="greeting-title">E aí, {{ creatorName().split(' ')[0] }} 👋</h1>
+      } @else {
+        <h1 class="greeting-title">E aí! 👋</h1>
+      }
+    </div>
 
-    <!-- Active Table Banner (#635BFF) -->
-    @if (tableService.currentTable(); as activeTable) {
-      <section class="active-table-banner" (click)="openActiveTable()">
-        <div class="banner-info">
-          <div class="banner-status-row">
-            <span class="banner-glow-dot"></span>
-            <span class="banner-status-text">
-              Mesa em andamento • Sala <b>{{ activeTable.code }}</b>
-            </span>
-          </div>
-
-          <h2 class="banner-venue-title">{{ activeTable.venueName }}</h2>
-
-          <p class="banner-meta-text">
-            {{ activeTable.participants.length }} {{ activeTable.participants.length === 1 ? 'pessoa' : 'pessoas' }} •
-            {{ activeTable.items.length }} {{ activeTable.items.length === 1 ? 'item pedido' : 'itens pedidos' }}
-          </p>
-
-          <button
-            type="button"
-            class="switch-profile-btn"
-            (click)="$event.stopPropagation(); switchProfile()">
-            <span class="material-symbols-outlined icon-15">swap_horiz</span>
-            Trocar de perfil
-          </button>
-        </div>
-
-        <button type="button" class="banner-return-btn">Voltar →</button>
-      </section>
+    <!-- Live Activity Pill -->
+    @if (tableService.currentTable() && lastItem(); as item) {
+      <button type="button" class="live-pill" (click)="openActiveTable()">
+        <div class="live-pill-icon">🍽️</div>
+        <span class="live-pill-text">
+          Novo item adicionado: <strong>{{ item.quantity }}x {{ item.name }}</strong>
+        </span>
+        <span class="live-pill-time">agora</span>
+        <span class="material-symbols-outlined" style="font-size:18px">chevron_right</span>
+      </button>
     }
 
-    <!-- Hero Card: Total Monthly Spending Balance -->
-    <section class="monthly-hero-card">
-      <div class="hero-card-content">
-        <div class="hero-top-row">
-          <div class="month-pill">
-            <span class="material-symbols-outlined icon-16">calendar_month</span>
-            <span>Total em Março</span>
-          </div>
+    <!-- Roda Ativa -->
+    @if (tableService.currentTable(); as activeTable) {
+      <div class="roda-card">
 
-          <button
-            type="button"
-            class="eye-toggle-btn"
-            aria-label="Alternar visibilidade do valor"
-            (click)="toggleAmountVisibility()">
-            <span class="material-symbols-outlined icon-20">
-              {{ hideAmount() ? 'visibility_off' : 'visibility' }}
-            </span>
+        <!-- Header -->
+        <div class="roda-header">
+          <div>
+            <h2 class="roda-title">{{ activeTable.venueName }} • Sala {{ activeTable.code }}</h2>
+            <span class="roda-sub">Roda aberta com {{ activeTable.participants.length }} {{ activeTable.participants.length === 1 ? 'pessoa' : 'pessoas' }}</span>
+          </div>
+          <span class="roda-live-badge">Ao vivo</span>
+        </div>
+
+        <!-- Avatares orgânicos -->
+        <div class="roda-avatars">
+          @for (person of activeTable.participants.slice(0, 4); track person.id; let i = $index) {
+            <div class="roda-avatar-wrap" [class.clover-shape]="i % 2 === 0" [class.blob-shape]="i % 2 !== 0"
+                 [style.background]="avatarColors[i % 4]">
+              <div class="roda-avatar-inner" [class.clover-shape]="i % 2 === 0" [class.blob-shape]="i % 2 !== 0"
+                   [style.color]="avatarTextColors[i % 4]">
+                {{ person.name.charAt(0).toUpperCase() }}
+              </div>
+            </div>
+          }
+          @if (activeTable.participants.length > 4) {
+            <div class="roda-avatar-more">+{{ activeTable.participants.length - 4 }}</div>
+          }
+          <button type="button" class="roda-add-btn" title="Trocar de perfil" (click)="switchProfile()">
+            <span class="material-symbols-outlined" style="font-size:20px">swap_horiz</span>
           </button>
         </div>
 
-        <div class="hero-balance-block">
-          <div class="balance-line">
-            <strong class="balance-amount">
-              {{ hideAmount() ? 'R$ •••••' : 'R$ 345,27' }}
-            </strong>
-            <span class="balance-caption">seu consumo</span>
-          </div>
-
-          <div class="trend-line">
-            <span class="material-symbols-outlined icon-16 trend-icon">trending_down</span>
-            <span>12% a menos que no mês passado</span>
-          </div>
-        </div>
-
-        <div class="hero-bottom-divider">
-          <div class="savings-line">
-            <span class="material-symbols-outlined icon-16 trend-icon">savings</span>
-            <span>Economia em taxas: R$ 38,40</span>
-          </div>
-          <span class="tables-count-pill">4 mesas</span>
-        </div>
-      </div>
-
-      <div class="hero-glow"></div>
-      <span class="material-symbols-outlined hero-watermark">receipt</span>
-    </section>
-
-    <!-- Primary Actions Grid -->
-    <section class="primary-actions-grid">
-      <button type="button" class="quick-action-card" (click)="handleCreateClick()">
-        <div class="action-badge purple-badge">
-          <span class="material-symbols-outlined icon-22">storefront</span>
-        </div>
-        <div class="action-labels">
-          <span class="action-title">Nova mesa</span>
-          <span class="action-subtitle">Criar comanda digital</span>
-        </div>
-      </button>
-
-      <button type="button" class="quick-action-card" (click)="handleJoinClick()">
-        <div class="action-badge neutral-badge">
-          <span class="material-symbols-outlined icon-22">pin</span>
-        </div>
-        <div class="action-labels">
-          <span class="action-title">Entrar c/ código</span>
-          <span class="action-subtitle">Digitar PIN da mesa</span>
-        </div>
-      </button>
-    </section>
-
-    <!-- Section: Últimas Comandas (Bento Card) -->
-    <section class="home-section">
-      <div class="section-header-row">
-        <div class="section-title-group">
-          <span class="material-symbols-outlined icon-20 primary-icon">table_restaurant</span>
-          <h2 class="section-heading">Últimas comandas</h2>
-        </div>
-        <span class="section-meta">Mesa ativa</span>
-      </div>
-
-      <article class="bento-table-card" (click)="openActiveTable()">
-        <div class="bento-top">
-          @if (!venuePhotoFailed()) {
-            <div class="venue-thumb venue-thumb-fallback">
-              <span class="material-symbols-outlined">storefront</span>
-            </div>
-          } @else {
-            <div class="venue-thumb venue-thumb-fallback">
-              <span class="material-symbols-outlined">storefront</span>
-            </div>
-          }
-
-          <div class="venue-details">
-            <div class="venue-title-row">
-              <h3 class="venue-name">
-                {{ tableService.currentTable()?.venueName || 'Bar do Zé' }}
-              </h3>
-              <span class="open-status-pill">
-                <span class="status-pulse"></span>
-                Aberta
-              </span>
-            </div>
-
-            <div class="venue-date-row">
-              <span class="material-symbols-outlined icon-15">calendar_today</span>
-              @if (tableService.currentTable(); as activeTable) {
-                <span>Hoje • Sala <strong>{{ activeTable.code }}</strong></span>
-              } @else {
-                <span>12/03/2024 • Mesa 07</span>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Receipt Dotted Divider -->
-        <div class="receipt-divider">
-          <span class="receipt-notch"></span>
-          <span class="receipt-line"></span>
-          <span class="material-symbols-outlined icon-16 muted-icon">receipt_long</span>
-          <span class="receipt-line"></span>
-          <span class="receipt-notch"></span>
-        </div>
-
-        <!-- Subtotals & Overlapping Avatars -->
-        <div class="bento-middle">
+        <!-- Card de divisão -->
+        <div class="roda-share-card">
           <div>
-            <span class="total-overline">TOTAL GERAL</span>
-            <strong class="total-general-value">
-              {{ tableService.formatCentsToBrl(activeTableTotalCents()) }}
-            </strong>
+            <span class="roda-share-label">Sua Parte até Agora</span>
+            <span class="roda-share-amount">{{ tableService.formatCentsToBrl(activeUserShareCents()) }}</span>
+            <span class="roda-share-of">de {{ tableService.formatCentsToBrl(activeTableTotalCents()) }}</span>
           </div>
-
-          <div class="participants-column">
-            @if (tableService.currentTable(); as activeTable) {
-              <span class="participants-count">{{ activeTable.participants.length }} na comanda</span>
-              <div class="avatar-pill-stack">
-                @for (person of activeTable.participants.slice(0, 4); track person.id) {
-                  <span class="stack-initial" [title]="person.name">
-                    {{ person.name.charAt(0).toUpperCase() }}
-                  </span>
-                }
-              </div>
-            } @else {
-              <span class="participants-count">4 na comanda</span>
-              <div class="avatar-pill-stack">
-                @for (name of previewMembers; track name) {
-                  <span class="stack-initial" [title]="name">{{ name.charAt(0) }}</span>
-                }
-              </div>
-            }
+          <div class="roda-share-right">
+            <span class="roda-share-label">Divisão Justa</span>
+            <span class="roda-individual-pill">Consumo individual</span>
           </div>
         </div>
 
-        <!-- Calculated Share Callout -->
-        <div class="share-callout">
-          <div class="share-label-group">
-            <span class="material-symbols-outlined icon-18 primary-icon">person_pin</span>
-            <span>Sua parte calculada</span>
-          </div>
-          <strong class="share-value">
-            {{ tableService.formatCentsToBrl(activeUserShareCents()) }}
-          </strong>
-        </div>
-      </article>
-    </section>
+        <!-- CTA -->
+        <button type="button" class="roda-cta-btn" (click)="openActiveTable()">
+          <span>Ver o que estão pedindo</span>
+          <span class="material-symbols-outlined" style="font-size:20px;color:#FFD600">receipt_long</span>
+        </button>
 
-    <!-- Section: Seus Gastos -->
-    <section class="home-section">
-      <div class="section-header-row">
-        <div class="section-title-group">
-          <span class="material-symbols-outlined icon-20 green-icon">payments</span>
-          <h2 class="section-heading">Seus Gastos</h2>
-        </div>
-        <span class="section-caption">Histórico pessoal</span>
       </div>
+    }
 
-      <div class="expenses-stack">
-        @for (expense of recentExpenses; track expense.venueName) {
-          <div class="expense-item-card">
-            <div class="expense-item-left">
-              <div class="expense-icon-box">
-                <span
-                  class="material-symbols-outlined icon-22"
-                  [class.purple-icon]="expense.iconColor === 'purple'"
-                  [class.green-icon]="expense.iconColor === 'green'"
-                  [class.red-icon]="expense.iconColor === 'red'">
-                  {{ expense.icon }}
-                </span>
-              </div>
-              <div class="expense-texts">
-                <strong class="expense-venue">{{ expense.venueName }}</strong>
-                <span class="expense-meta">{{ expense.meta }}</span>
-              </div>
-            </div>
-
-            <div class="expense-item-right">
-              <strong class="expense-price">{{ expense.amount }}</strong>
-              <span class="expense-status">{{ expense.status }}</span>
-            </div>
-          </div>
-        }
-      </div>
-
-      <button type="button" class="see-all-btn">
-        <span>Ver tudo</span>
-        <span class="material-symbols-outlined icon-18">chevron_right</span>
+    <!-- Quick Actions -->
+    <div class="quick-actions-row">
+      <button type="button" class="quick-action-main" (click)="handleCreateClick()">
+        <span class="quick-action-plus">+</span>
+        <span class="quick-action-label">Abrir Mesa com Amigos</span>
       </button>
-    </section>
+      <button type="button" class="quick-action-pin" title="Digitar código da mesa" (click)="handleJoinClick()">
+        <span class="material-symbols-outlined" style="font-size:20px">pin</span>
+        <span class="quick-action-pin-label">PIN</span>
+      </button>
+    </div>
+
+    <!-- Círculos Frequentes -->
+    <div class="circles-section">
+      <div class="circles-header">
+        <span class="circles-title">Seus Círculos Frequentes</span>
+        <button type="button" class="circles-edit-btn">Editar</button>
+      </div>
+
+      <div class="empty-state-dashed">
+        <div class="empty-state-icon-circle">
+          <span class="material-symbols-outlined" style="font-size:28px;color:var(--dp-purple)">group</span>
+        </div>
+        <span class="empty-state-title">Nenhum círculo criado ainda</span>
+        <span class="empty-state-sub">Crie grupos com seus amigos para dividir contas mais rápido.</span>
+      </div>
+    </div>
+
+    <!-- Memórias de Rolês -->
+    <div class="memories-section">
+      <div class="memories-header">
+        <h3 class="memories-title">Memórias de Rolês</h3>
+        <button type="button" class="memories-ver-btn">Ver tudo</button>
+      </div>
+      <span class="memories-sub">Histórico das mesas divididas em harmonia</span>
+
+      <div class="timeline-empty-wrap">
+        <div class="empty-state-dashed">
+          <div class="empty-state-icon-circle">
+            <span class="material-symbols-outlined" style="font-size:28px;color:var(--dp-purple)">receipt_long</span>
+          </div>
+          <span class="empty-state-title">Nenhuma memória por aqui</span>
+          <span class="empty-state-sub">Suas contas finalizadas aparecerão nesta linha do tempo.</span>
+        </div>
+      </div>
+    </div>
+
   </main>
 
-  <!-- Fixed Bottom Tab Bar removida — navegação por toque nos componentes -->
-
-  <!-- Modal: Active Table Conflict Warning -->
+  <!-- Modal: Conflito mesa ativa -->
   @if (pendingAction() !== null && tableService.currentTable(); as activeTable) {
     <div class="modal-backdrop" (click)="cancelPendingAction()">
       <div class="modal-card" (click)="$event.stopPropagation()">
@@ -281,7 +161,6 @@
         <p class="modal-subtitle">
           A comanda de <strong>{{ activeTable.venueName }}</strong> (Sala <strong>{{ activeTable.code }}</strong>) ainda está aberta. Deseja sair dela para continuar?
         </p>
-
         <div class="conflict-actions">
           <button type="button" class="btn-pill btn-pill-primary" (click)="openActiveTable()">
             Voltar para {{ activeTable.venueName }}
@@ -294,33 +173,23 @@
     </div>
   }
 
+  <!-- Modal: Entrar com código -->
   @if (showJoinModal()) {
     <div class="modal-backdrop" (click)="closeJoinModal()">
       <div class="modal-card" (click)="$event.stopPropagation()">
-        @if (joinStep() === 'code') {          <h2 class="modal-title">Entrar na Mesa</h2>
-          <p class="modal-subtitle">Peça o código de 4 letras para quem abriu a conta.</p>
 
-          <label class="field-label">Código da Sala</label>
-          <input
-            type="text"
-            maxlength="4"
-            placeholder="Ex: J44M"
-            class="pill-input code-input"
+        @if (joinStep() === 'code') {
+          <h2 class="modal-title">Entrar na Mesa</h2>
+          <p class="modal-subtitle">Peça o código de 4 letras para quem abriu a conta.</p>
+          <label class="field-label">Código da Mesa</label>
+          <input type="text" maxlength="4" placeholder="Ex: J44M" class="pill-input code-input"
             [value]="joinCode()"
             (input)="joinCode.set($any($event.target).value.toUpperCase())"
             (keyup.enter)="lookupTableForJoin()" />
-
-          @if (joinError(); as err) {
-            <p class="error-text">{{ err }}</p>
-          }
-
+          @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
           <div class="modal-actions">
             <button type="button" class="btn-pill" (click)="closeJoinModal()">Cancelar</button>
-            <button
-              type="button"
-              class="btn-pill btn-pill-primary"
-              [disabled]="isJoining()"
-              (click)="lookupTableForJoin()">
+            <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="lookupTableForJoin()">
               {{ isJoining() ? 'Buscando...' : 'Continuar' }}
             </button>
           </div>
@@ -328,27 +197,13 @@
         } @else if (joinStep() === 'confirm') {
           @if (confirmingParticipant(); as participant) {
             <div class="confirm-claim-step">
-              <div class="confirm-avatar-large">
-                {{ participant.name.charAt(0).toUpperCase() }}
-              </div>
+              <div class="confirm-avatar-large">{{ participant.name.charAt(0).toUpperCase() }}</div>
               <h2 class="modal-title">Você é {{ participant.name }}?</h2>
-              <p class="modal-subtitle">
-                Ao confirmar, sua sessão será vinculada a este nome na comanda.
-              </p>
-
-              @if (joinError(); as err) {
-                <p class="error-text">{{ err }}</p>
-              }
-
+              <p class="modal-subtitle">Ao confirmar, sua sessão será vinculada a este nome na comanda.</p>
+              @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
               <div class="modal-actions">
-                <button type="button" class="btn-pill" (click)="cancelConfirm()">
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  class="btn-pill btn-pill-primary"
-                  [disabled]="isJoining()"
-                  (click)="confirmAndClaim()">
+                <button type="button" class="btn-pill" (click)="cancelConfirm()">Cancelar</button>
+                <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="confirmAndClaim()">
                   {{ isJoining() ? 'Entrando...' : '✓ Confirmar' }}
                 </button>
               </div>
@@ -359,28 +214,20 @@
           <div class="claim-header">
             <span class="claim-room-pill">Sala {{ foundTable.code }}</span>
             <h2 class="modal-title">Quem é você em {{ foundTable.venueName }}?</h2>
-            <p class="modal-subtitle">
-              Toque no seu nome se já te adicionaram ou entre como novo participante.
-            </p>
+            <p class="modal-subtitle">Toque no seu nome ou entre como novo participante.</p>
           </div>
-
           <div class="seat-picker-list">
             @for (person of foundTable.participants; track person.id) {
-              <button
-                type="button"
-                class="seat-option-btn"
+              <button type="button" class="seat-option-btn"
                 [disabled]="isJoining() || person.claimed"
                 (click)="!person.claimed && claimExistingParticipant(person.id)">
                 <div class="seat-option-left">
                   <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
                   <div class="seat-texts">
                     <strong class="seat-name">{{ person.name }}</strong>
-                    <span class="seat-status">
-                      {{ !person.claimed ? 'Na lista' : 'Já está na sala' }}
-                    </span>
+                    <span class="seat-status">{{ !person.claimed ? 'Na lista' : 'Já está na sala' }}</span>
                   </div>
                 </div>
-
                 @if (!person.claimed) {
                   <span class="seat-pill waiting-pill">Sou eu</span>
                 } @else {
@@ -389,40 +236,25 @@
               </button>
             }
           </div>
-
           @if (!showNewGuestInput()) {
-            <button
-              type="button"
-              class="new-guest-toggle-btn"
-              (click)="showNewGuestInput.set(true)">
+            <button type="button" class="new-guest-toggle-btn" (click)="showNewGuestInput.set(true)">
               <span class="material-symbols-outlined icon-18">person_add</span>
               <span>Não estou na lista (entrar com meu nome)</span>
             </button>
           } @else {
             <div class="new-guest-box">
               <label class="field-label">Seu Nome</label>
-              <input
-                type="text"
-                placeholder="Ex: Beatriz"
-                class="pill-input"
+              <input type="text" placeholder="Ex: Beatriz" class="pill-input"
                 [value]="guestName()"
                 (input)="guestName.set($any($event.target).value)"
                 (keyup.enter)="submitNewParticipantJoin()" />
             </div>
           }
-
-          @if (joinError(); as err) {
-            <p class="error-text">{{ err }}</p>
-          }
-
+          @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
           <div class="modal-actions">
             <button type="button" class="btn-pill" (click)="backToCodeStep()">Voltar</button>
             @if (showNewGuestInput()) {
-              <button
-                type="button"
-                class="btn-pill btn-pill-primary"
-                [disabled]="isJoining()"
-                (click)="submitNewParticipantJoin()">
+              <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="submitNewParticipantJoin()">
                 {{ isJoining() ? 'Entrando...' : 'Entrar' }}
               </button>
             } @else {
@@ -430,7 +262,9 @@
             }
           </div>
         }
+
       </div>
     </div>
   }
+
 </div>
