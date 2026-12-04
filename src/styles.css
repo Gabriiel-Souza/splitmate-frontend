@@ -190,7 +190,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   touch-action: pan-y;
-  overflow-x: clip;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   background-color: #F4F4F0;
 }
 
@@ -199,7 +200,9 @@ body {
   font-size: var(--font-size-body);
   color: var(--color-neutrals-110);
   line-height: 1.5;
-  overflow-x: clip;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  position: relative;
   background-color: #F4F4F0;
 }
 
@@ -852,6 +855,8 @@ input, textarea, select {
 .page-stage {
   view-transition-name: mobile-page;
   min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 ::view-transition-group(mobile-page) {

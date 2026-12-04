@@ -140,14 +140,29 @@ export class App implements OnInit {
   loading      = inject(LoadingService);
   notification = inject(NotificationService);
 
+  private touchStartX = 0;
+  private touchStartY = 0;
+
   ngOnInit(): void {
     // Bloqueia pinch-to-zoom no iOS Safari
     document.addEventListener('gesturestart',  (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gestureend',    (e) => e.preventDefault(), { passive: false });
 
+    document.addEventListener('touchstart', (e) => {
+      this.touchStartX = e.touches[0].clientX;
+      this.touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
     document.addEventListener('touchmove', (e) => {
-      if ((e as TouchEvent).touches.length > 1) {
+      // Bloqueia scroll horizontal e pinch
+      if (e.touches.length > 1) {
+        e.preventDefault();
+        return;
+      }
+      const dx = Math.abs(e.touches[0].clientX - this.touchStartX);
+      const dy = Math.abs(e.touches[0].clientY - this.touchStartY);
+      if (dx > dy) {
         e.preventDefault();
       }
     }, { passive: false });
