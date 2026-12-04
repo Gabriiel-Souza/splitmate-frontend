@@ -1,337 +1,258 @@
-<div class="table-details-page">
-  <!-- Sticky Top App Bar -->
-  <header class="stack-top-bar">
-    <div class="top-bar-left">
-      <button
-        type="button"
-        class="back-circle-btn"
-        aria-label="Voltar"
-        (click)="goHome()">
-        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
-      </button>
-      <h1 class="stack-bar-title">Nossa Mesa</h1>
-    </div>
+<div class="td-page">
 
-    <div class="top-bar-avatar avatar-fallback">
-      {{ tableService.currentParticipant()?.name?.charAt(0)?.toUpperCase() ?? '?' }}
-    </div>
+  <!-- Top Bar -->
+  <header class="td-top-bar">
+    <button type="button" class="td-back-btn" aria-label="Voltar" (click)="goHome()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+
+    @if (table(); as t) {
+      <h1 class="td-top-title">{{ t.venueName }}</h1>
+    } @else {
+      <h1 class="td-top-title">Mesa</h1>
+    }
+
+    @if (table(); as t) {
+      <div class="td-code-pill-wrap">
+        <button type="button" class="td-code-pill" (click)="copyRoomCode()">
+          <span class="td-code-text">#{{ t.code }}</span>
+          <span class="material-symbols-outlined" style="font-size:14px">content_copy</span>
+        </button>
+        @if (codeCopied()) {
+          <span class="td-copied-toast">Copiado!</span>
+        }
+      </div>
+    } @else {
+      <div style="width:80px"></div>
+    }
   </header>
 
   @if (loadFailed()) {
-    <main class="details-main empty-state-center">
-      <div class="receipt-card error-card">
-        <span class="material-symbols-outlined icon-36 muted-icon">search_off</span>
-        <h2 class="error-heading">Mesa não encontrada</h2>
-        <p class="error-sub">Verifique o código da sala ou abra uma nova mesa.</p>
-        <button type="button" class="close-bill-btn" (click)="goHome()">
-          Voltar para o início
-        </button>
+    <main class="td-main td-empty-center">
+      <div class="td-error-card">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#A3A3A3">search_off</span>
+        <h2 class="td-error-heading">Mesa não encontrada</h2>
+        <p class="td-error-sub">Verifique o código da sala ou abra uma nova mesa.</p>
+        <button type="button" class="td-cta-btn" (click)="goHome()">Voltar para o início</button>
       </div>
     </main>
+
   } @else if (table(); as currentTable) {
-    <main class="details-main">
-      <!-- Visual Hero Banner: Bar Atmosphere with Metadata & Room Code -->
-      <section class="hero-banner">
-        <div
-          class="hero-bg-image"
-          >
-        </div>
-        <div class="hero-gradient-overlay"></div>
+    <main class="td-main">
 
-        <!-- Top Action Bar inside Hero -->
-        <div class="hero-top-row">
-          <div></div><!-- spacer para manter o código alinhado à direita -->
-
-          <!-- Room Code Pill (Tappable with copy feedback) -->
-          <div class="room-code-wrapper">
-            <button
-              type="button"
-              class="room-code-pill"
-              title="Copiar código da mesa"
-              (click)="copyRoomCode()">
-              <span class="room-code-text">#{{ currentTable.code }}</span>
-              <span class="material-symbols-outlined icon-15 copy-icon">content_copy</span>
-            </button>
-
-            @if (codeCopied()) {
-              <span class="copied-toast">Copiado!</span>
-            }
-          </div>
-        </div>
-
-        <!-- Bottom Bar Title & Participants -->
-        <div class="hero-bottom-row">
-          <div class="hero-venue-info">
-            <h2 class="hero-venue-title">{{ currentTable.venueName }}</h2>
-            <span class="hero-date-sub">
-              <span class="material-symbols-outlined icon-13">calendar_today</span>
-              {{ formattedDate }}
+      <!-- Hero Card (lavanda) -->
+      <section class="td-hero-card">
+        <!-- Date + Live + People -->
+        <div class="td-hero-top-row">
+          <div class="td-hero-date-live">
+            <p class="td-hero-meta">{{ formattedDate }}</p>
+            <span class="td-live-pill">
+              <span class="td-live-dot"></span>
+              AO VIVO
             </span>
           </div>
+          <div class="td-hero-people">
+            <span class="material-symbols-outlined" style="font-size:15px;color:rgba(62,52,217,0.6)">person</span>
+            <span class="td-hero-people-count">{{ currentTable.participants.length }} {{ currentTable.participants.length === 1 ? 'pessoa' : 'pessoas' }}</span>
+          </div>
+        </div>
 
-          <!-- Overlapping Avatars + Manage -->
-          <div class="hero-avatars-wrapper">
-            <div class="hero-avatars-stack">
-              @for (person of currentTable.participants; track person.id) {
-                <div
-                  class="hero-avatar-item"
-                  [title]="person.name + (person.claimed ? ' (na sala)' : ' (na lista)')">
-                  @if (getParticipantAvatar(person); as avatarUrl) {
-                    <img
-                      class="hero-avatar-img"
-                      [alt]="person.name"
-                      [src]="avatarUrl"
-                       />
-                  } @else {
-                    <span class="hero-avatar-initial" [class]="getParticipantToneClass(person.id)">
-                      {{ person.name.charAt(0).toUpperCase() }}
-                    </span>
-                  }
-
-                  @if (!person.claimed) {
-                    <span class="hero-waiting-dot"></span>
-                  }
-                </div>
-              }
-            </div>
-
+        <!-- Avatars row -->
+        <div class="td-hero-avatars-row">
+          <div class="td-hero-avatars">
+            @for (person of currentTable.participants.slice(0, 5); track person.id) {
+              <div
+                class="td-hero-avatar"
+                [class]="getParticipantToneClass(person.id)"
+                [title]="person.name">
+                {{ person.name.charAt(0).toUpperCase() }}
+                @if (!person.claimed) {
+                  <span class="td-waiting-dot"></span>
+                }
+              </div>
+            }
             @if (isCurrentUserHost()) {
-              <button
-                type="button"
-                class="manage-participants-btn"
-                title="Gerenciar participantes"
-                (click)="openManageParticipants()">
-                <span class="material-symbols-outlined">manage_accounts</span>
+              <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
+                <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
               </button>
+            }
+          </div>
+          <p class="td-hero-names">
+            {{ currentTable.participants.slice(0, 3).map(p => p.name.split(' ')[0]).join(', ') }}{{ currentTable.participants.length > 3 ? '...' : '' }}
+          </p>
+        </div>
+
+        <!-- Inner total card -->
+        <div class="td-total-card">
+          <span class="td-total-label">
+            @if (selectedFilterId() === 'all') { TOTAL DA MESA }
+            @else if (isViewingOwnPart()) { TOTAL DA MINHA PARTE }
+            @else { TOTAL DE {{ selectedFilterLabel().toUpperCase() }} }
+          </span>
+          <div class="td-total-right">
+            <span class="td-total-value">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
+            @if (selectedFilterId() === 'all') {
+              <p class="td-total-avg">Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa</p>
             }
           </div>
         </div>
       </section>
 
-      <!-- Filter & Action Row -->
-      <section class="filter-action-row">
-        <!-- Group Selector Dropdown -->
-        <div class="dropdown-wrapper" (click)="$event.stopPropagation()">
+      <!-- Filter + Add Item Row -->
+      <section class="td-filter-row">
+        <div class="td-dropdown-wrap" (click)="$event.stopPropagation()">
           <button
             type="button"
-            class="filter-pill-btn"
-            [class.filter-pill-active]="selectedFilterId() !== 'all'"
+            class="td-filter-pill"
+            [class.td-filter-pill-active]="selectedFilterId() !== 'all'"
             (click)="toggleFilterMenu($event)">
             @if (selectedFilterId() === 'all') {
-              <span class="material-symbols-outlined icon-18">groups</span>
+              <span class="material-symbols-outlined" style="font-size:17px">group</span>
             } @else {
-              <span class="filter-participant-initial">{{ getParticipantInitial(selectedFilterId()) }}</span>
+              <span class="td-filter-initial">{{ getParticipantInitial(selectedFilterId()) }}</span>
             }
-            <span class="filter-pill-label">{{ selectedFilterLabel() }}</span>
-            <span class="material-symbols-outlined icon-18">arrow_drop_down</span>
+            <span>{{ selectedFilterLabel() }}</span>
+            <span class="material-symbols-outlined" style="font-size:17px">expand_more</span>
           </button>
 
           @if (filterMenuOpen()) {
-            <div class="filter-dropdown-menu">
-              <button
-                type="button"
-                class="dropdown-item"
-                [class.selected-item]="selectedFilterId() === 'all'"
-                (click)="selectFilter('all')">
-                <span>Todos ({{ currentTable.participants.length }} amigos)</span>
-                @if (selectedFilterId() === 'all') {
-                  <span class="material-symbols-outlined icon-16">check</span>
-                }
+            <div class="td-dropdown-menu">
+              <button type="button" class="td-dropdown-item" [class.td-item-selected]="selectedFilterId() === 'all'" (click)="selectFilter('all')">
+                <span>Todos ({{ currentTable.participants.length }} pessoas)</span>
+                @if (selectedFilterId() === 'all') { <span class="material-symbols-outlined" style="font-size:15px">check</span> }
               </button>
-
               @for (person of currentTable.participants; track person.id) {
-                <button
-                  type="button"
-                  class="dropdown-item"
-                  [class.selected-item]="selectedFilterId() === person.id"
-                  (click)="selectFilter(person.id)">
-                  <span class="dropdown-item-left">
+                <button type="button" class="td-dropdown-item" [class.td-item-selected]="selectedFilterId() === person.id" (click)="selectFilter(person.id)">
+                  <span class="td-dropdown-item-left">
                     <span class="tone-dot" [class]="getParticipantToneClass(person.id)"></span>
                     <span>Apenas {{ person.name.split(' ')[0] }}</span>
                   </span>
-                  @if (selectedFilterId() === person.id) {
-                    <span class="material-symbols-outlined icon-16">check</span>
-                  }
+                  @if (selectedFilterId() === person.id) { <span class="material-symbols-outlined" style="font-size:15px">check</span> }
                 </button>
               }
             </div>
           }
         </div>
 
-        <!-- Add Item Pill CTA -->
-        <button
-          type="button"
-          class="add-item-pill-btn"
-          (click)="goToAddItem()">
-          <span class="material-symbols-outlined icon-18">add</span>
-          <span>Item</span>
+        <button type="button" class="td-add-btn" (click)="goToAddItem()">
+          <span class="material-symbols-outlined" style="font-size:17px">add</span>
+          <span>Adicionar Item</span>
         </button>
       </section>
 
-      <!-- Receipt Canvas Container -->
-      <section class="receipt-card">
-        <!-- Total Header Row -->
-        <div class="receipt-total-header">
-          <div class="receipt-title-group">
-            <span class="material-symbols-outlined icon-20 secondary-icon">receipt_long</span>
-            <span class="receipt-title-text">
-              @if (selectedFilterId() === 'all') {
-                Total da Mesa
-              } @else if (isViewingOwnPart()) {
-                Total da Minha Parte
-              } @else {
-                Total de {{ selectedFilterLabel() }}
-              }
-            </span>
-          </div>
-          <span class="receipt-grand-total">
-            {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
-          </span>
+      <!-- Items Card -->
+      <section class="td-items-card">
+
+        <!-- Card header -->
+        <div class="td-items-header">
+          <h2 class="td-items-title">Itens da Comanda</h2>
+          <span class="td-items-count">{{ groupedItems().length }} {{ groupedItems().length === 1 ? 'item' : 'itens' }}</span>
         </div>
 
-        <!-- Dashed Tear-Line Separator -->
-        <div class="receipt-dashed-divider"></div>
-
-        <!-- Itemized Order Rows -->
-        <div class="receipt-items-list">
+        <!-- Items list -->
+        <div class="td-items-list">
           @for (item of groupedItems(); track item.id) {
-            <div class="receipt-item-row">
-              <div class="receipt-item-top">
-                <span class="item-qty">
+            <div class="td-item-row">
+              <div class="td-item-line">
+                <span class="td-item-qty">
                   @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
                     1/{{ item.consumedByIds.length }}x
                   } @else {
                     {{ item.quantity }}x
                   }
                 </span>
-                <span class="item-name">{{ item.name }}</span>
-                <span class="item-leader-dots"></span>
-                <span class="item-price">
-                  {{ tableService.formatCentsToBrl(getItemDisplayPriceCents(item)) }}
-                </span>
-                <button
-                  type="button"
-                  class="remove-item-btn edit-item-btn"
-                  aria-label="Editar item"
-                  (click)="openEditItem(item)">
-                  <span class="material-symbols-outlined icon-15">edit</span>
+                <span class="td-item-name">{{ item.name }}</span>
+                <span class="td-item-dots"></span>
+                <span class="td-item-price">{{ tableService.formatCentsToBrl(getItemDisplayPriceCents(item)) }}</span>
+                <button type="button" class="td-item-action-btn" (click)="openEditItem(item)" aria-label="Editar">
+                  <span class="material-symbols-outlined" style="font-size:14px">edit</span>
                 </button>
-                <button
-                  type="button"
-                  class="remove-item-btn"
-                  aria-label="Remover item"
-                  (click)="requestRemoveItem(item.sourceIds)">
-                  <span class="material-symbols-outlined icon-15">close</span>
+                <button type="button" class="td-item-action-btn td-item-remove-btn" (click)="requestRemoveItem(item.sourceIds)" aria-label="Remover">
+                  <span class="material-symbols-outlined" style="font-size:14px">close</span>
                 </button>
               </div>
 
-              <div class="receipt-item-consumers">
-                <span class="consumer-prefix">
+              <div class="td-item-consumers">
+                <span class="td-consumer-prefix">
                   {{ item.consumedByIds.length > 1 ? 'Dividido:' : 'Apenas:' }}
                 </span>
-                <div class="consumer-badges-stack">
-                  @for (consumerId of item.consumedByIds; track consumerId) {
-                    <span
-                      class="consumer-mini-badge"
-                      [class]="getParticipantToneClass(consumerId)"
-                      [title]="getParticipantName(consumerId)">
-                      {{ getParticipantInitial(consumerId) }}
+                <div class="td-consumer-badges">
+                  @for (cid of item.consumedByIds; track cid) {
+                    <span class="td-consumer-badge" [class]="getParticipantToneClass(cid)" [title]="getParticipantName(cid)">
+                      {{ getParticipantInitial(cid) }}
                     </span>
                   }
                 </div>
                 @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
-                  <span class="share-quota">
-                    (sua cota: {{ tableService.formatCentsToBrl(getItemShareCents(item)) }})
-                  </span>
+                  <span class="td-share-quota">(sua cota: {{ tableService.formatCentsToBrl(getItemShareCents(item)) }})</span>
                 }
               </div>
             </div>
           } @empty {
-            <div class="empty-receipt-box">
-              <p class="empty-receipt-text">
-                {{
-                  selectedFilterId() === 'all'
-                    ? 'Nenhum item lançado ainda. Toque em "+ Item" para começar a comanda.'
-                    : 'Nenhum item encontrado para este participante.'
-                }}
-              </p>
+            <div class="td-items-empty">
+              <p>{{ selectedFilterId() === 'all' ? 'Nenhum item lançado ainda. Toque em "+ Adicionar Item".' : 'Nenhum item encontrado para este participante.' }}</p>
             </div>
           }
         </div>
 
-        <!-- Dashed Tear-Line Separator -->
-        <div class="receipt-dashed-divider"></div>
+        <!-- Divider -->
+        <div class="td-dashed-divider"></div>
 
-        <!-- Additional Charges / Subtotal & 10% Service Fee -->
-        <div class="receipt-addons-group">
-          <div class="receipt-subtotal-row">
-            <span class="addon-label">Subtotal dos itens</span>
-            <span class="item-leader-dots"></span>
-            <span class="addon-value">
-              {{ tableService.formatCentsToBrl(displayedSubtotalCents()) }}
-            </span>
+        <!-- Addons -->
+        <div class="td-addons">
+          <div class="td-addon-row">
+            <span class="td-addon-label">Subtotal dos itens</span>
+            <span class="td-addon-dots"></span>
+            <span class="td-addon-value">{{ tableService.formatCentsToBrl(displayedSubtotalCents()) }}</span>
           </div>
 
-          <!-- Interactive Service Fee Switch Row -->
-          <div class="service-fee-row">
-            <div class="service-fee-left">
+          <div class="td-service-fee-row">
+            <div class="td-service-fee-left">
               <button
                 type="button"
                 role="switch"
-                class="fee-switch-pill"
-                [class.fee-switch-on]="currentTable.serviceFeeEnabled"
+                class="td-toggle"
+                [class.td-toggle-on]="currentTable.serviceFeeEnabled"
                 [attr.aria-checked]="currentTable.serviceFeeEnabled"
                 [disabled]="togglingFee()"
                 (click)="onToggleServiceFee()">
-                <span class="fee-switch-knob"></span>
+                <span class="td-toggle-knob"></span>
               </button>
-              <span class="addon-label medium-label">Taxa de Serviço (10%)</span>
+              <span class="td-addon-label">Taxa de Serviço (10%)</span>
             </div>
-
-            <span
-              class="addon-value"
-              [class.fee-disabled-val]="!currentTable.serviceFeeEnabled">
+            <span class="td-addon-value" [class.td-fee-disabled]="!currentTable.serviceFeeEnabled">
               {{ tableService.formatCentsToBrl(displayedServiceFeeCents()) }}
             </span>
           </div>
         </div>
       </section>
 
-      <!-- Social Balance Teaser Pill -->
-      <section class="balance-teaser-pill">
-        <div class="teaser-left">
-          <span class="material-symbols-outlined icon-18 primary-icon">pie_chart</span>
-          <span class="teaser-text">
+      <!-- Balance Teaser -->
+      <section class="td-teaser-pill">
+        <div class="td-teaser-left">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#5852F2">pie_chart</span>
+          <span class="td-teaser-text">
             @if (selectedFilterId() === 'all') {
-              Divisão exata: <strong>{{ activeConsumersCount() }} pessoas</strong> consumindo
+              Divisão exata para <strong>{{ activeConsumersCount() }}</strong>
             } @else {
-              Divisão exata: <strong>{{ selectedFilterLabel() }}</strong> consumindo
+              Divisão exata para <strong>{{ selectedFilterLabel() }}</strong>
             }
           </span>
         </div>
         @if (selectedFilterId() === 'all') {
-          <span class="teaser-avg">
-            Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa
-          </span>
+          <span class="td-teaser-avg">Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa</span>
         } @else if (isViewingOwnPart()) {
-          <span class="teaser-avg">
-            Sua parte {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
-          </span>
+          <span class="td-teaser-avg">Sua parte {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
         } @else {
-          <span class="teaser-avg">
-            {{ selectedFilterLabel() }}: {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
-          </span>
+          <span class="td-teaser-avg">{{ selectedFilterLabel() }}: {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
         }
       </section>
 
-      <!-- Bottom Primary CTA — oculto quando vendo parte de outro, e "Fechar a Conta" só para o host -->
+      <!-- CTA -->
       @if ((selectedFilterId() === 'all' && isCurrentUserHost()) || isViewingOwnPart()) {
-        <div class="close-bill-footer">
-          <button
-            type="button"
-            class="close-bill-btn"
-            (click)="openCloseModal()">
-            <span class="material-symbols-outlined icon-20">payments</span>
+        <div class="td-cta-footer">
+          <button type="button" class="td-cta-btn" (click)="openCloseModal()">
+            <span class="material-symbols-outlined" style="font-size:19px">payments</span>
             @if (selectedFilterId() === 'all') {
               <span>Fechar a Conta</span>
             } @else {
@@ -341,31 +262,19 @@
         </div>
       }
 
+      <!-- ── Modals (mantidos intactos) ── -->
+
       <!-- Modal: Editar item -->
       @if (showEditModal()) {
         <div class="modal-backdrop" (click)="showEditModal.set(false)">
           <div class="modal-card" (click)="$event.stopPropagation()">
             <h2 class="modal-title">Editar Item</h2>
-
             <label class="field-label">Nome</label>
-            <input
-              type="text"
-              class="pill-input"
-              placeholder="Nome do item"
-              [value]="editName()"
-              (input)="editName.set($any($event.target).value)" />
-
+            <input type="text" class="pill-input" placeholder="Nome do item" [value]="editName()" (input)="editName.set($any($event.target).value)" />
             <div class="edit-price-qty-grid">
               <div>
                 <label class="field-label">Valor (R$)</label>
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  class="pill-input"
-                  style="margin-bottom:0"
-                  placeholder="0,00"
-                  [value]="editPriceRaw()"
-                  (input)="editPriceRaw.set($any($event.target).value)" />
+                <input type="text" inputmode="decimal" class="pill-input" style="margin-bottom:0" placeholder="0,00" [value]="editPriceRaw()" (input)="editPriceRaw.set($any($event.target).value)" />
               </div>
               <div>
                 <label class="field-label">Quantidade</label>
@@ -376,35 +285,21 @@
                 </div>
               </div>
             </div>
-
             <label class="field-label">Consumido por:</label>
             <div class="edit-consumers-grid">
               @for (p of editableParticipants(); track p.id) {
-                <button
-                  type="button"
-                  class="edit-avatar-btn"
-                  [class.edit-avatar-selected]="isEditConsumerSelected(p.id)"
-                  (click)="toggleEditConsumer(p.id)">
-                  <div class="edit-avatar-circle">
-                    {{ p.name.charAt(0).toUpperCase() }}
-                  </div>
+                <button type="button" class="edit-avatar-btn" [class.edit-avatar-selected]="isEditConsumerSelected(p.id)" (click)="toggleEditConsumer(p.id)">
+                  <div class="edit-avatar-circle">{{ p.name.charAt(0).toUpperCase() }}</div>
                   <span class="edit-avatar-name">{{ p.name.split(' ')[0] }}</span>
                   @if (isEditConsumerSelected(p.id)) {
-                    <span class="edit-avatar-check">
-                      <span class="material-symbols-outlined icon-13">check</span>
-                    </span>
+                    <span class="edit-avatar-check"><span class="material-symbols-outlined icon-13">check</span></span>
                   }
                 </button>
               }
             </div>
-
             <div class="modal-actions" style="margin-top:0.5rem">
               <button type="button" class="btn-pill" (click)="showEditModal.set(false)">Cancelar</button>
-              <button
-                type="button"
-                class="btn-pill btn-pill-primary"
-                [disabled]="!canSaveEdit() || isSavingEdit()"
-                (click)="saveEditItem()">
+              <button type="button" class="btn-pill btn-pill-primary" [disabled]="!canSaveEdit() || isSavingEdit()" (click)="saveEditItem()">
                 {{ isSavingEdit() ? 'Salvando...' : 'Salvar' }}
               </button>
             </div>
@@ -412,67 +307,47 @@
         </div>
       }
 
-      <!-- Modal: Confirmar remoção de item -->
+      <!-- Modal: Remover item -->
       @if (showRemoveModal()) {
         <div class="modal-backdrop" (click)="showRemoveModal.set(false)">
           <div class="modal-card" (click)="$event.stopPropagation()">
             <h2 class="modal-title">Remover item?</h2>
-            <p class="modal-subtitle">
-              Este item será removido da comanda. Esta ação não pode ser desfeita.
-            </p>
+            <p class="modal-subtitle">Este item será removido da comanda. Esta ação não pode ser desfeita.</p>
             <div class="modal-actions">
-              <button type="button" class="btn-pill" (click)="showRemoveModal.set(false)">
-                Cancelar
-              </button>
-              <button type="button" class="btn-pill btn-pill-danger" (click)="confirmRemoveItem()">
-                Remover
-              </button>
+              <button type="button" class="btn-pill" (click)="showRemoveModal.set(false)">Cancelar</button>
+              <button type="button" class="btn-pill btn-pill-danger" (click)="confirmRemoveItem()">Remover</button>
             </div>
           </div>
         </div>
       }
 
-      <!-- Modal: aviso de participantes sem itens -->
+      <!-- Modal: Aviso participantes sem itens -->
       @if (showItemsWarningModal()) {
         <div class="modal-backdrop" (click)="showItemsWarningModal.set(false)">
           <div class="modal-card" (click)="$event.stopPropagation()">
             <h2 class="modal-title">Participantes sem itens</h2>
-            <p class="modal-subtitle">
-              Os seguintes participantes não têm nenhum item atribuído na comanda:
-            </p>
-            <ul style="margin: 0 0 1rem; padding-left: 1.25rem; font-size: 14px; color: var(--color-on-surface);">
-              @for (p of participantsWithoutItems(); track p.id) {
-                <li>{{ p.name }}</li>
-              }
+            <p class="modal-subtitle">Os seguintes participantes não têm nenhum item atribuído na comanda:</p>
+            <ul style="margin:0 0 1rem;padding-left:1.25rem;font-size:14px">
+              @for (p of participantsWithoutItems(); track p.id) { <li>{{ p.name }}</li> }
             </ul>
             <p class="modal-subtitle">Deseja continuar mesmo assim?</p>
             <div class="modal-actions">
-              <button type="button" class="btn-pill" (click)="showItemsWarningModal.set(false)">
-                Voltar
-              </button>
-              <button type="button" class="btn-pill btn-pill-primary" (click)="showItemsWarningModal.set(false); showCloseModal.set(true)">
-                Continuar
-              </button>
+              <button type="button" class="btn-pill" (click)="showItemsWarningModal.set(false)">Voltar</button>
+              <button type="button" class="btn-pill btn-pill-primary" (click)="showItemsWarningModal.set(false); showCloseModal.set(true)">Continuar</button>
             </div>
           </div>
         </div>
       }
 
-      <!-- Modal: Transferir host antes de fechar a própria parte -->
+      <!-- Modal: Transferir host -->
       @if (showTransferHostModal()) {
         <div class="modal-backdrop" (click)="showTransferHostModal.set(false)">
           <div class="modal-card" (click)="$event.stopPropagation()">
             <h2 class="modal-title">Selecionar novo anfitrião</h2>
-            <p class="modal-subtitle">
-              Como anfitrião, você precisa passar a função para outro participante antes de sair.
-            </p>
-
+            <p class="modal-subtitle">Como anfitrião, você precisa passar a função para outro participante antes de sair.</p>
             <div class="seat-picker-list">
               @for (person of eligibleForHost(); track person.id) {
-                <button
-                  type="button"
-                  class="seat-option-btn"
-                  (click)="confirmTransferAndClose(person.id)">
+                <button type="button" class="seat-option-btn" (click)="confirmTransferAndClose(person.id)">
                   <div class="seat-option-left">
                     <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
                     <div class="seat-texts">
@@ -484,91 +359,69 @@
                 </button>
               }
             </div>
-
-            <div class="modal-actions" style="margin-top: 0.5rem;">
-              <button type="button" class="btn-pill" (click)="showTransferHostModal.set(false)">
-                Cancelar
-              </button>
+            <div class="modal-actions" style="margin-top:0.5rem">
+              <button type="button" class="btn-pill" (click)="showTransferHostModal.set(false)">Cancelar</button>
             </div>
           </div>
         </div>
       }
 
-      <!-- Modal: Confirmar fechamento -->
+      <!-- Modal: Fechar conta -->
       @if (showCloseModal()) {
         <div class="modal-backdrop" (click)="showCloseModal.set(false)">
           <div class="modal-card close-confirm-modal" (click)="$event.stopPropagation()">
-
-            <!-- Header com gradiente roxo -->
             <div class="close-modal-header">
               @if (isViewingOwnPart()) {
                 <span class="close-modal-label">SEU TOTAL:</span>
-                <span class="close-modal-amount">
-                  {{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}
-                </span>
+                <span class="close-modal-amount">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
               } @else {
                 <span class="material-symbols-outlined close-modal-icon">receipt_long</span>
                 <span class="close-modal-label">FECHAR A CONTA</span>
+                <span class="close-modal-amount">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
               }
             </div>
-
-            <!-- Linha de total da mesa -->
-            <div class="close-modal-total-row">
-              <span class="close-modal-row-label">Total da Mesa</span>
-              <span class="close-modal-dots"></span>
-              <span class="close-modal-row-value">
-                {{ tableService.formatCentsToBrl(fullTableTotalCents()) }}
-              </span>
-            </div>
-
-            <!-- Texto de confirmação -->
-            @if (isViewingOwnPart()) {
-              <p class="close-modal-question">Deseja fechar a conta agora?</p>
-              <p class="close-modal-hint">
-                Após confirmar, sua parte será registrada como conferida na comanda da mesa.
+            <div style="padding:1.25rem">
+              <div class="close-modal-total-row">
+                <span class="close-modal-row-label">Total da comanda</span>
+                <div class="close-modal-dots"></div>
+                <span class="close-modal-row-value">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
+              </div>
+              <p class="close-modal-question">
+                @if (isViewingOwnPart()) { Confirmar fechamento da sua parte? }
+                @else { Confirmar fechamento da conta para todos? }
               </p>
-            } @else {
-              <p class="close-modal-question">Fechar a comanda para todos?</p>
-              <p class="close-modal-hint close-modal-warning">
-                <span class="material-symbols-outlined icon-15">warning</span>
-                Isso encerra a comanda para todos. Certifique-se de que todos já conferiram suas partes antes de continuar.
-              </p>
-            }
-
-            <div class="modal-actions close-modal-actions">
-              <button
-                type="button"
-                class="btn-pill close-btn-no"
-                (click)="showCloseModal.set(false)">
-                <span class="material-symbols-outlined icon-18" style="color: var(--color-red-30)">close</span>
-                Não
-              </button>
-              <button
-                type="button"
-                class="btn-pill close-btn-yes"
-                (click)="confirmClose()">
-                <span class="material-symbols-outlined icon-18" style="color: var(--color-secondary)">check</span>
-                Sim
-              </button>
+              @if (!isViewingOwnPart()) {
+                <p class="close-modal-hint">
+                  <span class="material-symbols-outlined icon-14">info</span>
+                  Todos os participantes serão notificados.
+                </p>
+              }
+              @if (isCurrentUserHost() && !isViewingOwnPart() && currentTable.participants.length > 1) {
+                <p class="close-modal-warning">
+                  <span class="material-symbols-outlined icon-14">warning</span>
+                  Como anfitrião, isso fecha a conta para todos.
+                </p>
+              }
+              <div class="close-modal-actions">
+                <button type="button" class="btn-pill" (click)="showCloseModal.set(false)">✕ Não</button>
+                <button type="button" class="btn-pill btn-pill-primary" (click)="confirmClose()">✓ Sim</button>
+              </div>
             </div>
           </div>
         </div>
       }
-    </main>
-  } @else {
-    <main class="details-main">
-      <!-- Skeleton: Hero Banner -->
-      <div class="skeleton td-sk-hero"></div>
 
-      <!-- Skeleton: Filter Row -->
-      <section class="filter-action-row">
+    </main>
+
+  } @else {
+    <!-- Skeleton -->
+    <main class="td-main">
+      <div class="skeleton td-sk-hero"></div>
+      <section class="td-filter-row">
         <div class="skeleton td-sk-pill"></div>
         <div class="skeleton td-sk-pill-purple"></div>
       </section>
-
-      <!-- Skeleton: Receipt Card -->
-      <section class="receipt-card">
-        <!-- Total header -->
+      <section class="td-items-card">
         <div class="td-sk-total-row">
           <div class="td-sk-total-left">
             <div class="skeleton td-sk-icon"></div>
@@ -576,10 +429,7 @@
           </div>
           <div class="skeleton skeleton-text-lg" style="width:90px"></div>
         </div>
-
-        <div class="receipt-dashed-divider"></div>
-
-        <!-- Item rows -->
+        <div class="td-dashed-divider"></div>
         @for (n of [1,2,3,4,5]; track n) {
           <div class="td-sk-item-row">
             <div class="td-sk-item-line">
@@ -595,10 +445,7 @@
             </div>
           </div>
         }
-
-        <div class="receipt-dashed-divider"></div>
-
-        <!-- Service fee row -->
+        <div class="td-dashed-divider"></div>
         <div class="td-sk-fee-row">
           <div class="td-sk-fee-left">
             <div class="skeleton td-sk-toggle"></div>
@@ -606,24 +453,20 @@
           </div>
           <div class="skeleton skeleton-text-sm" style="width:56px"></div>
         </div>
-
-        <!-- Couvert row -->
         <div class="td-sk-fee-row">
           <div class="skeleton skeleton-text-sm" style="width:170px"></div>
           <div class="skeleton skeleton-text-sm" style="width:56px"></div>
         </div>
       </section>
-
-      <!-- Skeleton: Teaser pill -->
       <div class="skeleton td-sk-teaser"></div>
-
-      <!-- Skeleton: CTA -->
-      <div class="close-bill-footer">
+      <div class="td-cta-footer">
         <div class="skeleton td-sk-cta"></div>
       </div>
     </main>
   }
+
 </div>
+
 <!-- Modal: gerenciar participantes -->
 @if (showManageParticipantsModal()) {
   <div class="modal-backdrop" (click)="closeManageParticipants()">
@@ -634,11 +477,9 @@
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-
       <p class="manage-participants-hint">
         Apenas o anfitrião pode remover participantes. Os itens atribuídos a eles ficarão sem dono.
       </p>
-
       <ul class="manage-participants-list">
         @for (person of (table()?.participants ?? []); track person.id) {
           <li class="manage-participant-row">
@@ -655,34 +496,17 @@
                 </span>
               </div>
             </div>
-
             @if (!person.isHost) {
               @if (confirmRemoveId() === person.id) {
                 <div class="manage-confirm-inline">
                   <span class="manage-confirm-label">Remover?</span>
-                  <button
-                    type="button"
-                    class="manage-confirm-cancel"
-                    (click)="cancelConfirmRemove()">
-                    Não
-                  </button>
-                  <button
-                    type="button"
-                    class="manage-confirm-ok"
-                    [disabled]="isRemovingParticipant()"
-                    (click)="executeRemoveParticipant()">
-                    @if (isRemovingParticipant()) {
-                      <span class="btn-spinner"></span>
-                    } @else {
-                      Sim
-                    }
+                  <button type="button" class="manage-confirm-cancel" (click)="cancelConfirmRemove()">Não</button>
+                  <button type="button" class="manage-confirm-ok" [disabled]="isRemovingParticipant()" (click)="executeRemoveParticipant()">
+                    @if (isRemovingParticipant()) { <span class="btn-spinner"></span> } @else { Sim }
                   </button>
                 </div>
               } @else {
-                <button
-                  type="button"
-                  class="manage-remove-btn"
-                  (click)="askConfirmRemove(person.id)">
+                <button type="button" class="manage-remove-btn" (click)="askConfirmRemove(person.id)">
                   <span class="material-symbols-outlined">person_remove</span>
                 </button>
               }
