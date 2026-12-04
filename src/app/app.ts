@@ -162,7 +162,8 @@ export class App implements OnInit {
       }
       const dx = Math.abs(e.touches[0].clientX - this.touchStartX);
       const dy = Math.abs(e.touches[0].clientY - this.touchStartY);
-      if (dx > dy) {
+      const isEdgeSwipe = this.touchStartX <= 20 || this.touchStartX >= window.innerWidth - 20;
+      if (dx > dy && !isEdgeSwipe) {
         e.preventDefault();
       }
     }, { passive: false });

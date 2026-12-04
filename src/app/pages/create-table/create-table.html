@@ -1,302 +1,234 @@
-<div class="create-table-page">
-  <!-- Sticky Top App Bar -->
-  <header class="stack-top-bar">
-    <div class="top-bar-left">
-      <button
-        type="button"
-        class="back-circle-btn"
-        aria-label="Voltar"
-        (click)="goBack()">
-        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
-      </button>
-      <h1 class="stack-bar-title">Nova Mesa</h1>
-    </div>
+<div class="ct-page">
 
-    <div class="top-bar-avatar avatar-fallback">
-      <span class="material-symbols-outlined" style="font-size:20px">person</span>
+  <!-- Top Bar -->
+  <header class="ct-top-bar">
+    <button type="button" class="ct-back-btn" aria-label="Voltar" (click)="goBack()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="ct-title">Nova Mesa</h1>
+    <div class="ct-avatar-wrap">
+      <div class="ct-avatar avatar-fallback">
+        <span class="material-symbols-outlined" style="font-size:20px">account_circle</span>
+      </div>
+      <span class="ct-avatar-dot"></span>
     </div>
   </header>
 
-  <main class="create-main">
-    <!-- Venue Setup Card -->
-    <section class="venue-setup-card">
-      <div class="venue-card-glow"></div>
+  <main class="ct-main">
 
-      <!-- 80px Circular Photo Trigger -->
-      <div class="photo-trigger-wrapper">
-        <input
-          #photoInput
-          type="file"
-          accept="image/*"
-          hidden
-          (change)="onPhotoSelected($event)" />
+    <!-- Hero Section -->
+    <section class="ct-hero-card">
+      <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
 
-        <button
-          type="button"
-          class="photo-circle-btn"
-          aria-label="Adicionar foto ou logotipo da comanda"
-          (click)="photoInput.click()">
+      <!-- Photo Button -->
+      <div class="ct-photo-wrap">
+        <button type="button" class="ct-photo-btn" (click)="photoInput.click()">
           @if (venuePhotoPreview(); as preview) {
-            <img alt="Foto do local" class="venue-photo-preview" [src]="preview" />
+            <img class="ct-photo-preview" alt="Foto do local" [src]="preview" />
           } @else {
-            <span class="material-symbols-outlined icon-32 primary-icon">photo_camera</span>
-            <span class="photo-btn-label">Foto</span>
+            <span class="material-symbols-outlined ct-camera-icon">photo_camera</span>
+            <span class="ct-photo-label">Foto</span>
           }
         </button>
-
-        <div class="photo-plus-badge" (click)="photoInput.click()">
-          <span class="material-symbols-outlined icon-14">add</span>
+        <div class="ct-photo-plus" (click)="photoInput.click()">
+          <span class="material-symbols-outlined" style="font-size:16px">add</span>
         </div>
       </div>
 
-      <!-- Editable Title Field -->
-      <div class="venue-input-wrapper">
+      <!-- Venue Name -->
+      <div class="ct-venue-name-row">
         <input
           type="text"
-          aria-label="Nome do Restaurante"
-          class="venue-name-input"
-          [class.input-error]="venueNameTouched() && !venueName().trim()"
+          class="ct-venue-input"
+          [class.ct-venue-input-error]="venueNameTouched() && !venueName().trim()"
           placeholder="Nome do Restaurante"
           [value]="venueName()"
           (input)="venueName.set($any($event.target).value); venueNameTouched.set(false)" />
-        <span class="material-symbols-outlined icon-18 edit-hint-icon">edit</span>
+        <span class="material-symbols-outlined ct-edit-icon">edit</span>
       </div>
 
       @if (venueNameTouched() && !venueName().trim()) {
-        <p class="field-error-text">
-          <span class="material-symbols-outlined icon-14">error</span>
+        <p class="ct-field-error">
+          <span class="material-symbols-outlined" style="font-size:13px">error</span>
           Informe o nome do local antes de continuar
         </p>
       }
 
-      <p class="venue-helper-text">
-        Defina o local para reunir a galera e abrir a conta
-      </p>
+      <p class="ct-hero-sub">Defina o local para reunir a galera e abrir a conta</p>
     </section>
 
-    <!-- Segmented Control Pill -->
-    <nav aria-label="Filtro de participantes" class="segmented-pill-bar">
-      <button
-        type="button"
-        class="segment-btn"
-        [class.active]="activeTab() === 'all'"
-        (click)="switchTab('all')">
+    <!-- Tab Bar -->
+    <nav class="ct-tab-bar" aria-label="Filtro de participantes">
+      <button type="button" class="ct-tab" [class.ct-tab-active]="activeTab() === 'all'" (click)="switchTab('all')">
         <span>Todos</span>
-        <span class="segment-badge">{{ totalCount() }}</span>
+        <span class="ct-tab-badge" [class.ct-tab-badge-active]="activeTab() === 'all'">{{ totalCount() }}</span>
       </button>
-
-      <button
-        type="button"
-        class="segment-btn"
-        [class.active]="activeTab() === 'added'"
-        (click)="switchTab('added')">
+      <button type="button" class="ct-tab" [class.ct-tab-active]="activeTab() === 'added'" (click)="switchTab('added')">
         <span>Adicionados</span>
-        <span class="segment-badge">{{ addedCount() }}</span>
+        <span class="ct-tab-badge" [class.ct-tab-badge-active]="activeTab() === 'added'">{{ addedCount() }}</span>
       </button>
     </nav>
 
-    <!-- Search & Quick-Add Area -->
-    <section class="search-section">
-      <div class="search-input-box">
-        <span class="material-symbols-outlined icon-20 search-leading-icon">search</span>
+    <!-- Search & Add -->
+    <div class="ct-search-block">
+      <div class="ct-search-box">
+        <span class="material-symbols-outlined ct-search-icon">search</span>
         <input
           type="text"
-          class="search-pill-input"
+          class="ct-search-input"
           placeholder="Pesquisar amigo..."
           [value]="searchTerm()"
           (input)="searchTerm.set($any($event.target).value)" />
       </div>
-
-      <div class="quick-add-row">
-        <button
-          type="button"
-          class="walk-in-link-btn"
-          (click)="openGuestModal()">
-          <span class="material-symbols-outlined icon-18">person_add</span>
+      <div class="ct-quick-add-row">
+        <button type="button" class="ct-add-guest-btn" (click)="openGuestModal()">
+          <span class="material-symbols-outlined" style="font-size:18px">person_add</span>
           <span>+ Adicionar participante avulso</span>
         </button>
-
-        <span class="table-tag-label">Mesa #24</span>
+        <span class="ct-table-tag">Mesa #24</span>
       </div>
-    </section>
+    </div>
 
-    <!-- Core Friends Participant List -->
-    <section aria-label="Lista de Amigos" class="members-bento-card">
-      <div class="members-card-header">
-        <span class="members-overline">Membros da mesa</span>
-        <span class="selected-counter-text">{{ addedCount() }} selecionados</span>
+    <!-- Members List -->
+    <section class="ct-members-card" aria-label="Lista de Amigos">
+      <div class="ct-members-header">
+        <span class="ct-members-overline">Membros da Mesa</span>
+        <span class="ct-members-counter">{{ addedCount() }} selecionados</span>
       </div>
 
-      <div class="friends-list-stack">
-        <!-- Host Row (Always Confirmed / Green) -->
+      <div class="ct-friends-list">
+
+        <!-- Host row -->
         @if (showCreatorRow()) {
-          <div class="friend-row host-row">
-            <div class="friend-row-left">
-              <div class="friend-avatar-box">
-                <div class="friend-avatar-fallback">
-                  @if (creatorName().trim()) {
-                    {{ creatorName().charAt(0).toUpperCase() }}
-                  } @else {
-                    <span class="material-symbols-outlined" style="font-size:18px">person</span>
-                  }
+          <div class="ct-member-row">
+            <div class="ct-member-left">
+              <div class="ct-member-avatar-wrap">
+                <div class="ct-member-avatar ct-avatar-purple">
+                  <span class="material-symbols-outlined" style="font-size:22px">person</span>
                 </div>
-                <span class="avatar-status-dot confirmed-dot"></span>
+                <span class="ct-member-dot ct-dot-green"></span>
               </div>
-
-              <div class="friend-info-texts">
-                <span class="friend-name-text">{{ creatorName() }} (Você)</span>
-                <span class="friend-status-sub">
-                  <span class="material-symbols-outlined icon-13 green-icon">check_circle</span>
+              <div class="ct-member-texts">
+                <span class="ct-member-name">
+                  {{ creatorName() ? creatorName() + ' (Você)' : '(Você)' }}
+                </span>
+                <span class="ct-member-status ct-status-green">
+                  <span class="material-symbols-outlined" style="font-size:13px">check_circle</span>
                   Confirmado na mesa
                 </span>
               </div>
             </div>
-
-            <div class="status-circle-badge confirmed-badge" title="Anfitrião da mesa">
-              <span class="material-symbols-outlined icon-18 bold-icon">check</span>
+            <div class="ct-action-btn ct-action-green">
+              <span class="material-symbols-outlined" style="font-size:18px">check</span>
             </div>
           </div>
         }
 
-        <!-- Selectable Friends (2-state toggle: Available vs Waiting to Join) -->
+        <!-- Friends -->
         @for (friend of visibleFriends(); track friend.id) {
-          <div class="friend-row" (click)="toggleFriend(friend.id)">
-            <div class="friend-row-left">
-              <div class="friend-avatar-box">
-                @if (friend.avatarUrl) {
-                  <img
-                    class="friend-avatar-img"
-                    [class.unselected-avatar]="!friend.selected"
-                    [alt]="friend.name"
-                    [src]="friend.avatarUrl"
-                    (error)="onAvatarError(friend.id)" />
-                } @else {
-                  <div
-                    class="friend-avatar-fallback"
-                    [class.unselected-avatar]="!friend.selected">
-                    {{ friend.name.charAt(0).toUpperCase() }}
-                  </div>
-                }
-
+          <div class="ct-member-row" (click)="toggleFriend(friend.id)">
+            <div class="ct-member-left">
+              <div class="ct-member-avatar-wrap">
+                <div class="ct-member-avatar" [class.ct-avatar-purple]="friend.selected" [class.ct-avatar-muted]="!friend.selected">
+                  {{ friend.name.charAt(0).toUpperCase() }}
+                </div>
                 @if (friend.selected) {
-                  <span class="avatar-status-dot pending-dot"></span>
+                  <span class="ct-member-dot ct-dot-yellow"></span>
+                } @else {
+                  <span class="ct-member-dot ct-dot-muted"></span>
                 }
               </div>
-
-              <div class="friend-info-texts">
-                <span class="friend-name-text">{{ friend.name }}</span>
-
+              <div class="ct-member-texts">
+                <span class="ct-member-name">{{ friend.name }}</span>
                 @if (friend.selected) {
-                  <span class="friend-status-sub">
-                    <span class="material-symbols-outlined icon-13 dark-icon">schedule</span>
+                  <span class="ct-member-status ct-status-muted">
+                    <span class="material-symbols-outlined" style="font-size:13px">schedule</span>
                     Na lista
                   </span>
                 } @else {
-                  <span class="friend-status-sub muted-sub">Não adicionado</span>
+                  <span class="ct-member-status ct-status-muted">Não adicionado</span>
                 }
               </div>
             </div>
 
             @if (friend.selected) {
-              <div class="status-circle-badge pending-badge" title="Na comanda (na lista)">
-                <span class="material-symbols-outlined icon-18 filled-icon">schedule</span>
+              <div class="ct-action-btn ct-action-yellow">
+                <span class="material-symbols-outlined" style="font-size:18px">schedule</span>
               </div>
             } @else {
-              <div class="status-circle-badge unselected-badge">
-                <span class="material-symbols-outlined icon-16 muted-icon">add</span>
+              <div class="ct-action-btn ct-action-muted">
+                <span class="material-symbols-outlined" style="font-size:16px">add</span>
               </div>
             }
           </div>
         } @empty {
           @if (!showCreatorRow()) {
-            <p class="empty-search-msg">Nenhum amigo encontrado com esse nome.</p>
+            <p class="ct-empty-msg">Nenhum amigo encontrado com esse nome.</p>
           }
         }
+
       </div>
     </section>
 
     @if (errorMessage(); as err) {
-      <p class="create-error-banner">{{ err }}</p>
+      <p class="ct-error-banner">{{ err }}</p>
     }
 
-    <!-- Bottom CTA Container -->
-    <div class="sticky-cta-footer">
-      <button
-        type="button"
-        class="continue-cta-btn"
-        [disabled]="isSubmitting()"
-        (click)="handleContinue()">
-        @if (isSubmitting()) {
-          <span class="material-symbols-outlined icon-20 spin-icon">sync</span>
-          <span>Criando Mesa...</span>
-        } @else {
-          <span>Continuar</span>
-          <span class="material-symbols-outlined icon-20 arrow-icon">arrow_forward</span>
-        }
-      </button>
-    </div>
   </main>
+
+  <!-- Sticky CTA -->
+  <div class="ct-cta-footer">
+    <button type="button" class="ct-cta-btn" [class.ct-cta-btn-disabled]="!venueName().trim()" [disabled]="isSubmitting()" (click)="handleContinue()">
+      @if (isSubmitting()) {
+        <span class="material-symbols-outlined spin-icon" style="font-size:20px">sync</span>
+        <span>Criando Mesa...</span>
+      } @else {
+        <span>Continuar</span>
+        <span class="material-symbols-outlined" style="font-size:20px">arrow_forward</span>
+      }
+    </button>
+  </div>
 
   <!-- Modal: Add Walk-in Guest -->
   @if (showGuestModal()) {
     <div class="modal-backdrop" (click)="closeGuestModal()">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <h2 class="modal-title">Participante avulso</h2>
-        <p class="modal-subtitle">
-          Adicione alguém que está na mesa sem precisar de conta cadastrada.
-        </p>
-
+        <p class="modal-subtitle">Adicione alguém que está na mesa sem precisar de conta.</p>
         <label class="field-label">Nome do participante</label>
-        <input
-          type="text"
-          placeholder="Ex: Beatriz"
-          class="pill-input"
+        <input type="text" placeholder="Ex: Beatriz" class="pill-input"
           [value]="newGuestName()"
           (input)="newGuestName.set($any($event.target).value)"
           (keyup.enter)="addWalkInGuest()" />
-
         <div class="modal-actions">
-          <button type="button" class="btn-pill" (click)="closeGuestModal()">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            class="btn-pill btn-pill-primary"
-            (click)="addWalkInGuest()">
-            Adicionar
+          <button type="button" class="btn-pill" (click)="closeGuestModal()">Cancelar</button>
+          <button type="button" class="btn-pill btn-pill-primary" (click)="addWalkInGuest()">Adicionar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Nome do criador -->
+  @if (showNameModal()) {
+    <div class="modal-backdrop" (click)="showNameModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Como você se chama?</h2>
+        <p class="modal-subtitle">Seu nome vai aparecer na comanda para os outros participantes.</p>
+        <label class="field-label">Seu nome</label>
+        <input type="text" class="pill-input" placeholder="Digite seu nome"
+          [value]="creatorName()"
+          (input)="creatorName.set($any($event.target).value)"
+          (keyup.enter)="confirmName()" />
+        <div class="modal-actions" style="margin-top:1rem">
+          <button type="button" class="btn-pill" (click)="showNameModal.set(false)">Cancelar</button>
+          <button type="button" class="btn-pill btn-pill-primary"
+            [disabled]="!creatorName().trim() || isSubmitting()"
+            (click)="confirmName()">
+            {{ isSubmitting() ? 'Criando...' : 'Confirmar' }}
           </button>
         </div>
       </div>
     </div>
   }
+
 </div>
-@if (showNameModal()) {
-  <div class="modal-backdrop" (click)="showNameModal.set(false)">
-    <div class="modal-card" (click)="$event.stopPropagation()">
-      <h2 class="modal-title">Como você se chama?</h2>
-      <p class="modal-subtitle">Seu nome vai aparecer na comanda para os outros participantes.</p>
-
-      <label class="field-label">Seu nome</label>
-      <input
-        type="text"
-        class="pill-input"
-        placeholder="Digite seu nome"
-        [value]="creatorName()"
-        (input)="creatorName.set($any($event.target).value)"
-        (keyup.enter)="confirmName()" />
-
-      <div class="modal-actions" style="margin-top: 1rem">
-        <button type="button" class="btn-pill" (click)="showNameModal.set(false)">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn-pill btn-pill-primary"
-          [disabled]="!creatorName().trim() || isSubmitting()"
-          (click)="confirmName()">
-          {{ isSubmitting() ? 'Criando...' : 'Confirmar' }}
-        </button>
-      </div>
-    </div>
-  </div>
-}
