@@ -244,12 +244,14 @@ export class TableService {
 
     this.isLoading.set(true);
     try {
-      await firstValueFrom(
+      const updatedTable = await firstValueFrom(
         this.http.post<Table>(
           `${this.apiUrl}/tables/${code}/participants/${participantId}/unclaim`,
           {}
         )
       );
+      // Atualiza currentTable com o estado fresco do backend
+      if (updatedTable) this.currentTable.set(updatedTable);
     } catch {
       // Mesmo se falhar no backend, limpa a sessão localmente
     } finally {
@@ -343,6 +345,17 @@ export class TableService {
     await firstValueFrom(
       this.http.patch(`${this.apiUrl}/tables/${code}/items/${itemId}`, updates)
     );
+  }
+
+  async refreshCurrentTable(): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    try {
+      const fresh = await firstValueFrom(
+        this.http.get<Table>(`${this.apiUrl}/tables/${code}`)
+      );
+      this.currentTable.set(fresh);
+    } catch { /* mantém o estado atual */ }
   }
 
   async removeParticipant(participantId: string): Promise<void> {

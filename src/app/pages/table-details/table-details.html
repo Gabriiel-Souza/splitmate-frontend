@@ -44,16 +44,23 @@
       <section class="td-hero-card">
         <!-- Date + Live + People -->
         <div class="td-hero-top-row">
-          <div class="td-hero-date-live">
+          <div class="td-hero-left-col">
             <p class="td-hero-meta">{{ formattedDate }}</p>
+            <div class="td-hero-people">
+              <span class="material-symbols-outlined" style="font-size:15px;color:rgba(62,52,217,0.6)">person</span>
+              <span class="td-hero-people-count">{{ currentTable.participants.length }} {{ currentTable.participants.length === 1 ? 'pessoa' : 'pessoas' }}</span>
+            </div>
+          </div>
+          <div class="td-live-manage-col">
             <span class="td-live-pill">
               <span class="td-live-dot"></span>
               AO VIVO
             </span>
-          </div>
-          <div class="td-hero-people">
-            <span class="material-symbols-outlined" style="font-size:15px;color:rgba(62,52,217,0.6)">person</span>
-            <span class="td-hero-people-count">{{ currentTable.participants.length }} {{ currentTable.participants.length === 1 ? 'pessoa' : 'pessoas' }}</span>
+            @if (isCurrentUserHost()) {
+              <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
+                <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
+              </button>
+            }
           </div>
         </div>
 
@@ -71,10 +78,10 @@
                 }
               </div>
             }
-            @if (isCurrentUserHost()) {
-              <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
-                <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
-              </button>
+            @if (currentTable.participants.length > 5) {
+              <div class="td-hero-avatar td-hero-avatar-more">
+                +{{ currentTable.participants.length - 5 }}
+              </div>
             }
           </div>
           <p class="td-hero-names">

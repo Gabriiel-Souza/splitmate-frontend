@@ -26,6 +26,22 @@ export class Home implements OnInit {
   pendingAction = signal<'create' | 'join' | null>(null);
   confirmingParticipant = signal<{ id: string; name: string } | null>(null);
 
+  // Transfer host before leave
+  showTransferBeforeLeaveModal = signal(false);
+  isSwitchingProfile = signal(false);
+
+  eligibleForHostBeforeLeave = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return (this.tableService.currentTable()?.participants ?? [])
+      .filter(p => p.claimed && !p.isHost && p.id !== myId);
+  });
+
+  isCurrentUserHost = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return this.tableService.currentTable()?.participants
+      .find(p => p.id === myId)?.isHost ?? false;
+  });
+
   readonly currentDayTime = (() => {
     const now = new Date();
     const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -93,13 +109,40 @@ export class Home implements OnInit {
     this.openJoinModal();
   }
 
-  switchProfile(): void { this.tableService.unclaimSeat(); }
+  async switchProfile(): Promise<void> {
+    const table = this.tableService.currentTable();
+    if (!table) return;
+    // Abre o picker sem chamar unclaimSeat — só muda se o usuário realmente trocar
+    this.isSwitchingProfile.set(true);
+    this.previewTable.set(table);
+    this.joinStep.set('claim');
+    this.showNewGuestInput.set(false);
+    this.joinError.set(null);
+    this.showJoinModal.set(true);
+  }
   cancelPendingAction(): void { this.pendingAction.set(null); }
 
-  confirmLeaveAndProceed(): void {
+  async confirmLeaveAndProceed(): Promise<void> {
+    // Se for host e houver outros participantes, pede transferência primeiro
+    if (this.isCurrentUserHost() && this.eligibleForHostBeforeLeave().length > 0) {
+      this.showTransferBeforeLeaveModal.set(true);
+      return;
+    }
+    await this.tableService.unclaimSeat();
+    this.tableService.leaveCurrentTable();
     const next = this.pendingAction();
     this.pendingAction.set(null);
+    if (next === 'create') this.router.navigate(['/new-table']);
+    else if (next === 'join') this.openJoinModal();
+  }
+
+  async confirmTransferAndLeave(newHostId: string): Promise<void> {
+    this.showTransferBeforeLeaveModal.set(false);
+    await this.tableService.transferHost(newHostId);
+    await this.tableService.unclaimSeat();
     this.tableService.leaveCurrentTable();
+    const next = this.pendingAction();
+    this.pendingAction.set(null);
     if (next === 'create') this.router.navigate(['/new-table']);
     else if (next === 'join') this.openJoinModal();
   }
@@ -114,7 +157,10 @@ export class Home implements OnInit {
     this.showJoinModal.set(true);
   }
 
-  closeJoinModal(): void { this.showJoinModal.set(false); }
+  closeJoinModal(): void {
+    this.showJoinModal.set(false);
+    this.isSwitchingProfile.set(false);
+  }
 
   backToCodeStep(): void {
     this.joinStep.set('code');
@@ -144,6 +190,13 @@ export class Home implements OnInit {
   async claimExistingParticipant(participantId: string): Promise<void> {
     const table = this.previewTable();
     if (!table) return;
+    // Se clicou no próprio assento atual, vai direto para a mesa
+    if (this.isSwitchingProfile() && participantId === this.tableService.currentParticipantId()) {
+      this.showJoinModal.set(false);
+      this.isSwitchingProfile.set(false);
+      this.router.navigate(['/table', table.code]);
+      return;
+    }
     const participant = table.participants.find(p => p.id === participantId);
     if (!participant) return;
     this.confirmingParticipant.set({ id: participant.id, name: participant.name });
@@ -162,7 +215,12 @@ export class Home implements OnInit {
     this.isJoining.set(true);
     this.joinError.set(null);
     try {
+      // Se está trocando de perfil, unclaim o assento atual primeiro
+      if (this.isSwitchingProfile()) {
+        await this.tableService.unclaimSeat();
+      }
       await this.tableService.claimSeat(table.code, p.id);
+      this.isSwitchingProfile.set(false);
       this.showJoinModal.set(false);
       this.router.navigate(['/table', table.code]);
     } catch {
@@ -179,7 +237,12 @@ export class Home implements OnInit {
     this.isJoining.set(true);
     this.joinError.set(null);
     try {
+      // Se está trocando de perfil, unclaim o assento atual primeiro
+      if (this.isSwitchingProfile()) {
+        await this.tableService.unclaimSeat();
+      }
       await this.tableService.joinTableAsNew(table.code, name);
+      this.isSwitchingProfile.set(false);
       this.showJoinModal.set(false);
       this.router.navigate(['/table', table.code]);
     } catch {

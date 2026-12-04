@@ -77,9 +77,11 @@
           @if (activeTable.participants.length > 4) {
             <div class="roda-avatar-more">+{{ activeTable.participants.length - 4 }}</div>
           }
-          <button type="button" class="roda-add-btn" title="Trocar de perfil" (click)="switchProfile()">
-            <span class="material-symbols-outlined" style="font-size:20px">swap_horiz</span>
-          </button>
+          @if (!isCurrentUserHost()) {
+            <button type="button" class="roda-add-btn" title="Trocar de perfil" (click)="$event.stopPropagation(); switchProfile()">
+              <span class="material-symbols-outlined" style="font-size:20px">swap_horiz</span>
+            </button>
+          }
         </div>
 
         <!-- Card de divisão -->
@@ -173,6 +175,35 @@
     </div>
   }
 
+  <!-- Modal: Transferir host antes de sair -->
+  @if (showTransferBeforeLeaveModal() && tableService.currentTable(); as activeTable) {
+    <div class="modal-backdrop" (click)="showTransferBeforeLeaveModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Escolher novo anfitrião</h2>
+        <p class="modal-subtitle">
+          Como anfitrião de <strong>{{ activeTable.venueName }}</strong>, você precisa passar o papel para alguém antes de sair.
+        </p>
+        <div class="seat-picker-list">
+          @for (person of eligibleForHostBeforeLeave(); track person.id) {
+            <button type="button" class="seat-option-btn" (click)="confirmTransferAndLeave(person.id)">
+              <div class="seat-option-left">
+                <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
+                <div class="seat-texts">
+                  <strong class="seat-name">{{ person.name }}</strong>
+                  <span class="seat-status">Será o novo anfitrião</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined icon-18 primary-icon">arrow_forward_ios</span>
+            </button>
+          }
+        </div>
+        <div class="modal-actions" style="margin-top:0.5rem">
+          <button type="button" class="btn-pill" (click)="showTransferBeforeLeaveModal.set(false)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- Modal: Entrar com código -->
   @if (showJoinModal()) {
     <div class="modal-backdrop" (click)="closeJoinModal()">
@@ -217,21 +248,34 @@
             <p class="modal-subtitle">Toque no seu nome ou entre como novo participante.</p>
           </div>
           <div class="seat-picker-list">
-            @for (person of foundTable.participants; track person.id) {
+            @for (person of (tableService.currentTable()?.participants ?? foundTable.participants); track person.id) {
+              @let isCurrentSeat = isSwitchingProfile() && person.id === tableService.currentParticipantId();
               <button type="button" class="seat-option-btn"
-                [disabled]="isJoining() || person.claimed"
-                (click)="!person.claimed && claimExistingParticipant(person.id)">
+                [class.seat-option-current]="isCurrentSeat"
+                [disabled]="isJoining() || (person.claimed && !isCurrentSeat) || person.isHost"
+                (click)="!person.isHost && (!person.claimed || isCurrentSeat) && claimExistingParticipant(person.id)">
                 <div class="seat-option-left">
-                  <span class="seat-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
+                  <span class="seat-initial" [class.seat-initial-current]="isCurrentSeat">{{ person.name.charAt(0).toUpperCase() }}</span>
                   <div class="seat-texts">
-                    <strong class="seat-name">{{ person.name }}</strong>
-                    <span class="seat-status">{{ !person.claimed ? 'Na lista' : 'Já está na sala' }}</span>
+                    <strong class="seat-name">
+                      {{ person.name }}@if (person.isHost) { <span class="material-symbols-outlined" style="font-size:14px;color:#FFD600;vertical-align:middle;margin-left:4px">crown</span> }
+                    </strong>
+                    <span class="seat-status">
+                      @if (isCurrentSeat) { Seu perfil atual }
+                      @else if (!person.claimed) { Na lista }
+                      @else { Já está na sala }
+                    </span>
                   </div>
                 </div>
-                @if (!person.claimed) {
-                  <span class="seat-pill waiting-pill">Sou eu</span>
+                @if (person.isHost || (person.claimed && !isCurrentSeat)) {
+                  <span class="seat-pill seat-pill-muted">Na sala</span>
+                } @else if (isCurrentSeat) {
+                  <span class="seat-pill seat-pill-you">
+                    <span class="material-symbols-outlined" style="font-size:14px">check</span>
+                    Você
+                  </span>
                 } @else {
-                  <span class="seat-pill active-pill">Na sala</span>
+                  <span class="seat-pill waiting-pill">{{ isSwitchingProfile() ? 'Trocar' : 'Entrar' }}</span>
                 }
               </button>
             }
@@ -244,7 +288,7 @@
           } @else {
             <div class="new-guest-box">
               <label class="field-label">Seu Nome</label>
-              <input type="text" placeholder="Ex: Beatriz" class="pill-input"
+              <input type="text" placeholder="Digite seu nome" class="pill-input"
                 [value]="guestName()"
                 (input)="guestName.set($any($event.target).value)"
                 (keyup.enter)="submitNewParticipantJoin()" />
@@ -252,13 +296,15 @@
           }
           @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
           <div class="modal-actions">
-            <button type="button" class="btn-pill" (click)="backToCodeStep()">Voltar</button>
+            @if (!isSwitchingProfile()) {
+              <button type="button" class="btn-pill" (click)="backToCodeStep()">Voltar</button>
+            }
             @if (showNewGuestInput()) {
-              <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="submitNewParticipantJoin()">
+              <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining() || !guestName().trim()" (click)="submitNewParticipantJoin()">
                 {{ isJoining() ? 'Entrando...' : 'Entrar' }}
               </button>
             } @else {
-              <button type="button" class="btn-pill" (click)="closeJoinModal()">Fechar</button>
+              <button type="button" class="btn-pill btn-pill-ghost" (click)="closeJoinModal()">Fechar</button>
             }
           </div>
         }
