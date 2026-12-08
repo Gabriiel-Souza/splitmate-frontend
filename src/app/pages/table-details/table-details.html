@@ -1,15 +1,15 @@
 <div class="td-page">
 
   <!-- Top Bar -->
-  <header class="td-top-bar">
+  <header class="app-top-bar">
     <button type="button" class="td-back-btn" aria-label="Voltar" (click)="goHome()">
       <span class="material-symbols-outlined">arrow_back</span>
     </button>
 
     @if (table(); as t) {
-      <h1 class="td-top-title">{{ t.venueName }}</h1>
+      <h1 class="app-top-bar-title">{{ t.venueName }}</h1>
     } @else {
-      <h1 class="td-top-title">Mesa</h1>
+      <h1 class="app-top-bar-title">Mesa</h1>
     }
 
     @if (table(); as t) {

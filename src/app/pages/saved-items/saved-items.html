@@ -1,7 +1,7 @@
 <div class="saved-items-page">
 
   <!-- Header -->
-  <header class="stack-top-bar">
+  <header class="app-top-bar">
     <div class="top-bar-left">
       <button
         type="button"
@@ -10,7 +10,7 @@
         (click)="goBack()">
         <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
       </button>
-      <h1 class="stack-bar-title">Itens Salvos</h1>
+      <h1 class="app-top-bar-title">Itens Salvos</h1>
     </div>
     <div class="top-bar-avatar avatar-fallback">
       {{ tableService.currentParticipant()?.name?.charAt(0)?.toUpperCase() ?? '?' }}

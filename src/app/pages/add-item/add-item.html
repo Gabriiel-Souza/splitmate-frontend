@@ -1,225 +1,177 @@
-<div class="add-item-page">
+<div class="ai-page">
 
-  <!-- Sticky Top App Bar -->
-  <header class="stack-top-bar">
-    <div class="top-bar-left">
-      <button
-        type="button"
-        class="back-circle-btn"
-        aria-label="Voltar"
-        (click)="goBack()">
-        <span class="material-symbols-outlined icon-24">arrow_back_ios_new</span>
-      </button>
-      <h1 class="stack-bar-title">Divisão Por Item</h1>
-    </div>
-    <div class="top-bar-avatar avatar-fallback">
-      {{ tableService.currentParticipant()?.name?.charAt(0)?.toUpperCase() ?? '?' }}
-    </div>
+  <!-- Top Bar -->
+  <header class="app-top-bar">
+    <button type="button" class="ai-back-btn" aria-label="Voltar" (click)="goBack()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="app-top-bar-title">Adicionar Item</h1>
+    <div style="width:40px"></div>
   </header>
 
-  <main class="add-item-main">
+  <main class="ai-main">
 
-    <!-- ── Itens Salvos ──────────────────────────────────────────────────── -->
-    <section class="saved-section">
-      <div class="saved-header">
-        <div class="saved-title-group">
-          <span class="material-symbols-outlined icon-20 saved-bookmark-icon">bookmark</span>
-          <h2 class="saved-title">Itens Salvos</h2>
+    <!-- 1. Itens Salvos -->
+    <section>
+      <div class="ai-row-header">
+        <div class="ai-title-group">
+          <span class="material-symbols-outlined ai-bookmark-icon">bookmark</span>
+          <h2 class="ai-section-title">Itens Salvos</h2>
         </div>
-        <button type="button" class="see-all-link" (click)="goToSavedItems()">
-          <span>Ver tudo</span>
-          <span class="material-symbols-outlined icon-16">chevron_right</span>
-        </button>
+        <button type="button" class="ai-link-btn" (click)="goToSavedItems()">Ver tudo</button>
       </div>
 
-      <div class="saved-card">
-        @if (savedItems().length === 0) {
-          <div class="saved-empty">
-            <img
-              src="/assets/icn_empty_food_favorite.svg"
-              alt="Nenhum favorito"
-              class="saved-empty-icon" />
-            <p>Seus itens favoritos ficarão salvos aqui para facilitar nas próximas visitas!</p>
-          </div>
-        } @else {
+      @if (savedItems().length === 0) {
+        <div class="ai-saved-empty">
+          <img src="/assets/icn_empty_food_favorite.svg" alt="Nenhum favorito" class="ai-saved-empty-icon" />
+          <p class="ai-saved-empty-text">Seus itens favoritos ficarão salvos aqui para facilitar nas próximas visitas!</p>
+        </div>
+      } @else {
+        <div class="ai-saved-scroll">
           @for (item of savedItems(); track item.name) {
-            <div class="saved-item-row">
-              <div class="saved-item-left">
-                <div class="saved-item-thumb">
-                  <span class="material-symbols-outlined icon-22 muted-icon">restaurant</span>
-                </div>
-                <div class="saved-item-info">
-                  <span class="saved-item-name">{{ item.name }}</span>
-                  <span class="saved-item-price">{{ tableService.formatCentsToBrl(item.priceCents) }}</span>
-                </div>
+            <button
+              type="button"
+              class="ai-saved-card"
+              [class.ai-saved-card-active]="itemName() === item.name"
+              (click)="quickAdd(item)">
+              <span class="material-symbols-outlined ai-saved-icon">restaurant</span>
+              <div class="ai-saved-texts">
+                <span class="ai-saved-name">{{ item.name }}</span>
+                <span class="ai-saved-price" [class.ai-saved-price-active]="itemName() === item.name">
+                  {{ tableService.formatCentsToBrl(item.priceCents) }}
+                </span>
               </div>
-              <button
-                type="button"
-                class="quick-add-btn"
-                (click)="quickAdd(item)">
-                <span class="material-symbols-outlined icon-18">add</span>
-                <span>Adicionar</span>
-              </button>
-            </div>
+            </button>
           }
-        }
-      </div>
+        </div>
+      }
     </section>
 
-    <!-- ── Informações do Pedido ─────────────────────────────────────────── -->
-    <section class="form-card">
-      <div class="card-title-row">
-        <span class="material-symbols-outlined icon-20 primary-icon">edit_note</span>
-        <h2 class="card-title">Informações do pedido:</h2>
-      </div>
-
-      <!-- Nome -->
-      <div class="field-group">
-        <label class="input-label" for="item-name">*Nome:</label>
-        <div class="pill-input-box">
+    <!-- 2. Informações do pedido -->
+    <section>
+      <h2 class="ai-section-title" style="margin-bottom:0.75rem">Informações do pedido</h2>
+      <div class="ai-form-card">
+        <!-- Nome -->
+        <div class="ai-field-group">
+          <label class="ai-label"><span class="ai-required">*</span>Nome:</label>
           <input
-            id="item-name"
             type="text"
-            class="pill-input-inner"
-            placeholder="Ex: Batata Frita, Coca Cola 2L..."
+            class="ai-pill-input"
+            placeholder="Ex: Batata Frita, Chopp IPA..."
             [value]="itemName()"
             (input)="itemName.set($any($event.target).value)" />
         </div>
-      </div>
 
-      <!-- Valor + Quantidade -->
-      <div class="price-qty-grid">
-        <div class="field-group">
-          <label class="input-label" for="item-price">*Valor:</label>
-          <div class="pill-input-box">
-            <span class="currency-prefix">R$</span>
+        <!-- Valor + Quantidade -->
+        <div class="ai-two-col">
+          <div class="ai-field-group">
+            <label class="ai-label"><span class="ai-required">*</span>Valor:</label>
             <input
-              id="item-price"
-              type="text"
-              inputmode="decimal"
-              class="pill-input-inner price-input"
-              placeholder="0,00"
+              type="tel"
+              inputmode="numeric"
+              class="ai-pill-input"
+              placeholder="R$ 0,00"
               [value]="priceRaw()"
-              (input)="priceRaw.set($any($event.target).value)" />
+              (input)="onPriceInput($any($event.target).value)" />
           </div>
-        </div>
-
-        <div class="field-group">
-          <label class="input-label">Quantidade:</label>
-          <div class="stepper-box">
-            <button
-              type="button"
-              class="stepper-btn"
-              aria-label="Diminuir"
-              (click)="decrementQty()">
-              <span>-</span>
-            </button>
-            <span class="stepper-value">{{ quantity() }}</span>
-            <button
-              type="button"
-              class="stepper-btn"
-              aria-label="Aumentar"
-              (click)="incrementQty()">
-              <span>+</span>
-            </button>
+          <div class="ai-field-group">
+            <label class="ai-label">Quantidade:</label>
+            <div class="ai-stepper-pill">
+              <button type="button" class="ai-stepper-btn" [class.ai-stepper-btn-add]="quantity() > 1" [class.ai-stepper-btn-disabled]="quantity() === 1" [disabled]="quantity() === 1" aria-label="Diminuir" (click)="decrementQty()">
+                <span class="material-symbols-outlined" style="font-size:20px">remove</span>
+              </button>
+              <span class="ai-stepper-value">{{ quantity() }}</span>
+              <button type="button" class="ai-stepper-btn ai-stepper-btn-add" aria-label="Aumentar" (click)="incrementQty()">
+                <span class="material-symbols-outlined" style="font-size:20px">add</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── Consumido por ─────────────────────────────────────────────────── -->
-    <section class="form-card">
-      <div class="card-title-row">
-        <span class="material-symbols-outlined icon-20 primary-icon">group</span>
-        <h2 class="card-title">*Consumido por:</h2>
+    <!-- 3. Consumido por -->
+    <section>
+      <div class="ai-row-header">
+        <h2 class="ai-section-title"><span class="ai-required">*</span>Consumido por:</h2>
+        <button type="button" class="ai-link-btn" (click)="selectAll()">
+          {{ allSelected() ? 'Remover todos' : 'Selecionar todos' }}
+        </button>
       </div>
-      <p class="card-subtitle">Selecione quem dividirá este item:</p>
 
-      <div class="participants-checklist">
+      <div class="ai-participants-card">
         @for (person of participants(); track person.id) {
           <button
             type="button"
-            class="participant-row"
-            [class.participant-row-selected]="isSelected(person.id)"
+            class="ai-participant-row"
             (click)="toggleParticipant(person.id)">
-
-            <div class="participant-left">
-              <div class="participant-avatar">
-                @if (getAvatar(person); as url) {
-                  <img
-                    [src]="url"
-                    [alt]="person.name"
-                    class="participant-avatar-img"
-                    (error)="markFailed(person.id)" />
-                } @else {
-                  <span class="participant-avatar-initial">{{ person.name.charAt(0).toUpperCase() }}</span>
-                }
-              </div>
-              <span class="participant-name">
-                {{ person.name.split(' ')[0] }}
-                @if (isCurrentUser(person)) {
-                  <span class="current-user-label">(eu)</span>
-                }
-              </span>
+            <div class="ai-participant-avatar" [style.background]="person.color" style="color:#fff">
+              {{ person.name.charAt(0).toUpperCase() }}
             </div>
-
-            <div class="participant-check" [class.participant-check-on]="isSelected(person.id)">
-              <span class="material-symbols-outlined icon-16">check</span>
+            <span class="ai-participant-name">
+              {{ person.name.split(' ')[0] }}
+              @if (isCurrentUser(person)) { <span class="ai-me">(eu)</span> }
+            </span>
+            <div class="ai-check" [class.ai-check-on]="isSelected(person.id)">
+              @if (isSelected(person.id)) {
+                <span class="material-symbols-outlined" style="font-size:16px;color:#fff">check</span>
+              }
             </div>
           </button>
         }
       </div>
     </section>
 
-    <!-- ── Toggle: Salvar nos favoritos ────────────────────────────────── -->
-    <label class="save-fav-row">
-      <div class="save-fav-left">
-        <span class="material-symbols-outlined icon-20 save-fav-icon"
-          [style.font-variation-settings]="saveAsFav() ? '\'FILL\' 1, \'wght\' 500, \'GRAD\' 0, \'opsz\' 24' : '\'FILL\' 0, \'wght\' 400, \'GRAD\' 0, \'opsz\' 24'">
-          bookmark
-        </span>
-        <span class="save-fav-label">Salvar nos Itens Salvos</span>
-      </div>
-      <div class="save-fav-switch" [class.save-fav-switch-on]="saveAsFav()">
-        <div class="save-fav-knob"></div>
-      </div>
-      <input
-        type="checkbox"
-        class="sr-only"
-        [checked]="saveAsFav()"
-        (change)="toggleSaveAsFav()" />
-    </label>
+  </main>
 
-    <!-- ── Preview de Divisão ────────────────────────────────────────────── -->
-    <div class="split-preview-pill">
-      <span class="material-symbols-outlined icon-18 primary-icon">calculate</span>
-      @if (splitCount() === 0) {
-        <span class="split-preview-text error-text-inline">Selecione ao menos 1 pessoa</span>
-      } @else {
-        <span class="split-preview-text">
-          Dividido por
-          <strong class="split-count">{{ splitCount() }} {{ splitCount() === 1 ? 'pessoa' : 'pessoas' }}</strong>:
-          <strong class="split-value">{{ tableService.formatCentsToBrl(perPersonCents()) }}</strong>
-          / pessoa
-        </span>
-      }
+  <!-- Fixed Bottom Bar -->
+  <div class="ai-bottom-bar">
+
+    <!-- Split preview pill -->
+    <div class="ai-split-pill-wrap">
+      <div class="ai-split-pill">
+        <span class="material-symbols-outlined" style="font-size:16px">calculate</span>
+        @if (splitCount() === 0) {
+          <span>Selecione pelo menos 1 pessoa</span>
+        } @else {
+          <span>Dividido por {{ splitCount() }}: <strong>{{ tableService.formatCentsToBrl(perPersonCents()) }} / pessoa</strong></span>
+        }
+      </div>
     </div>
 
-    <!-- ── CTA ───────────────────────────────────────────────────────────── -->
+    <!-- Salvar nos Itens Salvos -->
+    <div class="ai-save-row">
+      <div class="ai-save-left">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#5852F2">bookmark</span>
+        <span class="ai-save-label">Salvar nos Itens Salvos</span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        class="ai-toggle"
+        [class.ai-toggle-on]="saveAsFav()"
+        [attr.aria-checked]="saveAsFav()"
+        (click)="toggleSaveAsFav()">
+        <span class="ai-toggle-knob"></span>
+      </button>
+    </div>
+
+    <!-- CTA -->
     <button
       type="button"
-      class="add-item-cta"
-      [disabled]="!canSubmit() || isSubmitting()"
+      class="ai-cta-btn"
+      [class.ai-cta-disabled]="!canSubmit()"
+      [disabled]="isSubmitting()"
       (click)="handleAddItem()">
       @if (isSubmitting()) {
-        <span class="material-symbols-outlined icon-20 spin-icon">sync</span>
+        <span class="material-symbols-outlined spin-icon" style="font-size:20px">sync</span>
         <span>Adicionando...</span>
       } @else {
-        <span class="material-symbols-outlined icon-22">check</span>
+        <span class="material-symbols-outlined" style="font-size:20px">check</span>
         <span>Adicionar Item</span>
       }
     </button>
 
-  </main>
+  </div>
 
 </div>

@@ -40,12 +40,8 @@ export class AddItem implements OnInit {
   );
 
   itemPriceCents = computed(() => {
-    const cleaned = this.priceRaw()
-      .replace(/[^\d,\.]/g, '')
-      .replace('.', '')
-      .replace(',', '.');
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : Math.round(parsed * 100);
+    const digits = this.priceRaw().replace(/\D/g, '');
+    return parseInt(digits || '0', 10);
   });
 
   totalCents = computed(() => this.itemPriceCents() * this.quantity());
@@ -62,6 +58,11 @@ export class AddItem implements OnInit {
     this.splitCount() > 0
   );
 
+  allSelected = computed(() =>
+    this.participants().length > 0 &&
+    this.participants().every(p => this.selectedIds().includes(p.id))
+  );
+
   // ─── Lifecycle ────────────────────────────────────────────────────────────
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code');
@@ -76,7 +77,7 @@ export class AddItem implements OnInit {
     const prefill = (window.history.state as { prefill?: { name: string; priceCents: number } })?.prefill;
     if (prefill) {
       this.itemName.set(prefill.name);
-      this.priceRaw.set((prefill.priceCents / 100).toFixed(2).replace('.', ','));
+      this.priceRaw.set(this.formatPrice(prefill.priceCents.toString()));
     }
 
     // Pré-seleciona o usuário atual
@@ -104,6 +105,11 @@ export class AddItem implements OnInit {
     this.quantity.update(q => q + 1);
   }
 
+  setQuantity(raw: string): void {
+    const val = parseInt(raw.replace(/\D/g, ''), 10);
+    this.quantity.set(isNaN(val) || val < 1 ? 1 : val);
+  }
+
   toggleParticipant(id: string): void {
     const list = this.selectedIds();
     this.selectedIds.set(
@@ -118,8 +124,30 @@ export class AddItem implements OnInit {
 
   quickAdd(item: FavoriteItem): void {
     this.itemName.set(item.name);
-    this.priceRaw.set((item.priceCents / 100).toFixed(2).replace('.', ','));
+    this.priceRaw.set(this.formatPrice((item.priceCents).toString()));
     this.quantity.set(1);
+  }
+
+  selectAll(): void {
+    if (this.allSelected()) {
+      this.selectedIds.set([]);
+    } else {
+      this.selectedIds.set(this.participants().map(p => p.id));
+    }
+    this.haptic.light();
+  }
+
+  formatPrice(rawValue: string): string {
+    const digits = rawValue.replace(/\D/g, '');
+    if (!digits) return 'R$ 0,00';
+    const cents = parseInt(digits, 10);
+    const reais = Math.floor(cents / 100);
+    const centsPart = (cents % 100).toString().padStart(2, '0');
+    return `R$ ${reais.toLocaleString('pt-BR')},${centsPart}`;
+  }
+
+  onPriceInput(rawValue: string): void {
+    this.priceRaw.set(this.formatPrice(rawValue));
   }
 
   toggleSaveAsFav(): void {

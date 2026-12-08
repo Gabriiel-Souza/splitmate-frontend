@@ -701,6 +701,38 @@ input, textarea, select {
 }
 
 /* ==========================================================================
+   App Top Bar — padrão para todas as telas com navbar
+   ========================================================================== */
+
+.app-top-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 30;
+  height: 56px;
+  padding: 0 1rem;
+  background: rgba(244, 244, 240, 0.95);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-top-bar-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #1b1b1c;
+  margin: 0;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+/* ==========================================================================
    Tone Colors — 6 cores de participante
    ========================================================================== */
 
