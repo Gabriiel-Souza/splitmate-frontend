@@ -1,4 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { HttpHeaders } from '@angular/common/http';
+import { SKIP_LOADING_HEADER } from '../interceptors/loading.interceptor';
 import { HttpClient } from '@angular/common/http';
 import { io, Socket } from 'socket.io-client';
 import { firstValueFrom } from 'rxjs';
@@ -181,7 +183,7 @@ export class TableService {
 
     try {
       const table = await firstValueFrom(
-        this.http.post<Table>(`${this.apiUrl}/tables`, { venueName, creatorName })
+        this.http.post<Table>(`${this.apiUrl}/tables`, { venueName, creatorName }, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
       );
       const creatorId = table.participants[0]?.id ?? null;
 
@@ -323,7 +325,7 @@ export class TableService {
         priceCents,
         quantity,
         consumedByIds,
-      })
+      }, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
     );
   }
 
@@ -390,7 +392,7 @@ export class TableService {
     if (!code) return;
     this.isLoading.set(true);
     try {
-      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/close`, {}));
+      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/close`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) }));
     } finally {
       this.isLoading.set(false);
     }
@@ -402,7 +404,7 @@ export class TableService {
     if (!code) return;
     this.isLoading.set(true);
     try {
-      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/reopen`, {}));
+      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/reopen`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) }));
     } finally {
       this.isLoading.set(false);
     }
@@ -414,7 +416,7 @@ export class TableService {
     const participantId = this.currentParticipantId();
     if (!code || !participantId) return;
     await firstValueFrom(
-      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {})
+      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
     );
   }
 
@@ -423,7 +425,7 @@ export class TableService {
     const code = this.currentTable()?.code;
     if (!code) return;
     await firstValueFrom(
-      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {})
+      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
     );
   }
 

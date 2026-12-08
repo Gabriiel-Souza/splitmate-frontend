@@ -4,7 +4,8 @@ import {
   provideRouter,
   withViewTransitions,
 } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { loadingInterceptor } from './interceptors/loading.interceptor';
 import { routes } from './app.routes';
 
 function getRouteDepth(snapshot: ActivatedRouteSnapshot): number {
@@ -24,7 +25,7 @@ function getRouteDepth(snapshot: ActivatedRouteSnapshot): number {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([loadingInterceptor])),
     provideRouter(
       routes,
       withViewTransitions({
