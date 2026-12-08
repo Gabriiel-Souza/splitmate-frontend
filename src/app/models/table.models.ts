@@ -4,6 +4,7 @@ export interface Participant {
   claimed: boolean;
   isHost: boolean;
   hasPaid: boolean;
+  color: string;
 }
 
 export interface Item {

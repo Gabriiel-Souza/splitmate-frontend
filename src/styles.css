@@ -701,6 +701,43 @@ input, textarea, select {
 }
 
 /* ==========================================================================
+   Tone Colors — 6 cores de participante
+   ========================================================================== */
+
+.tone-purple { background-color: #817CF7; color: #ffffff; }
+.tone-green  { background-color: #52D56A; color: #ffffff; }
+.tone-red    { background-color: #c92d28; color: #ffffff; }
+.tone-yellow { background-color: #EBE260; color: #1b1b1c; }
+.tone-blue   { background-color: #60B4EB; color: #ffffff; }
+.tone-orange { background-color: #EB8C60; color: #ffffff; }
+
+/* ==========================================================================
+   Color Picker
+   ========================================================================== */
+
+.color-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.color-picker-btn {
+  height: 56px;
+  border-radius: 1rem;
+  border: 3px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.color-picker-btn:active  { transform: scale(0.95); }
+.color-picker-selected    { border-color: #111 !important; transform: scale(1.05); }
+.color-picker-taken       { opacity: 0.35; cursor: not-allowed; }
+
+/* ==========================================================================
    Seat Picker — Modal de entrar com código
    ========================================================================== */
 

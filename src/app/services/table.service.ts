@@ -206,7 +206,7 @@ export class TableService {
     );
   }
 
-  async claimSeat(code: string, participantId: string): Promise<Table> {
+  async claimSeat(code: string, participantId: string, color?: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     const normalizedCode = code.trim().toUpperCase();
@@ -220,7 +220,7 @@ export class TableService {
       const table = await firstValueFrom(
         this.http.post<Table>(
           `${this.apiUrl}/tables/${normalizedCode}/participants/${participantId}/claim`,
-          {}
+          color ? { color } : {}
         )
       );
 
@@ -261,7 +261,7 @@ export class TableService {
     }
   }
 
-  async joinTableAsNew(code: string, participantName: string): Promise<Table> {
+  async joinTableAsNew(code: string, participantName: string, color?: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     const normalizedCode = code.trim().toUpperCase();
@@ -276,6 +276,7 @@ export class TableService {
         this.http.post<Table>(`${this.apiUrl}/tables/${normalizedCode}/participants`, {
           name: participantName.trim(),
           claimed: true,
+          ...(color ? { color } : {}),
         })
       );
 

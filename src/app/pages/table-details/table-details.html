@@ -70,7 +70,7 @@
             @for (person of currentTable.participants.slice(0, 5); track person.id) {
               <div
                 class="td-hero-avatar"
-                [class]="getParticipantToneClass(person.id)"
+                [style.background]="getParticipantColor(person.id)"
                 [title]="person.name">
                 {{ person.name.charAt(0).toUpperCase() }}
                 @if (!person.claimed) {
@@ -131,7 +131,7 @@
               @for (person of currentTable.participants; track person.id) {
                 <button type="button" class="td-dropdown-item" [class.td-item-selected]="selectedFilterId() === person.id" (click)="selectFilter(person.id)">
                   <span class="td-dropdown-item-left">
-                    <span class="tone-dot" [class]="getParticipantToneClass(person.id)"></span>
+                    <span class="tone-dot" [style.background]="getParticipantColor(person.id)"></span>
                     <span>Apenas {{ person.name.split(' ')[0] }}</span>
                   </span>
                   @if (selectedFilterId() === person.id) { <span class="material-symbols-outlined" style="font-size:15px">check</span> }
@@ -171,12 +171,6 @@
                 <span class="td-item-name">{{ item.name }}</span>
                 <span class="td-item-dots"></span>
                 <span class="td-item-price">{{ tableService.formatCentsToBrl(getItemDisplayPriceCents(item)) }}</span>
-                <button type="button" class="td-item-action-btn" (click)="openEditItem(item)" aria-label="Editar">
-                  <span class="material-symbols-outlined" style="font-size:14px">edit</span>
-                </button>
-                <button type="button" class="td-item-action-btn td-item-remove-btn" (click)="requestRemoveItem(item.sourceIds)" aria-label="Remover">
-                  <span class="material-symbols-outlined" style="font-size:14px">close</span>
-                </button>
               </div>
 
               <div class="td-item-consumers">
@@ -185,13 +179,23 @@
                 </span>
                 <div class="td-consumer-badges">
                   @for (cid of item.consumedByIds; track cid) {
-                    <span class="td-consumer-badge" [class]="getParticipantToneClass(cid)" [title]="getParticipantName(cid)">
+                    <span class="td-consumer-badge" [style.background]="getParticipantColor(cid)" style="color:#fff" [title]="getParticipantName(cid)">
                       {{ getParticipantInitial(cid) }}
                     </span>
                   }
                 </div>
                 @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
                   <span class="td-share-quota">(sua cota: {{ tableService.formatCentsToBrl(getItemShareCents(item)) }})</span>
+                }
+                @if (item.consumedByIds.includes(tableService.currentParticipantId() ?? '')) {
+                  <div class="td-item-actions">
+                    <button type="button" class="td-item-action-btn" (click)="openEditItem(item)" aria-label="Editar">
+                      <span class="material-symbols-outlined" style="font-size:14px">edit</span>
+                    </button>
+                    <button type="button" class="td-item-action-btn td-item-remove-btn" (click)="requestRemoveItem(item.sourceIds)" aria-label="Remover">
+                      <span class="material-symbols-outlined" style="font-size:14px">close</span>
+                    </button>
+                  </div>
                 }
               </div>
             </div>
@@ -281,7 +285,7 @@
             <div class="edit-price-qty-grid">
               <div>
                 <label class="field-label">Valor (R$)</label>
-                <input type="text" inputmode="decimal" class="pill-input" style="margin-bottom:0" placeholder="0,00" [value]="editPriceRaw()" (input)="editPriceRaw.set($any($event.target).value)" />
+                <input type="tel" inputmode="numeric" class="pill-input" style="margin-bottom:0" placeholder="R$ 0,00" [value]="editPriceRaw()" (input)="onEditPriceInput($any($event.target).value)" />
               </div>
               <div>
                 <label class="field-label">Quantidade</label>
@@ -491,7 +495,7 @@
         @for (person of (table()?.participants ?? []); track person.id) {
           <li class="manage-participant-row">
             <div class="manage-participant-info">
-              <span class="manage-avatar-circle" [class]="getParticipantToneClass(person.id)">
+              <span class="manage-avatar-circle" [style.background]="getParticipantColor(person.id)">
                 {{ person.name.charAt(0).toUpperCase() }}
               </span>
               <div class="manage-participant-texts">

@@ -230,16 +230,53 @@
             <div class="confirm-claim-step">
               <div class="confirm-avatar-large">{{ participant.name.charAt(0).toUpperCase() }}</div>
               <h2 class="modal-title">Você é {{ participant.name }}?</h2>
-              <p class="modal-subtitle">Ao confirmar, sua sessão será vinculada a este nome na comanda.</p>
+              <p class="modal-subtitle">Ao confirmar, você escolherá sua cor na próxima etapa.</p>
               @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
               <div class="modal-actions">
                 <button type="button" class="btn-pill" (click)="cancelConfirm()">Cancelar</button>
                 <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="confirmAndClaim()">
-                  {{ isJoining() ? 'Entrando...' : '✓ Confirmar' }}
+                  Confirmar
                 </button>
               </div>
             </div>
           }
+
+        } @else if (joinStep() === 'color') {
+          <h2 class="modal-title">Escolha sua cor</h2>
+          <p class="modal-subtitle">Cada participante tem uma cor única na comanda.</p>
+
+          <div class="color-picker-grid">
+            @for (hex of COLOR_PALETTE; track hex) {
+              @let isTaken = usedColors().has(hex);
+              @let isSelected = selectedColor() === hex;
+              <button
+                type="button"
+                class="color-picker-btn"
+                [style.background]="hex"
+                [class.color-picker-selected]="isSelected"
+                [class.color-picker-taken]="isTaken"
+                [disabled]="isTaken"
+                (click)="selectedColor.set(hex)">
+                @if (isTaken) {
+                  <span class="material-symbols-outlined" style="font-size:18px;color:rgba(255,255,255,0.7)">block</span>
+                } @else if (isSelected) {
+                  <span class="material-symbols-outlined" style="font-size:18px;color:#fff">check</span>
+                }
+              </button>
+            }
+          </div>
+
+          @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
+          <div class="modal-actions">
+            <button type="button" class="btn-pill" (click)="joinStep.set(confirmingParticipant() ? 'confirm' : 'claim')">Voltar</button>
+            <button
+              type="button"
+              class="btn-pill btn-pill-primary"
+              [disabled]="selectedColor() === null || isJoining()"
+              (click)="confirmingParticipant() ? finalizeClaimWithColor() : finalizeNewJoinWithColor()">
+              {{ isJoining() ? 'Entrando...' : 'Entrar' }}
+            </button>
+          </div>
 
         } @else if (previewTable(); as foundTable) {
           <div class="claim-header">

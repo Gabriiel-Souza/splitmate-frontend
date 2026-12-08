@@ -16,7 +16,7 @@ export class Home implements OnInit {
 
   // Join Modal
   showJoinModal = signal(false);
-  joinStep = signal<'code' | 'claim' | 'confirm'>('code');
+  joinStep = signal<'code' | 'claim' | 'confirm' | 'color'>('code');
   joinCode = signal('');
   previewTable = signal<Table | null>(null);
   showNewGuestInput = signal(false);
@@ -25,6 +25,24 @@ export class Home implements OnInit {
   isJoining = signal(false);
   pendingAction = signal<'create' | 'join' | null>(null);
   confirmingParticipant = signal<{ id: string; name: string } | null>(null);
+  selectedColor = signal<string | null>(null);
+
+  usedColors = computed(() => {
+    const myId = this.tableService.currentParticipantId();
+    return new Set(
+      (this.previewTable()?.participants ?? [])
+        .filter(p => p.claimed && p.id !== myId)
+        .map(p => p.color)
+    );
+  });
+
+  readonly COLOR_PALETTE = [
+    '#817CF7','#52D56A','#c92d28','#EBE260',
+    '#60B4EB','#EB8C60','#F472B6','#34D399',
+    '#F59E0B','#6366F1','#EC4899','#10B981',
+    '#8B5CF6','#EF4444','#3B82F6','#F97316',
+    '#A78BFA','#22D3EE','#84CC16','#E879F9',
+  ];
 
   // Transfer host before leave
   showTransferBeforeLeaveModal = signal(false);
@@ -83,9 +101,9 @@ export class Home implements OnInit {
   readonly avatarColors = ['#FFD600', '#4ADE80', '#FFFFFF', '#111111'];
   readonly avatarTextColors = ['#111111', '#111111', '#111111', '#FFFFFF'];
 
-  getParticipantToneClass(index: number): string {
-    const tones = ['tone-purple', 'tone-green', 'tone-red', 'tone-yellow'];
-    return tones[index % tones.length];
+  getParticipantColor(participantId: string): string {
+    const p = this.tableService.currentTable()?.participants.find(x => x.id === participantId);
+    return p?.color ?? '#817CF7';
   }
 
   ngOnInit(): void {
@@ -209,17 +227,22 @@ export class Home implements OnInit {
   }
 
   async confirmAndClaim(): Promise<void> {
+    // Vai para seleção de cor antes de entrar
+    this.selectedColor.set(null);
+    this.joinStep.set('color');
+  }
+
+  async finalizeClaimWithColor(): Promise<void> {
     const p = this.confirmingParticipant();
     const table = this.previewTable();
-    if (!p || !table) return;
+    if (!p || !table || this.selectedColor() === null) return;
     this.isJoining.set(true);
     this.joinError.set(null);
     try {
-      // Se está trocando de perfil, unclaim o assento atual primeiro
       if (this.isSwitchingProfile()) {
         await this.tableService.unclaimSeat();
       }
-      await this.tableService.claimSeat(table.code, p.id);
+      await this.tableService.claimSeat(table.code, p.id, this.selectedColor()!);
       this.isSwitchingProfile.set(false);
       this.showJoinModal.set(false);
       this.router.navigate(['/table', table.code]);
@@ -232,16 +255,23 @@ export class Home implements OnInit {
 
   async submitNewParticipantJoin(): Promise<void> {
     const name = this.guestName().trim();
+    if (!name) return;
+    // Vai para seleção de cor antes de entrar
+    this.selectedColor.set(null);
+    this.joinStep.set('color');
+  }
+
+  async finalizeNewJoinWithColor(): Promise<void> {
+    const name = this.guestName().trim();
     const table = this.previewTable();
-    if (!name || !table) return;
+    if (!name || !table || this.selectedColor() === null) return;
     this.isJoining.set(true);
     this.joinError.set(null);
     try {
-      // Se está trocando de perfil, unclaim o assento atual primeiro
       if (this.isSwitchingProfile()) {
         await this.tableService.unclaimSeat();
       }
-      await this.tableService.joinTableAsNew(table.code, name);
+      await this.tableService.joinTableAsNew(table.code, name, this.selectedColor()!);
       this.isSwitchingProfile.set(false);
       this.showJoinModal.set(false);
       this.router.navigate(['/table', table.code]);

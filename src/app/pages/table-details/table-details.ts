@@ -337,7 +337,7 @@ export class TableDetails implements OnInit, OnDestroy {
   openEditItem(item: GroupedItem): void {
     this.editingItem.set(item);
     this.editName.set(item.name);
-    this.editPriceRaw.set((item.priceCents / 100).toFixed(2).replace('.', ','));
+    this.editPriceRaw.set(this.formatPriceInput((item.priceCents / 100).toFixed(2).replace('.', '')));
     this.editQuantity.set(item.quantity);
     this.editConsumerIds.set([...item.consumedByIds]);
     this.showEditModal.set(true);
@@ -354,11 +354,26 @@ export class TableDetails implements OnInit, OnDestroy {
     return this.editConsumerIds().includes(id);
   }
 
+  formatPriceInput(rawValue: string): string {
+    // Remove tudo que não é dígito
+    const digits = rawValue.replace(/\D/g, '');
+    if (!digits) return 'R$ 0,00';
+    // Trata os últimos 2 dígitos como centavos
+    const cents = parseInt(digits, 10);
+    const reais = Math.floor(cents / 100);
+    const centsPart = (cents % 100).toString().padStart(2, '0');
+    return `R$ ${reais.toLocaleString('pt-BR')},${centsPart}`;
+  }
+
+  onEditPriceInput(rawValue: string): void {
+    this.editPriceRaw.set(this.formatPriceInput(rawValue));
+  }
+
   editPriceCents = computed(() => {
     const cleaned = this.editPriceRaw()
-      .replace(/[^\d,\.]/g, '').replace('.', '').replace(',', '.');
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : Math.round(parsed * 100);
+      .replace(/[^\d]/g, '');
+    const cents = parseInt(cleaned || '0', 10);
+    return cents;
   });
 
   canSaveEdit = computed(() =>
@@ -383,16 +398,12 @@ export class TableDetails implements OnInit, OnDestroy {
       const updates = {
         name:          this.editName().trim(),
         priceCents:    this.editPriceCents(),
+        quantity:      this.editQuantity(),
         consumedByIds: this.editConsumerIds(),
       };
 
-      // Para itens agrupados, atualiza cada um mantendo suas quantidades
       for (const sourceId of item.sourceIds) {
-        const originalItem = this.table()?.items.find(i => i.id === sourceId);
-        await this.tableService.updateItem(sourceId, {
-          ...updates,
-          quantity: originalItem?.quantity ?? 1,
-        });
+        await this.tableService.updateItem(sourceId, updates);
       }
     } catch {
       // erro silencioso
@@ -429,12 +440,13 @@ export class TableDetails implements OnInit, OnDestroy {
     return this.getParticipantById(id)?.name ?? 'Participante';
   }
 
-  getParticipantToneClass(participantId: string): string {
-    const list = this.table()?.participants ?? [];
-    const index = list.findIndex((p) => p.id === participantId);
-    const tones = ['tone-purple', 'tone-green', 'tone-red', 'tone-yellow'];
-    return tones[Math.max(0, index) % tones.length];
+  getParticipantColor(participantId: string): string {
+    const participant = this.table()?.participants.find(p => p.id === participantId);
+    return participant?.color ?? '#817CF7';
   }
+
+  // Mantido para compatibilidade com manage-avatar-circle que usa CSS class
+  getParticipantToneClass(_participantId: string): string { return ''; }
 
   // ─── Gerenciar participantes ──────────────────────────────────────────────
 
