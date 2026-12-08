@@ -154,6 +154,11 @@ export class App implements OnInit {
       this.touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
+    // Corrige viewport cortado após fechar teclado no iOS Safari
+    document.addEventListener('focusout', () => {
+      setTimeout(() => window.scrollTo({ top: window.scrollY }), 100);
+    });
+
     document.addEventListener('touchmove', (e) => {
       // Bloqueia scroll horizontal e pinch
       if (e.touches.length > 1) {

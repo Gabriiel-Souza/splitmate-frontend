@@ -68,7 +68,7 @@ export class SavedItems implements OnInit {
   openEdit(item: FavoriteItem): void {
     this.editingItem.set(item);
     this.editName.set(item.name);
-    this.editPriceRaw.set((item.priceCents / 100).toFixed(2).replace('.', ','));
+    this.editPriceRaw.set(this.formatPriceInput(item.priceCents.toString()));
   }
 
   closeEdit(): void {
@@ -94,10 +94,22 @@ export class SavedItems implements OnInit {
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
+  private formatPriceInput(rawValue: string): string {
+    const digits = rawValue.replace(/\D/g, '');
+    if (!digits) return 'R$ 0,00';
+    const cents = parseInt(digits, 10);
+    const reais = Math.floor(cents / 100);
+    const centsPart = (cents % 100).toString().padStart(2, '0');
+    return `R$ ${reais.toLocaleString('pt-BR')},${centsPart}`;
+  }
+
+  onPriceInput(raw: string): void {
+    this.editPriceRaw.set(this.formatPriceInput(raw));
+  }
+
   private parsePriceToCents(raw: string): number {
-    const cleaned = raw.replace(/[^\d,\.]/g, '').replace('.', '').replace(',', '.');
-    const parsed  = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : Math.round(parsed * 100);
+    const digits = raw.replace(/\D/g, '');
+    return parseInt(digits || '0', 10);
   }
 
   get editPriceCents(): number {

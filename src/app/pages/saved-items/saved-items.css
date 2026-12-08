@@ -4,7 +4,7 @@
 
 .saved-items-page {
   min-height: 100dvh;
-  background: var(--color-surface);
+  background: #F4F4F0;
   display: flex;
   flex-direction: column;
 }

@@ -52,10 +52,7 @@
             </div>
           </div>
           <div class="td-live-manage-col">
-            <span class="td-live-pill">
-              <span class="td-live-dot"></span>
-              AO VIVO
-            </span>
+            <img src="/assets/logo_large.svg" alt="SplitMate" class="td-hero-logo" />
             @if (isCurrentUserHost()) {
               <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
                 <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
@@ -98,9 +95,6 @@
           </span>
           <div class="td-total-right">
             <span class="td-total-value">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
-            @if (selectedFilterId() === 'all') {
-              <p class="td-total-avg">Média {{ tableService.formatCentsToBrl(averagePerPersonCents()) }}/pessoa</p>
-            }
           </div>
         </div>
       </section>

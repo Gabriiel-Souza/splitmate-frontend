@@ -113,16 +113,13 @@
           (input)="editName.set($any($event.target).value)" />
 
         <label class="field-label">Valor</label>
-        <div class="edit-price-box">
-          <span class="edit-price-prefix">R$</span>
-          <input
-            type="text"
-            inputmode="decimal"
-            class="pill-input edit-price-input"
-            placeholder="0,00"
-            [value]="editPriceRaw()"
-            (input)="editPriceRaw.set($any($event.target).value)" />
-        </div>
+        <input
+          type="tel"
+          inputmode="numeric"
+          class="pill-input"
+          placeholder="R$ 0,00"
+          [value]="editPriceRaw()"
+          (input)="onPriceInput($any($event.target).value)" />
 
         <div class="modal-actions">
           <button type="button" class="btn-pill" (click)="closeEdit()">

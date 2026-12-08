@@ -190,27 +190,10 @@
   color: rgba(62, 52, 217, 0.7);
 }
 
-.td-live-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: #D6FBD2;
-  color: #006e27;
-  border-radius: 999px;
-  padding: 0.25rem 0.75rem;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  flex-shrink: 0;
-  align-self: center;
-}
-
-.td-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #52D56A;
-  animation: tdPulse 1.5s ease-in-out infinite;
+.td-hero-logo {
+  height: 40px;
+  width: auto;
+  display: block;
 }
 
 @keyframes tdPulse {
