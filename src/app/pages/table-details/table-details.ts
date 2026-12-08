@@ -45,6 +45,8 @@ export class TableDetails implements OnInit, OnDestroy {
   showRemoveModal  = signal(false);
   itemToRemove     = signal<string[]>([]);
   showCloseModal   = signal(false);
+  pendingCloseForSelf = signal(false);
+  pendingNewHostId = signal<string | null>(null);
   showTransferHostModal = signal(false);
   showItemsWarningModal = signal(false);
 
@@ -79,7 +81,9 @@ export class TableDetails implements OnInit, OnDestroy {
   /** Participantes que podem receber o host (claimed e não é o usuário atual) */
   eligibleForHost = computed(() => {
     const myId = this.tableService.currentParticipantId();
-    return (this.table()?.participants ?? []).filter(p => p.claimed && p.id !== myId);
+    return (this.table()?.participants ?? []).filter(p =>
+      p.claimed && !p.hasPaid && p.id !== myId
+    );
   });
 
   private closedEffect = effect(() => {
@@ -251,6 +255,17 @@ export class TableDetails implements OnInit, OnDestroy {
     }
   }
 
+  openCloseMySelf(): void {
+    // Se há participantes elegíveis, precisa transferir o host antes
+    if (this.isCurrentUserHost() && this.eligibleForHost().length > 0) {
+      this.pendingCloseForSelf.set(true);
+      this.showTransferHostModal.set(true);
+      return;
+    }
+    this.pendingCloseForSelf.set(true);
+    this.showCloseModal.set(true);
+  }
+
   openCloseModal(): void {
     if (this.selectedFilterId() !== 'all' && this.isCurrentUserHost() && this.eligibleForHost().length > 0) {
       this.showTransferHostModal.set(true);
@@ -266,8 +281,15 @@ export class TableDetails implements OnInit, OnDestroy {
 
   async confirmTransferAndClose(newHostId: string): Promise<void> {
     this.showTransferHostModal.set(false);
-    await this.tableService.transferHost(newHostId);
-    this.showCloseModal.set(true);
+    if (this.pendingCloseForSelf()) {
+      // Só armazena o novo host — a transferência acontece ao confirmar no próximo modal
+      this.pendingNewHostId.set(newHostId);
+      this.showCloseModal.set(true);
+    } else {
+      // Fluxo "fechar para todos": transfere imediatamente e abre confirmação
+      await this.tableService.transferHost(newHostId);
+      this.showCloseModal.set(true);
+    }
   }
 
   ngOnDestroy(): void {
@@ -279,11 +301,26 @@ export class TableDetails implements OnInit, OnDestroy {
     this.showCloseModal.set(false);
     this.haptic.warning();
     const code = this.table()?.code;
+
+    // Se o host escolheu "Fechar Minha Parte", troca o filtro agora
+    if (this.pendingCloseForSelf()) {
+      this.pendingCloseForSelf.set(false);
+      const newHostId = this.pendingNewHostId();
+      this.pendingNewHostId.set(null);
+      if (newHostId) {
+        await this.tableService.transferHost(newHostId);
+      }
+      // Auto-paga ao confirmar fechar a própria parte
+      await this.tableService.payForSelf();
+      if (code) this.router.navigate(['/table', code, 'my-receipt'], { replaceUrl: true });
+      return;
+    }
+
     if (this.selectedFilterId() === 'all') {
-      // Host fecha a mesa para todos → socket tableClosed redireciona
       await this.tableService.closeTable();
     } else {
-      // Usuário fecha a própria parte → vai para my-receipt para revisar e confirmar
+      // Usuário fecha a própria parte → auto-paga e vai para my-receipt
+      await this.tableService.payForSelf();
       if (code) this.router.navigate(['/table', code, 'my-receipt'], { replaceUrl: true });
     }
   }

@@ -1,103 +1,92 @@
-<div class="my-receipt-page">
+<div class="mr-page">
 
   <main class="mr-main">
     @if (mySummary(); as ps) {
 
-      <!-- Banner informativo -->
-      @if (table()?.isClosed) {
-        <div class="mr-banner mr-banner-closed">
-          <span class="material-symbols-outlined icon-20">lock</span>
-          <div class="mr-banner-text">
-            <span>O anfitrião encerrou a comanda. Confira sua parte abaixo.</span>
-            @if (timeSinceClosed()) {
-              <span class="mr-nudge">Comanda encerrada {{ timeSinceClosed() }}</span>
+      <!-- Status Banner -->
+      <section class="mr-banner">
+        <div class="mr-banner-icon">
+          <span class="material-symbols-outlined" style="font-size:20px">lock</span>
+        </div>
+        <div class="mr-banner-texts">
+          <p class="mr-banner-title">
+            @if (table()?.isClosed) {
+              O anfitrião encerrou a comanda. Confira sua parte abaixo.
+            } @else {
+              Revise seus consumos e confirme seu pagamento.
             }
-          </div>
-        </div>
-      } @else {
-        <div class="mr-banner mr-banner-review">
-          <span class="material-symbols-outlined icon-20">receipt_long</span>
-          <span>Revise seus consumos e confirme seu pagamento.</span>
-        </div>
-      }
-
-      <!-- Recibo pessoal -->
-      <div class="mr-receipt-card">
-
-        <!-- Cabeçalho -->
-        <div class="mr-header">
-          <div class="mr-avatar">{{ myName().charAt(0).toUpperCase() }}</div>
-          <div class="mr-header-info">
-            <span class="mr-name">{{ myName() }}</span>
-            <span class="mr-venue">{{ table()?.venueName }}</span>
-            <span class="mr-date">{{ formattedDate() }}</span>
-          </div>
-        </div>
-
-        <div class="mr-divider-dashed"></div>
-
-        <!-- Lista de itens -->
-        <div class="mr-items">
-          @for (detail of ps.consumedItems; track detail.itemId) {
-            <div class="mr-item-row">
-              <div class="mr-item-left">
-                <span class="mr-item-qty">{{ getFraction(detail.itemId) }}</span>
-                <span class="mr-item-name">{{ detail.name }}</span>
-              </div>
-              <span class="mr-item-dots"></span>
-              <span class="mr-item-price">{{ tableService.formatCentsToBrl(detail.shareCents) }}</span>
-            </div>
-          } @empty {
-            <p class="mr-empty">Nenhum item consumido.</p>
+          </p>
+          @if (timeSinceClosed()) {
+            <p class="mr-banner-sub">Comanda encerrada {{ timeSinceClosed() }}</p>
           }
         </div>
+      </section>
 
-        <div class="mr-divider-dashed"></div>
+      <!-- Receipt Card -->
+      <section class="mr-card">
 
-        <!-- Taxas -->
-        @if (ps.serviceFeeCents > 0) {
-          <div class="mr-fee-row">
-            <span>Taxa de serviço (10%)</span>
-            <span>{{ tableService.formatCentsToBrl(ps.serviceFeeCents) }}</span>
+        <!-- Header -->
+        <div class="mr-card-header">
+          <div
+            class="mr-avatar"
+            [style.background]="myColor()">
+            {{ myName().charAt(0).toUpperCase() }}
           </div>
-        }
+          <div class="mr-card-info">
+            <h2 class="mr-name">{{ myName() }}</h2>
+            <p class="mr-venue">{{ table()?.venueName }} • Mesa #{{ table()?.code }}</p>
+            <p class="mr-date">{{ formattedDate() }}</p>
+          </div>
+        </div>
+
+        <div class="mr-dashed"></div>
+
+        <!-- Items -->
+        <ul class="mr-items">
+          @for (detail of ps.consumedItems; track detail.itemId) {
+            <li class="mr-item-row">
+              <span class="mr-item-qty">{{ getFraction(detail.itemId) }}</span>
+              <span class="mr-item-name">{{ detail.name }}</span>
+              <span class="mr-item-dots"></span>
+              <span class="mr-item-price">{{ tableService.formatCentsToBrl(detail.shareCents) }}</span>
+            </li>
+          } @empty {
+            <li class="mr-empty">Nenhum item consumido.</li>
+          }
+
+          @if (ps.serviceFeeCents > 0) {
+            <li class="mr-item-row mr-fee-row">
+              <span class="mr-fee-label">Taxa de Serviço (10%)</span>
+              <span class="mr-item-dots"></span>
+              <span class="mr-fee-price">{{ tableService.formatCentsToBrl(ps.serviceFeeCents) }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="mr-dashed"></div>
 
         <!-- Total -->
-        <div class="mr-total-row">
+        <div class="mr-total">
           <span class="mr-total-label">Meu Total</span>
           <span class="mr-total-value">{{ tableService.formatCentsToBrl(ps.totalCents) }}</span>
         </div>
 
-      </div>
+      </section>
 
-      <!-- CTAs -->
-      <div class="mr-actions">
-        @if (alreadyPaid()) {
-          <div class="mr-paid-badge">
-            <span class="material-symbols-outlined icon-20">check_circle</span>
-            Pagamento confirmado
-          </div>
-          <button type="button" class="mr-summary-btn" (click)="goToSummary()">
-            Ver resumo completo
-          </button>
-        } @else {
-          <button
-            type="button"
-            class="mr-pay-btn"
-            [disabled]="isPaying()"
-            (click)="markAsPaid()">
-            <span class="material-symbols-outlined icon-22">payments</span>
-            {{ isPaying() ? 'Registrando...' : 'Marcar como Pago' }}
-          </button>
-          <button type="button" class="mr-summary-btn" (click)="goToSummary()">
-            Ver resumo completo sem pagar
-          </button>
-        }
-      </div>
+      <!-- Actions -->
+      <section class="mr-actions">
+        <div class="mr-paid-badge">
+          <span class="material-symbols-outlined" style="font-size:20px">check_circle</span>
+          Pagamento confirmado
+        </div>
+        <button type="button" class="mr-secondary-btn" (click)="goToSummary()">
+          Ver resumo completo
+        </button>
+      </section>
 
     } @else {
       <div class="mr-loading">
-        <p class="text-secondary">Carregando seu recibo...</p>
+        <p>Carregando seu recibo...</p>
       </div>
     }
   </main>

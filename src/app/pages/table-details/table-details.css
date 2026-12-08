@@ -736,6 +736,32 @@
   background: linear-gradient(to bottom, transparent, #F4F4F0 35%);
 }
 
+.td-cta-footer-double {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.td-cta-btn-secondary {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0,0,0,0.15);
+  background: rgba(244,244,240,0.9);
+  color: #1b1b1c;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.td-cta-btn-secondary:active { transform: scale(0.98); }
+
 .td-cta-btn {
   width: 100%;
   height: 56px;
@@ -920,7 +946,12 @@
   font-size: 13px;
 }
 
-.close-modal-actions { padding: 1rem 1.5rem 1.5rem; }
+.close-modal-actions {
+  padding: 1rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
 
 /* ─── Manage Participants Modal ───────────────────────────────────────────── */
 

@@ -254,15 +254,23 @@
       </section>
 
       <!-- CTA -->
-      @if ((selectedFilterId() === 'all' && isCurrentUserHost()) || isViewingOwnPart()) {
+      @if (isCurrentUserHost() && selectedFilterId() === 'all') {
+        <!-- Host na view geral: Fechar Minha Parte como primário, Fechar para Todos como secundário -->
+        <div class="td-cta-footer td-cta-footer-double">
+          <button type="button" class="td-cta-btn" (click)="openCloseMySelf()">
+            <span class="material-symbols-outlined" style="font-size:19px">person</span>
+            <span>Fechar Minha Parte</span>
+          </button>
+          <button type="button" class="td-cta-btn-secondary" (click)="openCloseModal()">
+            <span class="material-symbols-outlined" style="font-size:17px">groups</span>
+            <span>Fechar para Todos</span>
+          </button>
+        </div>
+      } @else if (isViewingOwnPart()) {
         <div class="td-cta-footer">
           <button type="button" class="td-cta-btn" (click)="openCloseModal()">
             <span class="material-symbols-outlined" style="font-size:19px">payments</span>
-            @if (selectedFilterId() === 'all') {
-              <span>Fechar a Conta</span>
-            } @else {
-              <span>Fechar Minha Parte ({{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }})</span>
-            }
+            <span>Fechar Minha Parte ({{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }})</span>
           </button>
         </div>
       }
@@ -373,10 +381,10 @@
 
       <!-- Modal: Fechar conta -->
       @if (showCloseModal()) {
-        <div class="modal-backdrop" (click)="showCloseModal.set(false)">
+        <div class="modal-backdrop" (click)="showCloseModal.set(false); pendingCloseForSelf.set(false)">
           <div class="modal-card close-confirm-modal" (click)="$event.stopPropagation()">
             <div class="close-modal-header">
-              @if (isViewingOwnPart()) {
+              @if (isViewingOwnPart() || pendingCloseForSelf()) {
                 <span class="close-modal-label">SEU TOTAL:</span>
                 <span class="close-modal-amount">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
               } @else {
@@ -392,23 +400,23 @@
                 <span class="close-modal-row-value">{{ tableService.formatCentsToBrl(displayedGrandTotalCents()) }}</span>
               </div>
               <p class="close-modal-question">
-                @if (isViewingOwnPart()) { Confirmar fechamento da sua parte? }
+                @if (isViewingOwnPart() || pendingCloseForSelf()) { Confirmar fechamento da sua parte? }
                 @else { Confirmar fechamento da conta para todos? }
               </p>
-              @if (!isViewingOwnPart()) {
+              @if (!isViewingOwnPart() && !pendingCloseForSelf()) {
                 <p class="close-modal-hint">
                   <span class="material-symbols-outlined icon-14">info</span>
                   Todos os participantes serão notificados.
                 </p>
               }
-              @if (isCurrentUserHost() && !isViewingOwnPart() && currentTable.participants.length > 1) {
+              @if (isCurrentUserHost() && !isViewingOwnPart() && !pendingCloseForSelf() && currentTable.participants.length > 1) {
                 <p class="close-modal-warning">
                   <span class="material-symbols-outlined icon-14">warning</span>
                   Como anfitrião, isso fecha a conta para todos.
                 </p>
               }
               <div class="close-modal-actions">
-                <button type="button" class="btn-pill" (click)="showCloseModal.set(false)">✕ Não</button>
+                <button type="button" class="btn-pill" (click)="showCloseModal.set(false); pendingCloseForSelf.set(false)">✕ Não</button>
                 <button type="button" class="btn-pill btn-pill-primary" (click)="confirmClose()">✓ Sim</button>
               </div>
             </div>

@@ -220,7 +220,7 @@
           @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
           <div class="modal-actions">
             <button type="button" class="btn-pill" (click)="closeJoinModal()">Cancelar</button>
-            <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining()" (click)="lookupTableForJoin()">
+            <button type="button" class="btn-pill btn-pill-primary" [disabled]="isJoining() || joinCode().length < 4" (click)="lookupTableForJoin()">
               {{ isJoining() ? 'Buscando...' : 'Continuar' }}
             </button>
           </div>

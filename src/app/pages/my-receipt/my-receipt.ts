@@ -72,6 +72,11 @@ export class MyReceipt implements OnInit, OnDestroy {
 
   alreadyPaid = computed(() => this.mySummary()?.hasPaid ?? false);
 
+  myColor = computed(() => {
+    const id = this.myParticipantId();
+    return this.table()?.participants.find(p => p.id === id)?.color ?? '#817CF7';
+  });
+
   formattedDate = computed(() => {
     const now = new Date();
     const wd = now.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
