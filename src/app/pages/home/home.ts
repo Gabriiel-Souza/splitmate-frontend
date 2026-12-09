@@ -127,6 +127,12 @@ export class Home implements OnInit {
     this.openJoinModal();
   }
 
+  leaveTableNow(): void {
+    this.tableService.leaveCurrentTable();
+  }
+
+  showLeaveConfirmModal = signal(false);
+
   async switchProfile(): Promise<void> {
     const table = this.tableService.currentTable();
     if (!table) return;

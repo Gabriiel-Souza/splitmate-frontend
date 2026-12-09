@@ -206,6 +206,11 @@ body {
   background-color: #F4F4F0;
 }
 
+/* Bloqueia scroll de fundo quando qualquer modal está aberta */
+body:has(.modal-backdrop) {
+  overflow: hidden;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: var(--font-weight-bold);
@@ -642,6 +647,12 @@ input, textarea, select {
   justify-content: center;
   padding: 1.25rem;
   z-index: 50;
+  touch-action: none;       /* impede scroll passar para o fundo */
+  overscroll-behavior: none;
+}
+
+.modal-card {
+  touch-action: pan-y;      /* permite scroll dentro do card */
 }
 
 .modal-card {

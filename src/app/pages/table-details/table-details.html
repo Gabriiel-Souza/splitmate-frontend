@@ -58,8 +58,7 @@
 
         <!-- Avatars row -->
         <div class="td-hero-avatars-row">
-          <div class="td-hero-avatars">
-            @for (person of currentTable.participants.slice(0, 4); track person.id) {
+          <div class="td-hero-avatars">            @for (person of currentTable.participants.slice(0, 4); track person.id) {
               <div
                 class="td-hero-avatar"
                 [style.background]="getParticipantColor(person.id)"
@@ -81,9 +80,6 @@
               </button>
             }
           </div>
-          <p class="td-hero-names">
-            {{ currentTable.participants.slice(0, 3).map(p => p.name.split(' ')[0]).join(', ') }}{{ currentTable.participants.length > 3 ? '...' : '' }}
-          </p>
         </div>
 
         <!-- Inner total card -->
@@ -491,7 +487,7 @@
         </button>
       </div>
       <p class="manage-participants-hint">
-        Gerencie os participantes da mesa.
+        Gerencie os participantes da mesa
       </p>
       <ul class="manage-participants-list">
         @for (person of (table()?.participants ?? []); track person.id) {
@@ -511,7 +507,19 @@
               </div>
             </div>
             @if (!person.isHost) {
-              @if (confirmRemoveId() === person.id) {
+                @if (confirmTransferId() === person.id) {
+                    <div class="manage-confirm-inline">
+                      <span class="manage-confirm-label">Passar host?</span>
+                      <button type="button" class="manage-confirm-cancel" (click)="confirmTransferId.set(null)">Não</button>
+                      <button type="button" class="manage-confirm-ok" (click)="transferHostFromModal(person.id); confirmTransferId.set(null)">Sim</button>
+                    </div>
+                  } @else if (confirmUnclaimId() === person.id) {
+                    <div class="manage-confirm-inline">
+                      <span class="manage-confirm-label">Desreivindicar?</span>
+                      <button type="button" class="manage-confirm-cancel" (click)="confirmUnclaimId.set(null)">Não</button>
+                      <button type="button" class="manage-confirm-ok" (click)="unclaimParticipantFromModal(person.id); confirmUnclaimId.set(null)">Sim</button>
+                    </div>
+                  } @else if (confirmRemoveId() === person.id) {
                 <div class="manage-confirm-inline">
                   <span class="manage-confirm-label">Remover?</span>
                   <button type="button" class="manage-confirm-cancel" (click)="cancelConfirmRemove()">Não</button>
@@ -522,15 +530,15 @@
               } @else {
                 <div class="manage-actions-row">
                   @if (person.claimed && !person.hasPaid) {
-                    <button type="button" class="manage-action-btn manage-action-host" title="Transferir anfitrião" (click)="transferHostFromModal(person.id)">
+                    <button type="button" class="manage-action-btn manage-action-host" title="Transferir anfitrião" (click)="confirmTransferId.set(person.id)">
                       <span class="material-symbols-outlined" style="font-size:17px">crown</span>
                     </button>
-                    <button type="button" class="manage-action-btn manage-action-unclaim" title="Desreivindicar assento" (click)="unclaimParticipantFromModal(person.id)">
+                    <button type="button" class="manage-action-btn manage-action-unclaim" title="Desreivindicar assento" (click)="confirmUnclaimId.set(person.id)">
                       <span class="material-symbols-outlined" style="font-size:17px">lock_open</span>
                     </button>
                   }
                   <button type="button" class="manage-remove-btn" (click)="askConfirmRemove(person.id)">
-                    <span class="material-symbols-outlined">person_remove</span>
+                    <span class="material-symbols-outlined" style="font-size:20px">person_remove</span>
                   </button>
                 </div>
               }

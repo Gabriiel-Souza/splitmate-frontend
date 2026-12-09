@@ -61,7 +61,9 @@ export class TableDetails implements OnInit, OnDestroy {
 
   // ─── Gerenciar participantes ──────────────────────────────────────────────
   showManageParticipantsModal = signal(false);
-  confirmRemoveId             = signal<string | null>(null);
+  confirmRemoveId       = signal<string | null>(null);
+  confirmTransferId     = signal<string | null>(null);
+  confirmUnclaimId      = signal<string | null>(null);
   isRemovingParticipant       = signal(false);
 
   /** Participantes sem nenhum item atribuído (claimed ou não) */
@@ -108,6 +110,17 @@ export class TableDetails implements OnInit, OnDestroy {
     if (this.tableService.wasUnclaimedFromTable()) {
       this.tableService.wasUnclaimedFromTable.set(false);
       this.notification.show('Seu assento foi liberado. Escolha outro perfil.', 'swap_horiz', 4000);
+      this.router.navigate(['/'], { replaceUrl: true });
+    }
+  }, { allowSignalWrites: true });
+
+  private _guardReady = false;
+
+  // Guard: sem perfil na mesa, volta para home (com delay para evitar race condition)
+  private noProfileEffect = effect(() => {
+    const table = this.tableService.currentTable();
+    const myId = this.tableService.currentParticipantId();
+    if (this._guardReady && table && !myId) {
       this.router.navigate(['/'], { replaceUrl: true });
     }
   }, { allowSignalWrites: true });
@@ -214,6 +227,8 @@ export class TableDetails implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    // Ativa o guard após a sessão estar carregada
+    setTimeout(() => { this._guardReady = true; }, 500);
     this.route.paramMap.subscribe(async (params) => {
       const code = params.get('code');
       if (!code) {
@@ -304,6 +319,7 @@ export class TableDetails implements OnInit, OnDestroy {
     this.closedEffect.destroy();
     this.removedEffect.destroy();
     this.unclaimedEffect.destroy();
+    this.noProfileEffect.destroy();
   }
 
   async confirmClose(): Promise<void> {

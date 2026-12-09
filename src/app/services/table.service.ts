@@ -235,8 +235,8 @@ export class TableService {
         )
       );
 
+      this.currentParticipantId.set(participantId);  // set BEFORE currentTable to avoid guard race
       this.currentTable.set(table);
-      this.currentParticipantId.set(participantId);
       this.persistSession(normalizedCode, participantId);
       this.socket.emit('joinTable', normalizedCode);
       return table;
@@ -294,8 +294,8 @@ export class TableService {
       const added = table.participants[table.participants.length - 1];
       const addedId = added?.id ?? null;
 
+      this.currentParticipantId.set(addedId);  // set BEFORE currentTable
       this.currentTable.set(table);
-      this.currentParticipantId.set(addedId);
       this.persistSession(normalizedCode, addedId);
       this.socket.emit('joinTable', normalizedCode);
       return table;

@@ -98,10 +98,22 @@
         </div>
 
         <!-- CTA -->
-        <button type="button" class="roda-cta-btn" (click)="openActiveTable()">
-          <span>Ver o que estão pedindo</span>
-          <span class="material-symbols-outlined" style="font-size:20px;color:#FFD600">receipt_long</span>
-        </button>
+        @if (tableService.currentParticipantId()) {
+          <button type="button" class="roda-cta-btn" (click)="openActiveTable()">
+            <span>Ver o que estão pedindo</span>
+            <span class="material-symbols-outlined" style="font-size:20px;color:#FFD600">receipt_long</span>
+          </button>
+        } @else {
+          <div class="roda-no-profile-actions">
+            <button type="button" class="roda-cta-btn" (click)="switchProfile()">
+              <span class="material-symbols-outlined" style="font-size:18px">swap_horiz</span>
+              <span>Escolher meu perfil</span>
+            </button>
+            <button type="button" class="roda-leave-btn" (click)="showLeaveConfirmModal.set(true)">
+              <span class="material-symbols-outlined" style="font-size:18px">logout</span>
+            </button>
+          </div>
+        }
 
       </div>
     }
@@ -349,5 +361,20 @@
       </div>
     </div>
   }
+
+
+<!-- Modal: confirmação de sair da mesa -->
+@if (showLeaveConfirmModal()) {
+  <div class="modal-backdrop" (click)="showLeaveConfirmModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2 class="modal-title">Sair da mesa?</h2>
+      <p class="modal-subtitle">Você sairá da mesa e precisará entrar novamente com um código.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-pill" (click)="showLeaveConfirmModal.set(false)">Cancelar</button>
+        <button type="button" class="btn-pill btn-pill-danger" (click)="showLeaveConfirmModal.set(false); leaveTableNow()">Sair</button>
+      </div>
+    </div>
+  </div>
+}
 
 </div>
