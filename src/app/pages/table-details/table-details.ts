@@ -104,6 +104,14 @@ export class TableDetails implements OnInit, OnDestroy {
     }
   }, { allowSignalWrites: true });
 
+  private unclaimedEffect = effect(() => {
+    if (this.tableService.wasUnclaimedFromTable()) {
+      this.tableService.wasUnclaimedFromTable.set(false);
+      this.notification.show('Seu assento foi liberado. Escolha outro perfil.', 'swap_horiz', 4000);
+      this.router.navigate(['/'], { replaceUrl: true });
+    }
+  }, { allowSignalWrites: true });
+
   requestRemoveItem(sourceIds: string[]): void {
     this.itemToRemove.set(sourceIds);
     this.showRemoveModal.set(true);
@@ -295,6 +303,7 @@ export class TableDetails implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.closedEffect.destroy();
     this.removedEffect.destroy();
+    this.unclaimedEffect.destroy();
   }
 
   async confirmClose(): Promise<void> {
@@ -486,6 +495,17 @@ export class TableDetails implements OnInit, OnDestroy {
   getParticipantToneClass(_participantId: string): string { return ''; }
 
   // ─── Gerenciar participantes ──────────────────────────────────────────────
+
+  async transferHostFromModal(newHostId: string): Promise<void> {
+    this.haptic.medium();
+    await this.tableService.transferHost(newHostId);
+    this.closeManageParticipants();
+  }
+
+  async unclaimParticipantFromModal(participantId: string): Promise<void> {
+    this.haptic.light();
+    await this.tableService.unclaimParticipantById(participantId);
+  }
 
   openManageParticipants(): void {
     this.showManageParticipantsModal.set(true);

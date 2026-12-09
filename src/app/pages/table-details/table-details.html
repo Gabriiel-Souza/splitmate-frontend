@@ -53,18 +53,13 @@
           </div>
           <div class="td-live-manage-col">
             <img src="/assets/logo_large.svg" alt="SplitMate" class="td-hero-logo" />
-            @if (isCurrentUserHost()) {
-              <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
-                <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
-              </button>
-            }
           </div>
         </div>
 
         <!-- Avatars row -->
         <div class="td-hero-avatars-row">
           <div class="td-hero-avatars">
-            @for (person of currentTable.participants.slice(0, 5); track person.id) {
+            @for (person of currentTable.participants.slice(0, 4); track person.id) {
               <div
                 class="td-hero-avatar"
                 [style.background]="getParticipantColor(person.id)"
@@ -75,10 +70,15 @@
                 }
               </div>
             }
-            @if (currentTable.participants.length > 5) {
+            @if (currentTable.participants.length > 4) {
               <div class="td-hero-avatar td-hero-avatar-more">
-                +{{ currentTable.participants.length - 5 }}
+                +{{ currentTable.participants.length - 4 }}
               </div>
+            }
+            @if (isCurrentUserHost()) {
+              <button type="button" class="td-manage-btn" (click)="openManageParticipants()">
+                <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
+              </button>
             }
           </div>
           <p class="td-hero-names">
@@ -491,7 +491,7 @@
         </button>
       </div>
       <p class="manage-participants-hint">
-        Apenas o anfitrião pode remover participantes. Os itens atribuídos a eles ficarão sem dono.
+        Gerencie os participantes da mesa.
       </p>
       <ul class="manage-participants-list">
         @for (person of (table()?.participants ?? []); track person.id) {
@@ -504,6 +504,7 @@
                 <span class="manage-participant-name">{{ person.name }}</span>
                 <span class="manage-participant-status">
                   @if (person.isHost) { Anfitrião }
+                  @else if (person.hasPaid) { Pagou }
                   @else if (person.claimed) { Na sala }
                   @else { Na lista }
                 </span>
@@ -519,9 +520,19 @@
                   </button>
                 </div>
               } @else {
-                <button type="button" class="manage-remove-btn" (click)="askConfirmRemove(person.id)">
-                  <span class="material-symbols-outlined">person_remove</span>
-                </button>
+                <div class="manage-actions-row">
+                  @if (person.claimed && !person.hasPaid) {
+                    <button type="button" class="manage-action-btn manage-action-host" title="Transferir anfitrião" (click)="transferHostFromModal(person.id)">
+                      <span class="material-symbols-outlined" style="font-size:17px">crown</span>
+                    </button>
+                    <button type="button" class="manage-action-btn manage-action-unclaim" title="Desreivindicar assento" (click)="unclaimParticipantFromModal(person.id)">
+                      <span class="material-symbols-outlined" style="font-size:17px">lock_open</span>
+                    </button>
+                  }
+                  <button type="button" class="manage-remove-btn" (click)="askConfirmRemove(person.id)">
+                    <span class="material-symbols-outlined">person_remove</span>
+                  </button>
+                </div>
               }
             }
           </li>

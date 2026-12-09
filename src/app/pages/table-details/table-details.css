@@ -1054,6 +1054,32 @@
 
 .manage-remove-btn:hover { background: #ffdad6; color: #ba1a1a; }
 
+.manage-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.manage-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.manage-action-host    { color: #cc9900; }
+.manage-action-host:hover    { background: rgba(255,214,0,0.15); }
+.manage-action-unclaim { color: #5852F2; }
+.manage-action-unclaim:hover { background: #E2DFFF; }
+
 .manage-confirm-inline {
   display: flex;
   align-items: center;

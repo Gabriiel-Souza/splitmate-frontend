@@ -28,6 +28,7 @@ export class TableService {
   tableClosedCode   = signal<string | null>(null);
   tableReopenedCode = signal<string | null>(null);
   wasRemovedFromTable = signal(false);
+  wasUnclaimedFromTable = signal(false);
 
   currentParticipant = computed(() => {
     const table = this.currentTable();
@@ -123,6 +124,14 @@ export class TableService {
     this.socket.on('participantRemoved', (payload: { participantId: string }) => {
       if (payload.participantId === this.currentParticipantId()) {
         this.wasRemovedFromTable.set(true);
+      }
+    });
+
+    this.socket.on('participantUnclaimed', (payload: { participantId: string }) => {
+      if (payload.participantId === this.currentParticipantId()) {
+        this.wasUnclaimedFromTable.set(true);
+        this.currentParticipantId.set(null);
+        sessionStorage.removeItem(this.storageParticipantKey);
       }
     });
   }
@@ -359,6 +368,14 @@ export class TableService {
       );
       this.currentTable.set(fresh);
     } catch { /* mantém o estado atual */ }
+  }
+
+  async unclaimParticipantById(participantId: string): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    await firstValueFrom(
+      this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/unclaim`, {})
+    );
   }
 
   async removeParticipant(participantId: string): Promise<void> {
