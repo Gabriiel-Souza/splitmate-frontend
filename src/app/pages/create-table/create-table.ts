@@ -20,7 +20,6 @@ export class CreateTable implements OnInit {
 
   creatorName = signal('');
   venueName = signal('');
-  venuePhotoPreview = signal<string | null>(null);
 
   activeTab = signal<'all' | 'added'>('all');
   searchTerm = signal('');
@@ -80,18 +79,6 @@ export class CreateTable implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/']);
-  }
-
-  onPhotoSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.venuePhotoPreview.set(reader.result as string);
-    };
-    reader.readAsDataURL(file);
   }
 
   switchTab(tab: 'all' | 'added'): void {

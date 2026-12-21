@@ -18,22 +18,6 @@
 
     <!-- Hero Section -->
     <section class="ct-hero-card">
-      <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
-
-      <!-- Photo Button -->
-      <div class="ct-photo-wrap">
-        <button type="button" class="ct-photo-btn" (click)="photoInput.click()">
-          @if (venuePhotoPreview(); as preview) {
-            <img class="ct-photo-preview" alt="Foto do local" [src]="preview" />
-          } @else {
-            <span class="material-symbols-outlined ct-camera-icon">photo_camera</span>
-            <span class="ct-photo-label">Foto</span>
-          }
-        </button>
-        <div class="ct-photo-plus" (click)="photoInput.click()">
-          <span class="material-symbols-outlined" style="font-size:16px">add</span>
-        </div>
-      </div>
 
       <!-- Venue Name -->
       <div class="ct-venue-name-row">
