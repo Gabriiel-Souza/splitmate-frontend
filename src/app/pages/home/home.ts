@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { Table } from '../../models/table.models';
 import { TableService } from '../../services/table.service';
+import { HistoryService, TableHistoryEntry } from '../../services/history.service';
 
 @Component({
   selector: 'app-home',
@@ -11,6 +12,7 @@ import { TableService } from '../../services/table.service';
 export class Home implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
+  historyService = inject(HistoryService);
 
   creatorName = signal('');
 
@@ -285,6 +287,30 @@ export class Home implements OnInit {
       this.joinError.set('Não foi possível entrar. Tente novamente.');
     } finally {
       this.isJoining.set(false);
+    }
+  }
+
+  // ─── Histórico ─────────────────────────────────────────────────────────────
+
+  formatHistoryDate(isoDate: string): string {
+    const date = new Date(isoDate);
+    const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const day = days[date.getDay()];
+    const dayNum = date.getDate().toString().padStart(2, '0');
+    const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const month = months[date.getMonth()];
+    return `${day}, ${dayNum} ${month}`;
+  }
+
+  async openHistoryEntry(entry: TableHistoryEntry): Promise<void> {
+    try {
+      const table = await this.tableService.fetchTablePreview(entry.code);
+      if (table) {
+        this.router.navigate(['/table', entry.code, 'summary']);
+      }
+    } catch {
+      // Mesa não existe mais no banco, remove do histórico
+      this.historyService.removeEntry(entry.code);
     }
   }
 }

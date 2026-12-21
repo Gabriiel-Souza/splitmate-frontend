@@ -146,23 +146,53 @@
       </div>
     </div>
 
-    <!-- Memórias de Rolês -->
-    <div class="memories-section">
-      <div class="memories-header">
-        <h3 class="memories-title">Memórias de Rolês</h3>
-        <button type="button" class="memories-ver-btn">Ver tudo</button>
+    <!-- Histórico de Mesas -->
+    <div class="history-section">
+      <div class="history-header">
+        <h3 class="history-title">Histórico</h3>
+        @if (historyService.history().length > 5) {
+          <button type="button" class="history-ver-btn">Ver tudo</button>
+        }
       </div>
-      <span class="memories-sub">Histórico das mesas divididas em harmonia</span>
+      <span class="history-sub">Suas mesas finalizadas</span>
 
-      <div class="timeline-empty-wrap">
-        <div class="empty-state-dashed">
-          <div class="empty-state-icon-circle">
-            <span class="material-symbols-outlined" style="font-size:28px;color:var(--dp-purple)">receipt_long</span>
-          </div>
-          <span class="empty-state-title">Nenhuma memória por aqui</span>
-          <span class="empty-state-sub">Suas contas finalizadas aparecerão nesta linha do tempo.</span>
+      @if (historyService.history().length > 0) {
+        <div class="history-timeline">
+          @for (entry of historyService.history().slice(0, 5); track entry.code) {
+            <div class="history-entry" (click)="openHistoryEntry(entry)">
+              <div class="history-timeline-dot"></div>
+              <div class="history-card">
+                <div class="history-card-top">
+                  <div class="history-card-info">
+                    <span class="history-date">{{ formatHistoryDate(entry.date) }}</span>
+                    <h4 class="history-venue">{{ entry.venueName }}</h4>
+                  </div>
+                  <div class="history-card-right">
+                    <span class="history-total">{{ tableService.formatCentsToBrl(entry.totalCents) }}</span>
+                    <span class="history-badge">Finalizado <span class="material-symbols-outlined" style="font-size:12px">check</span></span>
+                  </div>
+                </div>
+                <div class="history-card-bottom">
+                  <span class="history-participants">
+                    <span class="material-symbols-outlined" style="font-size:14px">group</span>
+                    {{ entry.participantCount }} pessoas
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
         </div>
-      </div>
+      } @else {
+        <div class="timeline-empty-wrap">
+          <div class="empty-state-dashed">
+            <div class="empty-state-icon-circle">
+              <span class="material-symbols-outlined" style="font-size:28px;color:var(--dp-purple)">receipt_long</span>
+            </div>
+            <span class="empty-state-title">Nenhuma mesa finalizada</span>
+            <span class="empty-state-sub">Suas contas finalizadas aparecerão aqui.</span>
+          </div>
+        </div>
+      }
     </div>
 
   </main>

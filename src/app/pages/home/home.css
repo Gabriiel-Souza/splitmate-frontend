@@ -638,6 +638,177 @@
   flex-shrink: 0;
 }
 
+/* ─── Histórico de Mesas ──────────────────────────────────────────────────── */
+
+.history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.history-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--dp-black);
+  margin: 0;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.history-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dp-secondary);
+  margin-top: 2px;
+  margin-bottom: 0.75rem;
+  display: block;
+  line-height: 1.3;
+}
+
+.history-ver-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dp-coral);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Timeline */
+.history-timeline {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.history-timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: #E5E5E5;
+  border-radius: 1px;
+}
+
+.history-entry {
+  position: relative;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+}
+
+.history-entry:last-child { margin-bottom: 0; }
+
+.history-timeline-dot {
+  position: absolute;
+  left: -1.25rem;
+  top: 1rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dp-yellow);
+  border: 2px solid #F4F4F0;
+  transform: translateX(-1px);
+}
+
+.history-card {
+  background: var(--dp-white);
+  border-radius: 1rem;
+  padding: 0.875rem 1rem;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.history-entry:active .history-card {
+  transform: scale(0.98);
+}
+
+.history-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.history-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dp-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.history-venue {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--dp-black);
+  margin: 2px 0 0 0;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.history-total {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--dp-black);
+}
+
+.history-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #E8F5E9;
+  color: #2E7D32;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.history-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #F0F0F0;
+}
+
+.history-participants {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dp-muted);
+}
+
 /* Timeline */
 .timeline {
   position: relative;

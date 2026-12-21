@@ -6,12 +6,14 @@ import { io, Socket } from 'socket.io-client';
 import { firstValueFrom } from 'rxjs';
 import { Table, TableSummary, TableUpdatePayload } from '../models/table.models';
 import { environment } from '../../environments/environment';
+import { HistoryService } from './history.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TableService {
   private http = inject(HttpClient);
+  private historyService = inject(HistoryService);
   private readonly apiUrl = environment.apiUrl;
   private readonly socketUrl = environment.socketUrl;
   private readonly storageTableKey = 'splitmate_active_table_code';
@@ -113,6 +115,7 @@ export class TableService {
       this.currentTable.set(payload.table);
       this.tableSummary.set(payload.summary);
       this.tableClosedCode.set(payload.table.code);
+      this.saveToHistory(payload.table, payload.summary);
     });
 
     this.socket.on('tableReopened', (payload: TableUpdatePayload) => {
@@ -490,6 +493,20 @@ export class TableService {
     return (cents / 100).toLocaleString('pt-BR', {
       style: 'currency',
       currency: 'BRL',
+    });
+  }
+
+  private saveToHistory(table: Table, summary: TableSummary): void {
+    const myId = this.currentParticipantId();
+    const me = table.participants.find(p => p.id === myId);
+    if (!me) return;
+
+    this.historyService.addEntry({
+      code: table.code,
+      venueName: table.venueName,
+      totalCents: summary.grandTotalCents,
+      participantName: me.name,
+      participantCount: table.participants.length,
     });
   }
 
