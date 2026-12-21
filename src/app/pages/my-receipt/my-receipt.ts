@@ -1,9 +1,10 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed, effect, ElementRef, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { NotificationService } from '../../services/notification.service';
 import { LoadingService } from '../../services/loading.service';
 import { HapticService } from '../../services/haptic.service';
+import html2canvas from 'html2canvas';
 
 @Component({
   selector: 'app-my-receipt',
@@ -11,6 +12,8 @@ import { HapticService } from '../../services/haptic.service';
   styleUrl: './my-receipt.css',
 })
 export class MyReceipt implements OnInit, OnDestroy {
+  @ViewChild('receiptContent') receiptContent!: ElementRef<HTMLElement>;
+  
   private router       = inject(Router);
   private route        = inject(ActivatedRoute);
   tableService         = inject(TableService);
@@ -162,5 +165,35 @@ export class MyReceipt implements OnInit, OnDestroy {
     if (!item) return '1x';
     const count = item.consumedByIds.length;
     return count > 1 ? `1/${count}x` : `${item.quantity}x`;
+  }
+
+  isSaving = signal(false);
+
+  async saveAsImage(): Promise<void> {
+    if (this.isSaving() || !this.receiptContent) return;
+    this.isSaving.set(true);
+    this.haptic.light();
+
+    try {
+      const element = this.receiptContent.nativeElement;
+      const canvas = await html2canvas(element, {
+        backgroundColor: '#F4F4F0',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+
+      const link = document.createElement('a');
+      link.download = `comanda-${this.table()?.venueName ?? 'splitmate'}-${this.myName()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      this.notification.show('Comanda salva! 📸');
+      this.haptic.success();
+    } catch {
+      this.notification.show('Erro ao salvar imagem.', 'error');
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 }

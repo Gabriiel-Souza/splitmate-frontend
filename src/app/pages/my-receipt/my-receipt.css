@@ -282,3 +282,47 @@
   padding: 3rem 1rem;
   color: #6F6F6F;
 }
+
+/* ─── Save Button ─────────────────────────────────────────────────────────── */
+
+.mr-receipt-content {
+  margin-top: 0;
+}
+
+.mr-receipt-content .mr-card {
+  width: 100%;
+}
+
+.mr-actions-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.mr-actions-row .mr-secondary-btn {
+  flex: 1;
+}
+
+.mr-save-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: none;
+  background: #5852F2;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.mr-save-btn:active {
+  transform: scale(0.95);
+}
+
+.mr-save-btn:disabled {
+  background: #A8A5E6;
+  cursor: not-allowed;
+}
