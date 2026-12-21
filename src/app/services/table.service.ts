@@ -29,6 +29,7 @@ export class TableService {
   tableReopenedCode = signal<string | null>(null);
   wasRemovedFromTable = signal(false);
   wasUnclaimedFromTable = signal(false);
+  tableDeletedSignal = signal(false);
 
   currentParticipant = computed(() => {
     const table = this.currentTable();
@@ -38,8 +39,8 @@ export class TableService {
   });
 
   constructor() {
-    if (typeof sessionStorage !== 'undefined') {
-      const savedParticipantId = sessionStorage.getItem(this.storageParticipantKey);
+    if (typeof localStorage !== 'undefined') {
+      const savedParticipantId = localStorage.getItem(this.storageParticipantKey);
       if (savedParticipantId) {
         this.currentParticipantId.set(savedParticipantId);
       }
@@ -56,18 +57,18 @@ export class TableService {
   }
 
   private persistSession(code: string | null, participantId: string | null): void {
-    if (typeof sessionStorage === 'undefined') return;
+    if (typeof localStorage === 'undefined') return;
 
     if (code) {
-      sessionStorage.setItem(this.storageTableKey, code);
+      localStorage.setItem(this.storageTableKey, code);
     } else {
-      sessionStorage.removeItem(this.storageTableKey);
+      localStorage.removeItem(this.storageTableKey);
     }
 
     if (participantId) {
-      sessionStorage.setItem(this.storageParticipantKey, participantId);
+      localStorage.setItem(this.storageParticipantKey, participantId);
     } else {
-      sessionStorage.removeItem(this.storageParticipantKey);
+      localStorage.removeItem(this.storageParticipantKey);
     }
   }
 
@@ -131,8 +132,13 @@ export class TableService {
       if (payload.participantId === this.currentParticipantId()) {
         this.wasUnclaimedFromTable.set(true);
         this.currentParticipantId.set(null);
-        sessionStorage.removeItem(this.storageParticipantKey);
+        localStorage.removeItem(this.storageParticipantKey);
       }
+    });
+
+    this.socket.on('tableDeleted', () => {
+      this.tableDeletedSignal.set(true);
+      this.leaveCurrentTable();
     });
   }
 
@@ -153,9 +159,9 @@ export class TableService {
   }
 
   async restoreActiveTable(): Promise<void> {
-    if (this.currentTable() || typeof sessionStorage === 'undefined') return;
+    if (this.currentTable() || typeof localStorage === 'undefined') return;
 
-    const savedCode = sessionStorage.getItem(this.storageTableKey);
+    const savedCode = localStorage.getItem(this.storageTableKey);
     if (!savedCode) return;
 
     try {
@@ -267,7 +273,7 @@ export class TableService {
       // Mesmo se falhar no backend, limpa a sessão localmente
     } finally {
       this.currentParticipantId.set(null);
-      sessionStorage.removeItem(this.storageParticipantKey);
+      localStorage.removeItem(this.storageParticipantKey);
       this.isLoading.set(false);
     }
   }
@@ -413,6 +419,14 @@ export class TableService {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  /** Deleta a mesa completamente */
+  async deleteTable(): Promise<void> {
+    const code = this.currentTable()?.code;
+    if (!code) return;
+    await firstValueFrom(this.http.delete(`${this.apiUrl}/tables/${code}`));
+    this.leaveCurrentTable();
   }
 
   /** Reabre a mesa fechada */

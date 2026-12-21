@@ -265,6 +265,24 @@
 
 .td-manage-btn:active { background: rgba(88,82,242,0.3); }
 
+.td-leave-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(186,26,26,0.1);
+  color: #ba1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 4px;
+  transition: background 0.15s;
+}
+
+.td-leave-btn:active { background: rgba(186,26,26,0.2); }
+
 .td-hero-names {
   font-size: 12px;
   font-weight: 600;
@@ -1179,4 +1197,89 @@
   height: 56px;
   border-radius: 999px;
   width: 100%;
+}
+
+/* ─── Host Leave Modal ────────────────────────────────────────────────────── */
+
+.host-leave-card {
+  max-width: 340px;
+}
+
+.host-leave-section {
+  margin-top: 0.75rem;
+}
+
+.host-leave-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.host-leave-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.host-leave-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--color-surface-container-low);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.host-leave-item:active {
+  background: var(--color-surface-container);
+}
+
+.host-leave-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.host-leave-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.host-leave-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.host-leave-divider::before,
+.host-leave-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-outline-variant);
+}
+
+.host-leave-delete {
+  width: 100%;
+  justify-content: center;
+  gap: 0.5rem;
 }

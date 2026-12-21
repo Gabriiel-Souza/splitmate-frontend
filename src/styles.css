@@ -586,6 +586,8 @@ input, textarea, select {
 }
 
 .btn-pill-danger:hover {
+  background: var(--color-red-30);
+  color: #ffffff;
   opacity: 0.9;
 }
 

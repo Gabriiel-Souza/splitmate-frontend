@@ -61,6 +61,8 @@ export class TableDetails implements OnInit, OnDestroy {
 
   // ─── Gerenciar participantes ──────────────────────────────────────────────
   showManageParticipantsModal = signal(false);
+  showLeaveTableModal         = signal(false);
+  showHostLeaveModal          = signal(false);
   confirmRemoveId       = signal<string | null>(null);
   confirmTransferId     = signal<string | null>(null);
   confirmUnclaimId      = signal<string | null>(null);
@@ -110,6 +112,14 @@ export class TableDetails implements OnInit, OnDestroy {
     if (this.tableService.wasUnclaimedFromTable()) {
       this.tableService.wasUnclaimedFromTable.set(false);
       this.notification.show('Seu assento foi liberado. Escolha outro perfil.', 'swap_horiz', 4000);
+      this.router.navigate(['/'], { replaceUrl: true });
+    }
+  }, { allowSignalWrites: true });
+
+  private tableDeletedEffect = effect(() => {
+    if (this.tableService.tableDeletedSignal()) {
+      this.tableService.tableDeletedSignal.set(false);
+      this.notification.show('A mesa foi encerrada pelo anfitrião', 'delete', 4000, '#E53935');
       this.router.navigate(['/'], { replaceUrl: true });
     }
   }, { allowSignalWrites: true });
@@ -227,6 +237,11 @@ export class TableDetails implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    // Reseta sinais de eventos para evitar falso positivo de sessão anterior
+    this.tableService.wasUnclaimedFromTable.set(false);
+    this.tableService.wasRemovedFromTable.set(false);
+    this.tableService.tableDeletedSignal.set(false);
+    
     // Ativa o guard após a sessão estar carregada
     setTimeout(() => { this._guardReady = true; }, 500);
     this.route.paramMap.subscribe(async (params) => {
@@ -319,6 +334,7 @@ export class TableDetails implements OnInit, OnDestroy {
     this.closedEffect.destroy();
     this.removedEffect.destroy();
     this.unclaimedEffect.destroy();
+    this.tableDeletedEffect.destroy();
     this.noProfileEffect.destroy();
   }
 
@@ -531,6 +547,33 @@ export class TableDetails implements OnInit, OnDestroy {
   closeManageParticipants(): void {
     this.showManageParticipantsModal.set(false);
     this.confirmRemoveId.set(null);
+  }
+
+  leaveTable(): void {
+    this.showLeaveTableModal.set(false);
+    this.tableService.leaveCurrentTable();
+    this.router.navigate(['/'], { replaceUrl: true });
+  }
+
+  handleLeaveClick(): void {
+    if (this.isCurrentUserHost()) {
+      this.showHostLeaveModal.set(true);
+    } else {
+      this.showLeaveTableModal.set(true);
+    }
+  }
+
+  async transferHostAndLeave(newHostId: string): Promise<void> {
+    this.showHostLeaveModal.set(false);
+    await this.tableService.transferHost(newHostId);
+    this.tableService.leaveCurrentTable();
+    this.router.navigate(['/'], { replaceUrl: true });
+  }
+
+  async deleteTableAndLeave(): Promise<void> {
+    this.showHostLeaveModal.set(false);
+    await this.tableService.deleteTable();
+    this.router.navigate(['/'], { replaceUrl: true });
   }
 
   askConfirmRemove(participantId: string): void {

@@ -102,6 +102,17 @@ import { NotificationService } from './services/notification.service';
       to { transform: rotate(360deg); }
     }
 
+    /* ── Button inline spinner ── */
+    .btn-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spinRing 0.8s linear infinite;
+    }
+
     /* ── Toast global ── */
     .global-toast {
       position: fixed;

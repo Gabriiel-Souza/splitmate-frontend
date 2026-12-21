@@ -79,6 +79,9 @@
                 <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span>
               </button>
             }
+            <button type="button" class="td-leave-btn" (click)="handleLeaveClick()">
+              <span class="material-symbols-outlined" style="font-size:18px">logout</span>
+            </button>
           </div>
         </div>
 
@@ -546,6 +549,64 @@
           </li>
         }
       </ul>
+    </div>
+  </div>
+}
+
+<!-- Modal: confirmação de sair da mesa -->
+@if (showLeaveTableModal()) {
+  <div class="modal-backdrop" (click)="showLeaveTableModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2 class="modal-title">Sair da mesa?</h2>
+      <p class="modal-subtitle">Você sairá da mesa e precisará entrar novamente com um código.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-pill" (click)="showLeaveTableModal.set(false)">Cancelar</button>
+        <button type="button" class="btn-pill btn-pill-danger" (click)="leaveTable()">Sair</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: host saindo da mesa -->
+@if (showHostLeaveModal()) {
+  <div class="modal-backdrop" (click)="showHostLeaveModal.set(false)">
+    <div class="modal-card host-leave-card" (click)="$event.stopPropagation()">
+      <div class="modal-header-row">
+        <h2 class="modal-title">Você é o anfitrião</h2>
+        <button type="button" class="modal-close-btn" (click)="showHostLeaveModal.set(false)">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p class="modal-subtitle">Para sair, transfira a liderança ou encerre a mesa para todos.</p>
+      
+      @if (table(); as t) {
+        @if (t.participants.length > 1) {
+          <div class="host-leave-section">
+            <span class="host-leave-label">Transferir liderança para:</span>
+            <ul class="host-leave-list">
+              @for (person of t.participants; track person.id) {
+                @if (!person.isHost && person.claimed) {
+                  <li class="host-leave-item" (click)="transferHostAndLeave(person.id)">
+                    <span class="host-leave-avatar" [style.background]="getParticipantColor(person.id)">
+                      {{ person.name.charAt(0).toUpperCase() }}
+                    </span>
+                    <span class="host-leave-name">{{ person.name }}</span>
+                    <span class="material-symbols-outlined" style="font-size:18px;color:#5852F2">chevron_right</span>
+                  </li>
+                }
+              }
+            </ul>
+          </div>
+          <div class="host-leave-divider">
+            <span>ou</span>
+          </div>
+        }
+      }
+      
+      <button type="button" class="btn-pill btn-pill-danger host-leave-delete" (click)="deleteTableAndLeave()">
+        <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+        Encerrar mesa para todos
+      </button>
     </div>
   </div>
 }
