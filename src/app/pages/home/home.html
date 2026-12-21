@@ -162,20 +162,33 @@
             <div class="history-entry" (click)="openHistoryEntry(entry)">
               <div class="history-timeline-dot"></div>
               <div class="history-card">
-                <div class="history-card-top">
-                  <div class="history-card-info">
+                <div class="history-card-header">
+                  <div class="history-card-left">
                     <span class="history-date">{{ formatHistoryDate(entry.date) }}</span>
                     <h4 class="history-venue">{{ entry.venueName }}</h4>
                   </div>
                   <div class="history-card-right">
-                    <span class="history-total">{{ tableService.formatCentsToBrl(entry.totalCents) }}</span>
-                    <span class="history-badge">Finalizado <span class="material-symbols-outlined" style="font-size:12px">check</span></span>
+                    <span class="history-total">{{ tableService.formatCentsToBrl(entry.myTotalCents || entry.totalCents) }}</span>
+                    <span class="history-badge-finished">Finalizado <span class="material-symbols-outlined" style="font-size:12px">check</span></span>
                   </div>
                 </div>
-                <div class="history-card-bottom">
-                  <span class="history-participants">
-                    <span class="material-symbols-outlined" style="font-size:14px">group</span>
-                    {{ entry.participantCount }} pessoas
+                <div class="history-card-footer">
+                  <div class="history-participants-row">
+                    <span class="history-com-label">Com:</span>
+                    <div class="history-avatars">
+                      @for (i of getAvatarSlots(entry.participantCount); track $index) {
+                        <div class="history-avatar-dot" [style.background]="getHistoryAvatarColor($index)">
+                          {{ getAvatarInitial(entry, $index) }}
+                        </div>
+                      }
+                      @if (entry.participantCount > 3) {
+                        <span class="history-avatar-more">+{{ entry.participantCount - 3 }}</span>
+                      }
+                    </div>
+                  </div>
+                  <span class="history-status">
+                    <span class="material-symbols-outlined" style="font-size:14px;color:#52D56A">check_circle</span>
+                    {{ entry.participantCount }} pagantes
                   </span>
                 </div>
               </div>

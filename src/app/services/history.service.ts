@@ -4,7 +4,8 @@ export interface TableHistoryEntry {
   code: string;
   venueName: string;
   date: string;              // ISO date
-  totalCents: number;
+  totalCents: number;        // Total da mesa
+  myTotalCents: number;      // Valor individual do participante
   participantName: string;
   participantCount: number;
 }

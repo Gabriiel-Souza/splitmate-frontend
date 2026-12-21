@@ -183,48 +183,43 @@ export class MyReceipt implements OnInit, OnDestroy {
         logging: false,
       });
 
-      const dataUrl = canvas.toDataURL('image/png');
+      // Converte para blob
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Falha ao gerar imagem')), 'image/png');
+      });
 
-      // Detecta iOS (Safari não suporta download de blob)
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const fileName = `comanda-${this.table()?.venueName ?? 'splitmate'}-${this.myName()}.png`;
 
-      if (isIOS) {
-        // No iOS, abre a imagem em nova aba para o usuário salvar via "Salvar Imagem"
-        const newTab = window.open();
-        if (newTab) {
-          newTab.document.write(`
-            <!DOCTYPE html>
-            <html>
-              <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>Comanda - ${this.table()?.venueName ?? 'SplitMate'}</title>
-                <style>
-                  body { margin: 0; padding: 16px; background: #F4F4F0; display: flex; flex-direction: column; align-items: center; font-family: system-ui; }
-                  img { max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-                  p { margin-top: 16px; color: #666; font-size: 14px; text-align: center; }
-                </style>
-              </head>
-              <body>
-                <img src="${dataUrl}" alt="Comanda"/>
-                <p>Segure a imagem para salvar</p>
-              </body>
-            </html>
-          `);
-          newTab.document.close();
+      // Tenta usar Web Share API (funciona no iOS)
+      if (navigator.share && navigator.canShare) {
+        const file = new File([blob], fileName, { type: 'image/png' });
+        const shareData = { files: [file] };
+        
+        if (navigator.canShare(shareData)) {
+          await navigator.share(shareData);
+          this.notification.show('Comanda salva! 📸');
+          this.haptic.success();
+          return;
         }
-        this.notification.show('Segure a imagem para salvar 📸');
-      } else {
-        // Em outros navegadores, usa download normal
-        const link = document.createElement('a');
-        link.download = `comanda-${this.table()?.venueName ?? 'splitmate'}-${this.myName()}.png`;
-        link.href = dataUrl;
-        link.click();
-        this.notification.show('Comanda salva! 📸');
       }
 
+      // Fallback: download direto (desktop e Android)
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      this.notification.show('Comanda salva! 📸');
       this.haptic.success();
-    } catch {
+    } catch (err: any) {
+      // Usuário cancelou o share - não é erro
+      if (err?.name === 'AbortError') {
+        return;
+      }
       this.notification.show('Erro ao salvar imagem.', 'error');
     } finally {
       this.isSaving.set(false);

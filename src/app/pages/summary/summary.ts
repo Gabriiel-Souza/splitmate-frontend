@@ -110,7 +110,7 @@ export class Summary implements OnInit {
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code');
     if (code) {
-      // Sempre recarrega para garantir dados atualizados (ex: após marcar como pago)
+      // Sempre recarrega para garantir dados atualizados
       this.tableService.loadTableByCode(code).catch(() => this.loadFailed.set(true));
     }
   }

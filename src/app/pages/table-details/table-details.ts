@@ -358,6 +358,8 @@ export class TableDetails implements OnInit, OnDestroy {
     }
 
     if (this.selectedFilterId() === 'all') {
+      // Host fechando para todos - marca como pago e fecha
+      await this.tableService.payForSelf();
       await this.tableService.closeTable();
     } else {
       // Usuário fecha a própria parte → auto-paga e vai para my-receipt

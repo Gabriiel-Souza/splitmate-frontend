@@ -501,10 +501,13 @@ export class TableService {
     const me = table.participants.find(p => p.id === myId);
     if (!me) return;
 
+    const mySummary = summary.participants.find(p => p.participantId === myId);
+
     this.historyService.addEntry({
       code: table.code,
       venueName: table.venueName,
       totalCents: summary.grandTotalCents,
+      myTotalCents: mySummary?.totalCents ?? 0,
       participantName: me.name,
       participantCount: table.participants.length,
     });

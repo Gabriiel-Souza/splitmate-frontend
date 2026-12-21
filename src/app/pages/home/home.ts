@@ -302,6 +302,26 @@ export class Home implements OnInit {
     return `${day}, ${dayNum} ${month}`;
   }
 
+  readonly historyAvatarColors = ['#817CF7', '#52D56A', '#FFD600', '#EB8C60', '#60B4EB'];
+
+  getHistoryAvatarColor(index: number): string {
+    return this.historyAvatarColors[index % this.historyAvatarColors.length];
+  }
+
+  getAvatarSlots(count: number): number[] {
+    return Array(Math.min(count, 3)).fill(0);
+  }
+
+  getAvatarInitial(entry: TableHistoryEntry, index: number): string {
+    // Por enquanto usa a inicial do participante salvo, depois podemos expandir
+    if (index === 0 && entry.participantName) {
+      return entry.participantName.charAt(0).toUpperCase();
+    }
+    // Para os outros, usa letras genéricas
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    return letters[index % letters.length];
+  }
+
   async openHistoryEntry(entry: TableHistoryEntry): Promise<void> {
     try {
       const table = await this.tableService.fetchTablePreview(entry.code);

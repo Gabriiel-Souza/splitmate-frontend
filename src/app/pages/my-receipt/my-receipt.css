@@ -4,7 +4,7 @@
 
 .mr-page {
   min-height: 100dvh;
-  background: #F8F8F8;
+  background: #F4F4F0;
   display: flex;
   flex-direction: column;
 }
@@ -260,7 +260,7 @@
   transition: background 0.15s;
 }
 
-.mr-secondary-btn:active { background: #F8F8F8; }
+.mr-secondary-btn:active { background: #F4F4F0; }
 
 .mr-paid-badge {
   display: flex;
