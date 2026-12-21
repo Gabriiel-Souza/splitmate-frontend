@@ -183,12 +183,46 @@ export class MyReceipt implements OnInit, OnDestroy {
         logging: false,
       });
 
-      const link = document.createElement('a');
-      link.download = `comanda-${this.table()?.venueName ?? 'splitmate'}-${this.myName()}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const dataUrl = canvas.toDataURL('image/png');
 
-      this.notification.show('Comanda salva! 📸');
+      // Detecta iOS (Safari não suporta download de blob)
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isIOS) {
+        // No iOS, abre a imagem em nova aba para o usuário salvar via "Salvar Imagem"
+        const newTab = window.open();
+        if (newTab) {
+          newTab.document.write(`
+            <!DOCTYPE html>
+            <html>
+              <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Comanda - ${this.table()?.venueName ?? 'SplitMate'}</title>
+                <style>
+                  body { margin: 0; padding: 16px; background: #F4F4F0; display: flex; flex-direction: column; align-items: center; font-family: system-ui; }
+                  img { max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+                  p { margin-top: 16px; color: #666; font-size: 14px; text-align: center; }
+                </style>
+              </head>
+              <body>
+                <img src="${dataUrl}" alt="Comanda"/>
+                <p>Segure a imagem para salvar</p>
+              </body>
+            </html>
+          `);
+          newTab.document.close();
+        }
+        this.notification.show('Segure a imagem para salvar 📸');
+      } else {
+        // Em outros navegadores, usa download normal
+        const link = document.createElement('a');
+        link.download = `comanda-${this.table()?.venueName ?? 'splitmate'}-${this.myName()}.png`;
+        link.href = dataUrl;
+        link.click();
+        this.notification.show('Comanda salva! 📸');
+      }
+
       this.haptic.success();
     } catch {
       this.notification.show('Erro ao salvar imagem.', 'error');
