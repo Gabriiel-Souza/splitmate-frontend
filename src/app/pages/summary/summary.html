@@ -143,17 +143,16 @@
 
   </main>
 
-  <!-- Modal: encerrar sessão quando todos pagam -->
+  <!-- Modal: todos pagaram -->
   @if (showEndSessionModal()) {
     <div class="modal-backdrop" (click)="showEndSessionModal.set(false)">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <h2 class="modal-title" style="text-align:center">🎉 Todos pagaram!</h2>
         <p class="modal-subtitle" style="text-align:center">
-          Todos os participantes confirmaram o pagamento. Deseja encerrar a sessão da mesa?
+          Todos os participantes confirmaram o pagamento.
         </p>
-        <div class="modal-actions">
-          <button type="button" class="btn-pill" (click)="showEndSessionModal.set(false)">Ficar aqui</button>
-          <button type="button" class="btn-pill btn-pill-primary" (click)="endSession()">Encerrar</button>
+        <div class="modal-actions" style="justify-content:center">
+          <button type="button" class="btn-pill btn-pill-primary" (click)="showEndSessionModal.set(false)">Confirmar</button>
         </div>
       </div>
     </div>
