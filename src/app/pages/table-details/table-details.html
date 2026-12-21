@@ -177,9 +177,6 @@
                     </span>
                   }
                 </div>
-                @if (selectedFilterId() !== 'all' && item.consumedByIds.length > 1) {
-                  <span class="td-share-quota">(sua cota: {{ tableService.formatCentsToBrl(getItemShareCents(item)) }})</span>
-                }
                 @if (item.consumedByIds.includes(tableService.currentParticipantId() ?? '')) {
                   <div class="td-item-actions">
                     <button type="button" class="td-item-action-btn" (click)="openEditItem(item)" aria-label="Editar">

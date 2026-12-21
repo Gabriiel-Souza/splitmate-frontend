@@ -119,6 +119,11 @@ export class Summary implements OnInit {
     return this.dotColors[index % this.dotColors.length];
   }
 
+  getParticipantColor(participantId: string): string {
+    const participant = this.table()?.participants.find(p => p.id === participantId);
+    return participant?.color ?? '#817CF7';
+  }
+
   isCurrentUser(participantId: string): boolean {
     return participantId === this.tableService.currentParticipantId();
   }
