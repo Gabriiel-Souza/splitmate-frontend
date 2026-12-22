@@ -43,7 +43,7 @@ import { NotificationService } from './services/notification.service';
     .global-loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(244, 244, 240, 0.95);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
