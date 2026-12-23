@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
 import { HapticService } from '../../services/haptic.service';
 import { NotificationService } from '../../services/notification.service';
+import { LoadingService } from '../../services/loading.service';
 import { Participant, Item } from '../../models/table.models';
 
 export interface GroupedItem {
@@ -25,6 +26,7 @@ export class TableDetails implements OnInit, OnDestroy {
   tableService     = inject(TableService);
   private haptic   = inject(HapticService);
   private notification = inject(NotificationService);
+  private loading  = inject(LoadingService);
   codeCopied = signal(false);
   filterMenuOpen = signal(false);
   selectedFilterId = signal<string>('all');
@@ -358,9 +360,11 @@ export class TableDetails implements OnInit, OnDestroy {
     }
 
     if (this.selectedFilterId() === 'all') {
-      // Host fechando para todos - marca como pago e fecha
-      await this.tableService.payForSelf();
-      await this.tableService.closeTable();
+      // Host fechando para todos - usa loading global
+      await this.loading.wrap(async () => {
+        await this.tableService.payForSelf();
+        await this.tableService.closeTable();
+      });
     } else {
       // Usuário fecha a própria parte → auto-paga e vai para my-receipt
       await this.tableService.payForSelf();
