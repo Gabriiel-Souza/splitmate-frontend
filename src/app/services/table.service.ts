@@ -518,6 +518,8 @@ export class TableService {
     const existing = this.currentTable();
     if (existing && existing.code === normalizedCode) {
       this.socket.emit('joinTable', normalizedCode);
+      // Busca summary atualizado mesmo se já tem a mesa
+      this.fetchSummary(normalizedCode);
       return existing;
     }
 
@@ -531,12 +533,25 @@ export class TableService {
       this.currentTable.set(table);
       this.persistSession(table.code, this.currentParticipantId());
       this.socket.emit('joinTable', table.code);
+      // Busca summary
+      this.fetchSummary(normalizedCode);
       return table;
     } catch (err) {
       this.errorMessage.set('Mesa não encontrada ou já encerrada.');
       throw err;
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  private async fetchSummary(code: string): Promise<void> {
+    try {
+      const summary = await firstValueFrom(
+        this.http.get<TableSummary>(`${this.apiUrl}/tables/${code}/summary`)
+      );
+      this.tableSummary.set(summary);
+    } catch {
+      // Ignora erro - summary será atualizado via socket
     }
   }
 }
