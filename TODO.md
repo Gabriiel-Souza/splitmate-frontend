@@ -192,6 +192,7 @@
 - [x] Ações destrutivas com confirmação obrigatória (steering)
 - [ ] Skeletons de carregamento
 - [x] Vibração haptic em ações importantes (mobile)
+- [ ] Corrigir card de convite (invite card) — texto muito quebrado em dispositivos móveis
 
 ### 6.2 Persistência Local
 - [x] Mesa ativa no sessionStorage
