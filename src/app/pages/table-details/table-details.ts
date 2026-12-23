@@ -561,9 +561,9 @@ export class TableDetails implements OnInit, OnDestroy {
     this.confirmRemoveId.set(null);
   }
 
-  leaveTable(): void {
+  async leaveTable(): Promise<void> {
     this.showLeaveTableModal.set(false);
-    this.tableService.leaveCurrentTable();
+    await this.tableService.leaveAndRemoveSelf();
     this.router.navigate(['/'], { replaceUrl: true });
   }
 

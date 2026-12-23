@@ -331,13 +331,11 @@ export class Home implements OnInit {
   }
 
   getAvatarInitial(entry: TableHistoryEntry, index: number): string {
-    // Por enquanto usa a inicial do participante salvo, depois podemos expandir
+    // Primeira bolinha: inicial do participante atual
     if (index === 0 && entry.participantName) {
       return entry.participantName.charAt(0).toUpperCase();
     }
-    // Para os outros, usa letras genéricas
-    const letters = ['A', 'B', 'C', 'D', 'E'];
-    return letters[index % letters.length];
+    return '';
   }
 
   async openHistoryEntry(entry: TableHistoryEntry): Promise<void> {

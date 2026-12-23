@@ -281,6 +281,27 @@ export class TableService {
     }
   }
 
+  /** Remove o próprio participante da mesa e limpa a sessão */
+  async leaveAndRemoveSelf(): Promise<void> {
+    const code = this.currentTable()?.code;
+    const participantId = this.currentParticipantId();
+    if (!code || !participantId) return;
+
+    try {
+      await firstValueFrom(
+        this.http.delete(`${this.apiUrl}/tables/${code}/participants/${participantId}`)
+      );
+    } catch {
+      // Mesmo se falhar, limpa localmente
+    } finally {
+      this.socket.emit('leaveTable', code.toUpperCase());
+      this.currentTable.set(null);
+      this.tableSummary.set(null);
+      this.currentParticipantId.set(null);
+      this.persistSession(null, null);
+    }
+  }
+
   async joinTableAsNew(code: string, participantName: string, color?: string): Promise<Table> {
     this.isLoading.set(true);
     this.errorMessage.set(null);

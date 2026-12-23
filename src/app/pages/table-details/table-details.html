@@ -556,7 +556,7 @@
   <div class="modal-backdrop" (click)="showLeaveTableModal.set(false)">
     <div class="modal-card" (click)="$event.stopPropagation()">
       <h2 class="modal-title">Sair da mesa?</h2>
-      <p class="modal-subtitle">Você sairá da mesa e precisará entrar novamente com um código.</p>
+      <p class="modal-subtitle">Itens que estão apenas no seu nome serão removidos da comanda.</p>
       <div class="modal-actions">
         <button type="button" class="btn-pill" (click)="showLeaveTableModal.set(false)">Cancelar</button>
         <button type="button" class="btn-pill btn-pill-danger" (click)="leaveTable()">Sair</button>
