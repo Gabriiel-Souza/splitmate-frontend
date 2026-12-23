@@ -762,15 +762,15 @@ input, textarea, select {
 
 .color-picker-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
   margin: 0.75rem 0 1rem;
 }
 
 .color-picker-btn {
-  height: 56px;
-  border-radius: 1rem;
-  border: 3px solid transparent;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -778,8 +778,12 @@ input, textarea, select {
   transition: transform 0.15s, border-color 0.15s;
 }
 
+.color-picker-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
 .color-picker-btn:active  { transform: scale(0.95); }
-.color-picker-selected    { border-color: #111 !important; transform: scale(1.05); }
+.color-picker-selected    { border-color: #111 !important; transform: scale(1.1); }
 .color-picker-taken       { opacity: 0.35; cursor: not-allowed; }
 
 /* ==========================================================================
@@ -982,6 +986,20 @@ input, textarea, select {
 
 .confirm-claim-step .modal-actions {
   width: 100%;
+}
+
+/* Auto-join header (reusa estilos de confirm-claim-step) */
+.auto-join-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.auto-join-header .confirm-avatar-large {
+  margin-bottom: 0.25rem;
 }
 
 /* ==========================================================================

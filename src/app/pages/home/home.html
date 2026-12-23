@@ -13,10 +13,10 @@
       <button type="button" class="home-notif-btn" aria-label="Notificações">
         <span class="material-symbols-outlined" style="font-size:20px">notifications</span>
       </button>
-      <div class="home-avatar-wrapper">
+      <div class="home-avatar-wrapper" (click)="goToProfile()">
         <div class="home-avatar avatar-fallback">
-          @if (creatorName()) {
-            {{ creatorName().charAt(0).toUpperCase() }}
+          @if (profileService.name()) {
+            {{ profileService.initial() }}
           } @else {
             <span class="material-symbols-outlined" style="font-size:16px">person</span>
           }
@@ -31,8 +31,8 @@
     <!-- Greeting -->
     <div class="greeting-block">
       <span class="greeting-day">{{ currentDayTime }}</span>
-      @if (creatorName()) {
-        <h1 class="greeting-title">E aí, {{ creatorName().split(' ')[0] }} 👋</h1>
+      @if (profileService.name()) {
+        <h1 class="greeting-title">E aí, {{ profileService.name().split(' ')[0] }} 👋</h1>
       } @else {
         <h1 class="greeting-title">E aí! 👋</h1>
       }
@@ -297,8 +297,17 @@
           }
 
         } @else if (joinStep() === 'color') {
-          <h2 class="modal-title">Escolha sua cor</h2>
-          <p class="modal-subtitle">Cada participante tem uma cor única na comanda.</p>
+          @if (!confirmingParticipant() && guestName()) {
+            <!-- Auto-join: mostra avatar e nome do perfil -->
+            <div class="auto-join-header">
+              <div class="confirm-avatar-large">{{ guestName().charAt(0).toUpperCase() }}</div>
+              <h2 class="modal-title">Entrar como {{ guestName() }}</h2>
+              <p class="modal-subtitle">Escolha sua cor para a comanda.</p>
+            </div>
+          } @else {
+            <h2 class="modal-title">Escolha sua cor</h2>
+            <p class="modal-subtitle">Cada participante tem uma cor única na comanda.</p>
+          }
 
           <div class="color-picker-grid">
             @for (hex of COLOR_PALETTE; track hex) {
@@ -323,7 +332,7 @@
 
           @if (joinError(); as err) { <p class="error-text">{{ err }}</p> }
           <div class="modal-actions">
-            <button type="button" class="btn-pill" (click)="joinStep.set(confirmingParticipant() ? 'confirm' : 'claim')">Voltar</button>
+            <button type="button" class="btn-pill" (click)="confirmingParticipant() ? joinStep.set('confirm') : backToCodeStep()">Voltar</button>
             <button
               type="button"
               class="btn-pill btn-pill-primary"

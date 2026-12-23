@@ -124,6 +124,15 @@ export class Summary implements OnInit {
     return participant?.color ?? '#817CF7';
   }
 
+  getTextColorForBg(hexColor: string): string {
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+    return luminance > 150 ? '#111111' : '#FFFFFF';
+  }
+
   isCurrentUser(participantId: string): boolean {
     return participantId === this.tableService.currentParticipantId();
   }
@@ -223,7 +232,7 @@ export class Summary implements OnInit {
     this.router.navigate(['/'], { replaceUrl: true });
   }
 
-  async shareTable(): Promise<void> {
+  shareTable(): void {
     const table = this.tableService.currentTable();
     const s = this.tableService.tableSummary();
     if (!table || !s) return;
@@ -245,20 +254,50 @@ export class Summary implements OnInit {
       `Dividido sem dor de cabeça pelo SplitMate ✨`,
     ].join('\n');
 
-    // 1. Tenta Web Share API (iOS/Android nativo)
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `${table.venueName} — SplitMate`, text });
-        return;
-      } catch { /* usuário cancelou */ }
+    // Debug: verificar se share está disponível
+    console.log('navigator.share exists:', typeof navigator.share === 'function');
+    console.log('navigator.canShare exists:', typeof navigator.canShare === 'function');
+
+    // Web Share API (iOS/Android nativo)
+    if ('share' in navigator) {
+      navigator.share({ text })
+        .then(() => console.log('Share success'))
+        .catch((err) => {
+          console.log('Share error:', err.name, err.message);
+          if (err.name !== 'AbortError') {
+            this.copyToClipboard(text);
+          }
+        });
+      return;
     }
 
-    // 2. Tenta copiar para clipboard (desktop/HTTPS)
+    console.log('Share not available, using clipboard');
+    this.copyToClipboard(text);
+  }
+
+  private copyToClipboard(text: string): void {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => this.notification.show('Resumo copiado para a área de transferência!'))
+        .catch(() => this.fallbackCopy(text));
+      return;
+    }
+    this.fallbackCopy(text);
+  }
+
+  private fallbackCopy(text: string): void {
     try {
-      await navigator.clipboard.writeText(text);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
       this.notification.show('Resumo copiado para a área de transferência!');
     } catch {
-      this.notification.show('Não foi possível compartilhar. Tente novamente.');
+      this.notification.show('Não foi possível compartilhar.');
     }
   }
 

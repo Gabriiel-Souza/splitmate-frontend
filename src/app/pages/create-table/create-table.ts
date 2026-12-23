@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { TableService } from '../../services/table.service';
+import { ProfileService } from '../../services/profile.service';
 
 export interface SelectableFriend {
   id: string;
@@ -17,6 +18,7 @@ export interface SelectableFriend {
 export class CreateTable implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
+  private profileService = inject(ProfileService);
 
   creatorName = signal('');
   venueName = signal('');
@@ -49,7 +51,7 @@ export class CreateTable implements OnInit {
       }))
     );
 
-    const savedCreatorName = localStorage.getItem('splitmate_creator_name');
+    const savedCreatorName = this.profileService.name();
     if (savedCreatorName) {
       this.creatorName.set(savedCreatorName);
     }
@@ -145,7 +147,7 @@ export class CreateTable implements OnInit {
 
   confirmName(): void {
     if (!this.creatorName().trim()) return;
-    localStorage.setItem('splitmate_creator_name', this.creatorName().trim());
+    this.profileService.setName(this.creatorName().trim());
     this.showNameModal.set(false);
     this.createTable();
   }

@@ -225,17 +225,18 @@
   font-size: 15px;
   font-weight: 700;
   margin-left: -14px;
-  border: 2.5px solid #E2DFFF;
+  border: 2.5px solid #fff;
   flex-shrink: 0;
 }
 
 .td-hero-avatar:first-child { margin-left: 0; }
 
 .td-hero-avatar-more {
-  background: rgba(0,0,0,0.15);
-  color: var(--dp-black, #111);
+  background: #fff;
+  color: #666;
   font-size: 12px;
   font-weight: 800;
+  border: 2px solid #E5E5E5;
 }
 
 .td-waiting-dot {

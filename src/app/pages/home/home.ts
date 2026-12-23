@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Table } from '../../models/table.models';
 import { TableService } from '../../services/table.service';
 import { HistoryService, TableHistoryEntry } from '../../services/history.service';
+import { ProfileService } from '../../services/profile.service';
 
 @Component({
   selector: 'app-home',
@@ -13,8 +14,7 @@ export class Home implements OnInit {
   private router = inject(Router);
   tableService = inject(TableService);
   historyService = inject(HistoryService);
-
-  creatorName = signal('');
+  profileService = inject(ProfileService);
 
   // Join Modal
   showJoinModal = signal(false);
@@ -42,8 +42,8 @@ export class Home implements OnInit {
     '#817CF7','#52D56A','#c92d28','#EBE260',
     '#60B4EB','#EB8C60','#F472B6','#34D399',
     '#F59E0B','#6366F1','#EC4899','#10B981',
-    '#8B5CF6','#EF4444','#3B82F6','#F97316',
-    '#A78BFA','#22D3EE','#84CC16','#E879F9',
+    '#1E1E1E','#EF4444','#3B82F6','#F97316',
+    '#14B8A6','#22D3EE','#84CC16','#E879F9',
   ];
 
   // Transfer host before leave
@@ -110,8 +110,10 @@ export class Home implements OnInit {
 
   ngOnInit(): void {
     this.tableService.restoreActiveTable();
-    const saved = localStorage.getItem('splitmate_creator_name');
-    if (saved) this.creatorName.set(saved);
+  }
+
+  goToProfile(): void {
+    this.router.navigate(['/profile']);
   }
 
   openActiveTable(): void {
@@ -203,6 +205,22 @@ export class Home implements OnInit {
     try {
       const table = await this.tableService.fetchTablePreview(code);
       if (table.isSessionEnded) { this.joinError.set('Esta sessão foi encerrada pelo anfitrião.'); return; }
+
+      // Auto-join: se o usuário tem nome no perfil e não está na lista, vai direto para seleção de cor
+      const profileName = this.profileService.name();
+      const isInList = table.participants.some(
+        p => p.name.toLowerCase() === profileName.toLowerCase()
+      );
+
+      if (profileName && !isInList) {
+        this.previewTable.set(table);
+        this.guestName.set(profileName);
+        this.confirmingParticipant.set(null);
+        this.selectedColor.set(null);
+        this.joinStep.set('color');
+        return;
+      }
+
       this.previewTable.set(table);
       this.joinStep.set('claim');
       this.showNewGuestInput.set(!table.participants.some(p => !p.claimed));

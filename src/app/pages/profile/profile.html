@@ -1,0 +1,107 @@
+<div class="profile-page">
+
+  <!-- Header -->
+  <header class="profile-header">
+    <button type="button" class="profile-back-btn" (click)="goBack()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="profile-title">Perfil</h1>
+    <div class="profile-header-spacer"></div>
+  </header>
+
+  <main class="profile-main">
+
+    <!-- Avatar e Nome -->
+    <section class="profile-hero">
+      <div class="profile-avatar">
+        @if (profileService.initial()) {
+          {{ profileService.initial() }}
+        } @else {
+          <span class="material-symbols-outlined" style="font-size:32px">person</span>
+        }
+      </div>
+
+      @if (isEditing()) {
+        <div class="profile-edit-form">
+          <input
+            type="text"
+            class="profile-name-input"
+            placeholder="Seu nome"
+            [value]="editName()"
+            (input)="editName.set($any($event.target).value)"
+            (keyup.enter)="saveName()"
+            autofocus />
+          <div class="profile-edit-actions">
+            <button type="button" class="btn-pill" (click)="cancelEditing()">Cancelar</button>
+            <button type="button" class="btn-pill btn-pill-primary" [disabled]="!editName().trim()" (click)="saveName()">Salvar</button>
+          </div>
+        </div>
+      } @else {
+        <div class="profile-name-display">
+          @if (profileService.name()) {
+            <h2 class="profile-name">{{ profileService.name() }}</h2>
+          } @else {
+            <h2 class="profile-name profile-name-empty">Sem nome definido</h2>
+          }
+          <button type="button" class="profile-edit-btn" (click)="startEditing()">
+            <span class="material-symbols-outlined" style="font-size:18px">edit</span>
+            Editar
+          </button>
+        </div>
+      }
+    </section>
+
+    <!-- Configurações -->
+    <section class="profile-section">
+      <h3 class="profile-section-title">Configurações</h3>
+
+      <div class="profile-options">
+        <button type="button" class="profile-option" (click)="showClearHistoryModal.set(true)">
+          <div class="profile-option-left">
+            <span class="material-symbols-outlined profile-option-icon">delete_sweep</span>
+            <div class="profile-option-texts">
+              <span class="profile-option-label">Limpar histórico</span>
+              <span class="profile-option-hint">Remove todas as mesas do histórico local</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined profile-option-arrow">chevron_right</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Sobre -->
+    <section class="profile-section">
+      <h3 class="profile-section-title">Sobre</h3>
+
+      <div class="profile-options">
+        <div class="profile-option profile-option-static">
+          <div class="profile-option-left">
+            <span class="material-symbols-outlined profile-option-icon">info</span>
+            <div class="profile-option-texts">
+              <span class="profile-option-label">Versão</span>
+              <span class="profile-option-hint">1.0.0 (MVP)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Limpar Histórico -->
+  @if (showClearHistoryModal()) {
+    <div class="modal-backdrop" (click)="showClearHistoryModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">Limpar histórico?</h2>
+        <p class="modal-subtitle">
+          Essa ação vai remover todas as mesas finalizadas do seu histórico local. Não é possível desfazer.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" (click)="showClearHistoryModal.set(false)">Cancelar</button>
+          <button type="button" class="btn-pill btn-pill-danger" (click)="confirmClearHistory()">Limpar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

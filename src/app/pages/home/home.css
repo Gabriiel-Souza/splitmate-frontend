@@ -75,6 +75,11 @@
 
 .home-avatar-wrapper {
   position: relative;
+  cursor: pointer;
+}
+
+.home-avatar-wrapper:active {
+  transform: scale(0.92);
 }
 
 .home-avatar {

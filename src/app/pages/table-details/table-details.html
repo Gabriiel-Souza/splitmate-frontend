@@ -62,6 +62,7 @@
               <div
                 class="td-hero-avatar"
                 [style.background]="getParticipantColor(person.id)"
+                [style.color]="getTextColorForBg(getParticipantColor(person.id))"
                 [title]="person.name">
                 {{ person.name.charAt(0).toUpperCase() }}
                 @if (!person.claimed) {
@@ -172,7 +173,7 @@
                 </span>
                 <div class="td-consumer-badges">
                   @for (cid of item.consumedByIds; track cid) {
-                    <span class="td-consumer-badge" [style.background]="getParticipantColor(cid)" style="color:#fff" [title]="getParticipantName(cid)">
+                    <span class="td-consumer-badge" [style.background]="getParticipantColor(cid)" [style.color]="getTextColorForBg(getParticipantColor(cid))" [title]="getParticipantName(cid)">
                       {{ getParticipantInitial(cid) }}
                     </span>
                   }
@@ -493,7 +494,7 @@
         @for (person of (table()?.participants ?? []); track person.id) {
           <li class="manage-participant-row">
             <div class="manage-participant-info">
-              <span class="manage-avatar-circle" [style.background]="getParticipantColor(person.id)">
+              <span class="manage-avatar-circle" [style.background]="getParticipantColor(person.id)" [style.color]="getTextColorForBg(getParticipantColor(person.id))">
                 {{ person.name.charAt(0).toUpperCase() }}
               </span>
               <div class="manage-participant-texts">
@@ -584,7 +585,7 @@
               @for (person of t.participants; track person.id) {
                 @if (!person.isHost && person.claimed) {
                   <li class="host-leave-item" (click)="transferHostAndLeave(person.id)">
-                    <span class="host-leave-avatar" [style.background]="getParticipantColor(person.id)">
+                    <span class="host-leave-avatar" [style.background]="getParticipantColor(person.id)" [style.color]="getTextColorForBg(getParticipantColor(person.id))">
                       {{ person.name.charAt(0).toUpperCase() }}
                     </span>
                     <span class="host-leave-name">{{ person.name }}</span>

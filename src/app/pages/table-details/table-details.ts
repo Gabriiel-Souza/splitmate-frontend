@@ -525,6 +525,16 @@ export class TableDetails implements OnInit, OnDestroy {
     return participant?.color ?? '#817CF7';
   }
 
+  getTextColorForBg(hexColor: string): string {
+    // Calcula luminância e retorna branco ou preto para melhor contraste
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+    return luminance > 150 ? '#111111' : '#FFFFFF';
+  }
+
   // Mantido para compatibilidade com manage-avatar-circle que usa CSS class
   getParticipantToneClass(_participantId: string): string { return ''; }
 

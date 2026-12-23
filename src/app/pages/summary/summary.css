@@ -4,7 +4,7 @@
 
 .summary-page {
   min-height: 100dvh;
-  background: #F8F8F8;
+  background: #F4F4F0;
   display: flex;
   flex-direction: column;
 }
@@ -70,6 +70,14 @@
   background: #EBE260;
   padding: 1.5rem;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.banner-logo {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 64px;
+  height: auto;
 }
 
 .banner-blob {

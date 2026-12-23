@@ -1,0 +1,336 @@
+/* ==========================================================================
+   Profile Page
+   ========================================================================== */
+
+.profile-page {
+  min-height: 100dvh;
+  background: #F4F4F0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Header ──────────────────────────────────────────────────────────────── */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: #F4F4F0;
+}
+
+.profile-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  color: #1b1b1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.profile-back-btn:active {
+  transform: scale(0.92);
+}
+
+.profile-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+  color: #1b1b1c;
+  margin: 0;
+}
+
+.profile-header-spacer {
+  width: 40px;
+}
+
+/* ─── Main ────────────────────────────────────────────────────────────────── */
+
+.profile-main {
+  flex: 1;
+  padding: 0 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ─── Hero ────────────────────────────────────────────────────────────────── */
+
+.profile-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 0;
+}
+
+.profile-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #5852F2;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.profile-name-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  color: #1b1b1c;
+  margin: 0;
+  text-align: center;
+}
+
+.profile-name-empty {
+  color: #999;
+  font-style: italic;
+}
+
+.profile-edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: none;
+  border: none;
+  color: #5852F2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+
+.profile-edit-btn:active {
+  background: rgba(88, 82, 242, 0.1);
+}
+
+/* ─── Edit Form ───────────────────────────────────────────────────────────── */
+
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 280px;
+}
+
+.profile-name-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid #E5E5E5;
+  border-radius: 1rem;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  color: #1b1b1c;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+
+.profile-name-input:focus {
+  outline: none;
+  border-color: #5852F2;
+}
+
+.profile-name-input::placeholder {
+  color: #999;
+  font-weight: 500;
+}
+
+.profile-edit-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ─── Sections ────────────────────────────────────────────────────────────── */
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.profile-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+  padding-left: 0.25rem;
+}
+
+.profile-options {
+  background: #fff;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.profile-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.profile-option:not(:last-child) {
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.profile-option:active {
+  background: #F8F8F8;
+}
+
+.profile-option-static {
+  cursor: default;
+}
+
+.profile-option-static:active {
+  background: none;
+}
+
+.profile-option-left {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.profile-option-icon {
+  font-size: 22px;
+  color: #5852F2;
+}
+
+.profile-option-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-option-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b1b1c;
+}
+
+.profile-option-hint {
+  font-size: 13px;
+  color: #777;
+}
+
+.profile-option-arrow {
+  font-size: 20px;
+  color: #ccc;
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+
+.btn-pill {
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid #E5E5E5;
+  background: #fff;
+  color: #1b1b1c;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-pill:active {
+  background: #F4F4F0;
+}
+
+.btn-pill-primary {
+  background: #5852F2;
+  border-color: #5852F2;
+  color: #fff;
+}
+
+.btn-pill-primary:active {
+  background: #4842D2;
+}
+
+.btn-pill-primary:disabled {
+  background: #A8A5E6;
+  border-color: #A8A5E6;
+  cursor: not-allowed;
+}
+
+.btn-pill-danger {
+  background: #DC3545;
+  border-color: #DC3545;
+  color: #fff;
+}
+
+.btn-pill-danger:active {
+  background: #BB2D3B;
+}
+
+/* ─── Modal ───────────────────────────────────────────────────────────────── */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 340px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  color: #1b1b1c;
+  margin: 0 0 0.5rem;
+}
+
+.modal-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 0 0 1.25rem;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
