@@ -23,8 +23,6 @@ export class Summary implements OnInit {
   showReopenModal  = signal(false);
   isUnpaying       = signal(false);
   markingId        = signal<string | null>(null);
-  showEndSessionModal = signal(false);
-  private _endModalShown = false;
 
   // ─── Computed de pagamentos ───────────────────────────────────────────────
 
@@ -53,16 +51,7 @@ export class Summary implements OnInit {
       .reduce((sum, p) => sum + p.totalCents, 0) ?? 0
   );
 
-  private allPaidEffect = effect(() => {
-    const paid = this.allPaid();
-    const isHost = this.isCurrentUserHost();
-    if (paid && isHost && !this._endModalShown) {
-      this._endModalShown = true;
-      this.notification.show('🎉 Todos confirmaram o pagamento!');
-      this.showEndSessionModal.set(true);
-    }
-    if (!paid) this._endModalShown = false;
-  }, { allowSignalWrites: true });
+
 
   private readonly dotColors = [
     'var(--color-purple-30)',
@@ -71,8 +60,27 @@ export class Summary implements OnInit {
     'var(--color-yellow-30)',
   ];
 
-  table   = this.tableService.currentTable;
-  summary = this.tableService.tableSummary;
+  table   = computed(() => {
+    const code = this.route.snapshot.paramMap.get('code')?.toUpperCase();
+    const active = this.tableService.currentTable();
+    // Se for a mesa ativa, usa ela
+    if (active && active.code === code) {
+      return active;
+    }
+    // Senão, usa a mesa de visualização
+    return this.tableService.viewTable();
+  });
+  
+  summary = computed(() => {
+    const code = this.route.snapshot.paramMap.get('code')?.toUpperCase();
+    const active = this.tableService.currentTable();
+    // Se for a mesa ativa, usa o summary dela
+    if (active && active.code === code) {
+      return this.tableService.tableSummary();
+    }
+    // Senão, usa o summary de visualização
+    return this.tableService.viewSummary();
+  });
 
   isCurrentUserHost = computed(() => {
     const myId = this.tableService.currentParticipantId();
@@ -110,8 +118,15 @@ export class Summary implements OnInit {
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code');
     if (code) {
-      // Sempre recarrega para garantir dados atualizados
-      this.tableService.loadTableByCode(code).catch(() => this.loadFailed.set(true));
+      const activeCode = this.tableService.currentTable()?.code;
+      // Se não há mesa ativa OU o código é diferente, carrega para visualização
+      if (!activeCode || activeCode.toUpperCase() !== code.toUpperCase()) {
+        // É uma mesa do histórico, usa loadTableForView
+        this.tableService.loadTableForView(code).catch(() => this.loadFailed.set(true));
+      } else {
+        // É a mesa ativa, usa loadTableByCode para atualizar dados
+        this.tableService.loadTableByCode(code).catch(() => this.loadFailed.set(true));
+      }
     }
   }
 
@@ -172,13 +187,6 @@ export class Summary implements OnInit {
     }
   }
 
-  async endSession(): Promise<void> {
-    this.showEndSessionModal.set(false);
-    try {
-      await this.tableService.endTableSession();
-      // Host fica no recibo — apenas encerra a sessão no backend
-    } catch { /* mesmo com erro, marca localmente */ }
-  }
 
   async confirmReopen(): Promise<void> {
     this.showReopenModal.set(false);
@@ -214,7 +222,7 @@ export class Summary implements OnInit {
   }
 
   getBreakdown(ps: ParticipantSummary): string {
-    const table = this.tableService.currentTable();
+    const table = this.table();
     if (!table) return '';
     const parts = ps.consumedItems.map(detail => {
       const original = table.items.find(i => i.id === detail.itemId);
@@ -228,7 +236,17 @@ export class Summary implements OnInit {
   }
 
   goHome(): void {
-    this.tableService.leaveCurrentTable();
+    const code = this.route.snapshot.paramMap.get('code')?.toUpperCase();
+    const activeCode = this.tableService.currentTable()?.code;
+    
+    // Só limpa a mesa ativa se estiver visualizando ela (não é do histórico)
+    if (activeCode && activeCode === code) {
+      this.tableService.leaveCurrentTable();
+    } else {
+      // Limpa apenas a mesa de visualização (histórico)
+      this.tableService.clearViewTable();
+    }
+    
     this.router.navigate(['/'], { replaceUrl: true });
   }
 

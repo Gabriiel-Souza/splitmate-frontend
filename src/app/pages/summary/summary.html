@@ -140,20 +140,6 @@
 
   </main>
 
-  <!-- Modal: todos pagaram -->
-  @if (showEndSessionModal()) {
-    <div class="modal-backdrop" (click)="showEndSessionModal.set(false)">
-      <div class="modal-card" (click)="$event.stopPropagation()">
-        <h2 class="modal-title" style="text-align:center">🎉 Todos pagaram!</h2>
-        <p class="modal-subtitle" style="text-align:center">
-          Todos os participantes confirmaram o pagamento.
-        </p>
-        <div class="modal-actions" style="justify-content:center">
-          <button type="button" class="btn-pill btn-pill-primary" (click)="showEndSessionModal.set(false)">Confirmar</button>
-        </div>
-      </div>
-    </div>
-  }
 
   <!-- Modal: confirmar reabertura -->
   @if (showReopenModal()) {

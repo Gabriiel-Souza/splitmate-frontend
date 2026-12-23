@@ -16,6 +16,24 @@ export class Home implements OnInit {
   historyService = inject(HistoryService);
   profileService = inject(ProfileService);
 
+  // Resumo de gastos
+  totalSpentCents = computed(() => {
+    return this.historyService.history().reduce((sum, entry) => sum + (entry.myTotalCents || entry.totalCents), 0);
+  });
+
+  totalTables = computed(() => this.historyService.history().length);
+
+  averagePerTableCents = computed(() => {
+    const total = this.totalTables();
+    if (total === 0) return 0;
+    return Math.round(this.totalSpentCents() / total);
+  });
+
+  lastTable = computed(() => {
+    const history = this.historyService.history();
+    return history.length > 0 ? history[0] : null;
+  });
+
   // Join Modal
   showJoinModal = signal(false);
   joinStep = signal<'code' | 'claim' | 'confirm' | 'color'>('code');
@@ -348,5 +366,36 @@ export class Home implements OnInit {
       // Mesa não existe mais no banco, remove do histórico
       this.historyService.removeEntry(entry.code);
     }
+  }
+
+  async shareApp(): Promise<void> {
+    const shareData = {
+      title: 'SplitMate',
+      text: 'Dividir a conta ficou muito mais fácil! Usa o SplitMate comigo 🍻',
+      url: 'https://splitmate.vercel.app',
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+      }
+    } catch {
+      // Usuário cancelou ou não suportado
+    }
+  }
+
+  formatRelativeDate(isoDate: string): string {
+    const date = new Date(isoDate);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Hoje';
+    if (diffDays === 1) return 'Ontem';
+    if (diffDays < 7) return `Há ${diffDays} dias`;
+    if (diffDays < 30) return `Há ${Math.floor(diffDays / 7)} semana${Math.floor(diffDays / 7) > 1 ? 's' : ''}`;
+    return this.formatHistoryDate(isoDate);
   }
 }

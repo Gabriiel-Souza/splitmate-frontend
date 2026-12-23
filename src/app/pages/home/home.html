@@ -132,21 +132,67 @@
       </button>
     </div>
 
-    <!-- Círculos Frequentes -->
-    <div class="circles-section">
-      <div class="circles-header">
-        <span class="circles-title">Seus Círculos Frequentes</span>
-        <button type="button" class="circles-edit-btn">Editar</button>
-      </div>
-
-      <div class="empty-state-dashed">
-        <div class="empty-state-icon-circle">
-          <span class="material-symbols-outlined" style="font-size:28px;color:var(--dp-purple)">group</span>
+    <!-- Resumo de Gastos (só mostra se tiver histórico) -->
+    @if (historyService.history().length > 0) {
+      <div class="stats-card">
+        <div class="stats-header">
+          <span class="material-symbols-outlined stats-icon">insights</span>
+          <span class="stats-title">Seus Gastos</span>
         </div>
-        <span class="empty-state-title">Nenhum círculo criado ainda</span>
-        <span class="empty-state-sub">Crie grupos com seus amigos para dividir contas mais rápido.</span>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-value">{{ tableService.formatCentsToBrl(totalSpentCents()) }}</span>
+            <span class="stat-label">Total gasto</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ totalTables() }}</span>
+            <span class="stat-label">{{ totalTables() === 1 ? 'Mesa' : 'Mesas' }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ tableService.formatCentsToBrl(averagePerTableCents()) }}</span>
+            <span class="stat-label">Média por saída</span>
+          </div>
+        </div>
       </div>
+    }
+
+    <!-- Convite para Amigos -->
+    <div class="invite-card">
+      <div class="invite-content">
+        <div class="invite-icon">🎉</div>
+        <div class="invite-texts">
+          <span class="invite-title">Chame a galera!</span>
+          <span class="invite-sub">Convide seus amigos para dividir contas mais fácil.</span>
+        </div>
+      </div>
+      <button type="button" class="invite-btn" (click)="shareApp()">
+        <span class="material-symbols-outlined" style="font-size:18px">share</span>
+        <span>Compartilhar</span>
+      </button>
     </div>
+
+    <!-- Última Mesa em Destaque -->
+    @if (lastTable(); as last) {
+      <div class="last-table-card" (click)="openHistoryEntry(last)">
+        <div class="last-table-header">
+          <span class="last-table-badge">Última mesa</span>
+          <span class="last-table-date">{{ formatRelativeDate(last.date) }}</span>
+        </div>
+        <div class="last-table-content">
+          <div class="last-table-avatar" [style.background]="getHistoryAvatarColor(0)">
+            {{ last.participantName?.charAt(0)?.toUpperCase() || '?' }}
+          </div>
+          <div class="last-table-info">
+            <span class="last-table-venue">{{ last.venueName }}</span>
+            <span class="last-table-meta">{{ last.participantCount }} {{ last.participantCount === 1 ? 'pessoa' : 'pessoas' }}</span>
+          </div>
+          <div class="last-table-amount">
+            <span class="last-table-value">{{ tableService.formatCentsToBrl(last.myTotalCents || last.totalCents) }}</span>
+            <span class="last-table-label">sua parte</span>
+          </div>
+        </div>
+      </div>
+    }
 
     <!-- Histórico de Mesas -->
     <div class="history-section">
@@ -159,22 +205,28 @@
       <span class="history-sub">Suas mesas finalizadas</span>
 
       @if (historyService.history().length > 0) {
-        <div class="history-list">
-          @for (entry of historyService.history().slice(0, 5); track entry.code) {
-            <div class="history-card-compact" (click)="openHistoryEntry(entry)">
-              <div class="history-avatar-dot" [style.background]="getHistoryAvatarColor(0)">
-                {{ entry.participantName?.charAt(0)?.toUpperCase() || '?' }}
+        <div class="history-timeline">
+          <div class="timeline-line"></div>
+          <div class="history-list">
+            @for (entry of historyService.history().slice(0, 5); track entry.code; let i = $index) {
+              <div class="history-item">
+                <div class="timeline-dot" [style.background]="getHistoryAvatarColor(i)"></div>
+                <div class="history-card-compact" (click)="openHistoryEntry(entry)">
+                  <div class="history-avatar-dot" [style.background]="getHistoryAvatarColor(i)">
+                    {{ entry.participantName?.charAt(0)?.toUpperCase() || '?' }}
+                  </div>
+                  <div class="history-card-info">
+                    <span class="history-venue">{{ entry.venueName }}</span>
+                    <span class="history-meta">{{ formatHistoryDate(entry.date) }} • {{ entry.participantCount }} {{ entry.participantCount === 1 ? 'pessoa' : 'pessoas' }}</span>
+                  </div>
+                  <div class="history-card-right">
+                    <span class="history-total">{{ tableService.formatCentsToBrl(entry.myTotalCents || entry.totalCents) }}</span>
+                    <span class="history-badge-finished">Finalizado</span>
+                  </div>
+                </div>
               </div>
-              <div class="history-card-info">
-                <span class="history-venue">{{ entry.venueName }}</span>
-                <span class="history-meta">{{ formatHistoryDate(entry.date) }} • {{ entry.participantCount }} {{ entry.participantCount === 1 ? 'pessoa' : 'pessoas' }}</span>
-              </div>
-              <div class="history-card-right">
-                <span class="history-total">{{ tableService.formatCentsToBrl(entry.myTotalCents || entry.totalCents) }}</span>
-                <span class="history-badge-finished">Finalizado</span>
-              </div>
-            </div>
-          }
+            }
+          </div>
         </div>
       } @else {
         <div class="timeline-empty-wrap">

@@ -33,6 +33,10 @@ export class TableService {
   wasUnclaimedFromTable = signal(false);
   tableDeletedSignal = signal(false);
 
+  // Mesa de visualização (histórico) - não afeta a mesa ativa
+  viewTable = signal<Table | null>(null);
+  viewSummary = signal<TableSummary | null>(null);
+
   currentParticipant = computed(() => {
     const table = this.currentTable();
     const myId = this.currentParticipantId();
@@ -107,22 +111,46 @@ export class TableService {
     });
 
     this.socket.on('tableUpdated', (payload: TableUpdatePayload) => {
-      this.currentTable.set(payload.table);
-      this.tableSummary.set(payload.summary);
+      // Só atualiza se for a mesa ativa
+      if (this.currentTable()?.code === payload.table.code) {
+        this.currentTable.set(payload.table);
+        this.tableSummary.set(payload.summary);
+      }
+      // Atualiza viewTable se for a mesa de visualização
+      if (this.viewTable()?.code === payload.table.code) {
+        this.viewTable.set(payload.table);
+        this.viewSummary.set(payload.summary);
+      }
     });
 
     this.socket.on('tableClosed', (payload: TableUpdatePayload) => {
-      this.currentTable.set(payload.table);
-      this.tableSummary.set(payload.summary);
-      this.tableClosedCode.set(payload.table.code);
-      this.saveToHistory(payload.table, payload.summary);
+      // Só atualiza se for a mesa ativa
+      if (this.currentTable()?.code === payload.table.code) {
+        this.currentTable.set(payload.table);
+        this.tableSummary.set(payload.summary);
+        this.tableClosedCode.set(payload.table.code);
+        this.saveToHistory(payload.table, payload.summary);
+      }
+      // Atualiza viewTable se for a mesa de visualização
+      if (this.viewTable()?.code === payload.table.code) {
+        this.viewTable.set(payload.table);
+        this.viewSummary.set(payload.summary);
+      }
     });
 
     this.socket.on('tableReopened', (payload: TableUpdatePayload) => {
-      this.currentTable.set(payload.table);
-      this.tableSummary.set(payload.summary);
-      this.tableClosedCode.set(null);
-      this.tableReopenedCode.set(payload.table.code);
+      // Só atualiza se for a mesa ativa
+      if (this.currentTable()?.code === payload.table.code) {
+        this.currentTable.set(payload.table);
+        this.tableSummary.set(payload.summary);
+        this.tableClosedCode.set(null);
+        this.tableReopenedCode.set(payload.table.code);
+      }
+      // Atualiza viewTable se for a mesa de visualização
+      if (this.viewTable()?.code === payload.table.code) {
+        this.viewTable.set(payload.table);
+        this.viewSummary.set(payload.summary);
+      }
     });
 
     this.socket.on('participantRemoved', (payload: { participantId: string }) => {
@@ -436,10 +464,21 @@ export class TableService {
   }
   async closeTable(): Promise<void> {
     const code = this.currentTable()?.code;
+    const myId = this.currentParticipantId(); // Guarda antes de qualquer operação
     if (!code) return;
     this.isLoading.set(true);
     try {
-      await firstValueFrom(this.http.post<Table>(`${this.apiUrl}/tables/${code}/close`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) }));
+      const closedTable = await firstValueFrom(
+        this.http.post<Table>(`${this.apiUrl}/tables/${code}/close`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
+      );
+      // Atualiza a mesa e busca summary para salvar no histórico
+      this.currentTable.set(closedTable);
+      const summary = await firstValueFrom(
+        this.http.get<TableSummary>(`${this.apiUrl}/tables/${code}/summary`)
+      );
+      this.tableSummary.set(summary);
+      this.tableClosedCode.set(code);
+      this.saveToHistoryWithId(closedTable, summary, myId);
     } finally {
       this.isLoading.set(false);
     }
@@ -465,14 +504,30 @@ export class TableService {
     }
   }
 
-  /** Sinaliza que o participante pagou sua parte */
+  /** Sinaliza que o participante pagou sua parte e salva no histórico */
   async payForSelf(): Promise<void> {
     const code = this.currentTable()?.code;
     const participantId = this.currentParticipantId();
     if (!code || !participantId) return;
+    
     await firstValueFrom(
       this.http.post(`${this.apiUrl}/tables/${code}/participants/${participantId}/pay`, {}, { headers: new HttpHeaders({ [SKIP_LOADING_HEADER]: '1' }) })
     );
+    
+    // Busca dados atualizados e salva no histórico
+    try {
+      const table = await firstValueFrom(
+        this.http.get<Table>(`${this.apiUrl}/tables/${code}`)
+      );
+      const summary = await firstValueFrom(
+        this.http.get<TableSummary>(`${this.apiUrl}/tables/${code}/summary`)
+      );
+      this.currentTable.set(table);
+      this.tableSummary.set(summary);
+      this.saveToHistoryWithId(table, summary, participantId);
+    } catch {
+      // Falha ao buscar dados, não salva no histórico
+    }
   }
 
   /** Host marca qualquer participante como pago */
@@ -518,11 +573,14 @@ export class TableService {
   }
 
   private saveToHistory(table: Table, summary: TableSummary): void {
-    const myId = this.currentParticipantId();
-    const me = table.participants.find(p => p.id === myId);
+    this.saveToHistoryWithId(table, summary, this.currentParticipantId());
+  }
+
+  private saveToHistoryWithId(table: Table, summary: TableSummary, participantId: string | null): void {
+    const me = table.participants.find(p => p.id === participantId);
     if (!me) return;
 
-    const mySummary = summary.participants.find(p => p.participantId === myId);
+    const mySummary = summary.participants.find(p => p.participantId === participantId);
 
     this.historyService.addEntry({
       code: table.code,
@@ -563,6 +621,45 @@ export class TableService {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  /** Carrega uma mesa apenas para visualização (histórico), sem afetar a mesa ativa */
+  async loadTableForView(code: string): Promise<Table> {
+    const normalizedCode = code.trim().toUpperCase();
+    
+    // Se for a mesa ativa, usa ela
+    const active = this.currentTable();
+    if (active && active.code === normalizedCode) {
+      this.viewTable.set(active);
+      this.viewSummary.set(this.tableSummary());
+      return active;
+    }
+
+    this.isLoading.set(true);
+    try {
+      const table = await firstValueFrom(
+        this.http.get<Table>(`${this.apiUrl}/tables/${normalizedCode}`)
+      );
+      this.viewTable.set(table);
+      
+      // Busca summary para visualização
+      const summary = await firstValueFrom(
+        this.http.get<TableSummary>(`${this.apiUrl}/tables/${normalizedCode}/summary`)
+      );
+      this.viewSummary.set(summary);
+      
+      return table;
+    } catch (err) {
+      this.errorMessage.set('Mesa não encontrada ou já encerrada.');
+      throw err;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  clearViewTable(): void {
+    this.viewTable.set(null);
+    this.viewSummary.set(null);
   }
 
   private async fetchSummary(code: string): Promise<void> {
